@@ -150,17 +150,56 @@ export class Accounts {
       this.o.log?.info('account signed up (email not checked: email verification is off)', { email });
       return { email, verify: false, session: await this.startSession(this.userByEmail(email)!, userAgent, portal) };
     }
+    try {
+      await this.sendCode(userId, email, 'verify');
+    } catch (e) {
+      // the code never left: undo the sign-up, so the person can fix the address or try again (not "already exists")
+      tx(this.db, () => {
+        const accountId = one<{ account_id: string }>(this.db, 'SELECT account_id FROM account_user WHERE id = ?', userId)?.account_id;
+        exec(this.db, 'DELETE FROM email_code WHERE user_id = ?', userId);
+        exec(this.db, 'DELETE FROM account_user WHERE id = ?', userId);
+        if (accountId) exec(this.db, 'DELETE FROM account WHERE id = ?', accountId);
+      });
+      this.o.log?.warn('sign-up undone: the email code could not be sent', { email });
+      if (e instanceof HubError && e.code === 'EMAIL_FAILED') throw new HubError('EMAIL_FAILED', `We could not send the email to ${email}. Check the address, or try again in a minute.`, 502, { fields: { email: 'We could not send an email here.' } });
+      throw e;
+    }
     this.o.log?.info('account signed up', { email });
-    await this.sendCode(userId, email, 'verify');
     return { email, verify: true };
   }
 
-  /** Always answers the same, whether or not the email is known (no account lookup through this). */
+  /**
+   * A new code for a person still waiting to confirm. Unknown emails get the same answer and nothing is sent; a person
+   * waiting is told when the hourly limit stops the code (sign-up already tells whether an email is registered).
+   */
   async resendVerify(emailIn: unknown): Promise<{ ok: true }> {
     this.needOpen();
     const u = this.userByEmail(normEmail(emailIn));
-    if (u && u.verified_at === null) await this.sendCode(u.id, u.email, 'verify', true);
+    if (u && u.verified_at === null) await this.sendCode(u.id, u.email, 'verify');
     return { ok: true };
+  }
+
+  /**
+   * Before the email is confirmed, the person can correct it (a typo, or a mailbox that never gets the code): the
+   * password proves the account is theirs. The last code stops working and a new one goes to the new address.
+   */
+  async changeUnverifiedEmail(emailIn: unknown, password: unknown, newEmailIn: unknown): Promise<{ email: string }> {
+    this.needOpen();
+    const newEmail = normEmail(newEmailIn);
+    if (newEmail.length > 254 || !EMAIL_RE.test(newEmail)) throw new HubError('VALIDATION', 'Enter a valid email address.', 400, { fields: { newEmail: 'Enter a valid email address.' } });
+    const u = await this.passwordUser(emailIn, password);
+    if (u.verified_at !== null) throw new HubError('ALREADY_VERIFIED', 'This email is already confirmed. Sign in with it.', 409);
+    if (newEmail === u.email) throw new HubError('VALIDATION', 'That is the same email. Enter the new address.', 400, { fields: { newEmail: 'The same as now.' } });
+    if (this.userByEmail(newEmail)) throw new HubError('EMAIL_TAKEN', 'An account with this email already exists. Sign in, or reset your password.', 409, { fields: { newEmail: 'Already registered.' } });
+    if (!this.canSend('email_code', u.id, 'verify')) throw new HubError('TOO_MANY_REQUESTS', 'Too many codes sent. Wait an hour and try again.', 429);
+    tx(this.db, () => {
+      exec(this.db, 'UPDATE account_user SET email = ? WHERE id = ?', newEmail, u.id);
+      exec(this.db, "UPDATE email_code SET code_hash = '', expires_at = 0 WHERE user_id = ?", u.id); // codes sent to the old address
+    });
+    this.loginFails.delete(u.email);
+    this.o.log?.info('unconfirmed email changed', { from: u.email, to: newEmail });
+    await this.sendCode(u.id, newEmail, 'verify');
+    return { email: newEmail };
   }
 
   /** P8-06: the products the account uses (owner or admin). Shown in the portal: downloads, add-ons, licences. */
@@ -267,6 +306,33 @@ export class Accounts {
    * Windows app's activation, which has no portal session.
    */
   async checkLogin(emailIn: unknown, password: unknown): Promise<UserRow> {
+    const u = await this.passwordUser(emailIn, password);
+    const now = this.now();
+    if (u.verified_at === null && this.skipEmail) {
+      // made while email verification was on: the right password is enough now
+      exec(this.db, 'UPDATE account_user SET verified_at = ? WHERE id = ?', now, u.id);
+      u.verified_at = now;
+    }
+    if (u.verified_at === null) {
+      // the code screen comes next in any case; it says whether a fresh code is on its way
+      let message = 'Verify your email first: we have sent you a new code.', sent = false, emailFailed = false;
+      if (this.open) {
+        try {
+          sent = await this.sendCode(u.id, u.email, 'verify', true);
+          if (!sent) message = 'Verify your email first: enter the last code we sent. Too many codes were sent in the last hour for a new one now.';
+        } catch (e) {
+          if (!(e instanceof HubError && e.code === 'EMAIL_FAILED')) throw e;
+          message = 'Verify your email first. We could not send a new code just now: ask for one again in a minute.';
+          emailFailed = true;
+        }
+      } else message = 'Verify your email first. Email is not set up on our side yet: please contact us.';
+      throw new HubError('EMAIL_NOT_VERIFIED', message, 403, { email: u.email, sent, emailFailed });
+    }
+    return u;
+  }
+
+  /** The person with this email and password, with the lock-out after too many wrong passwords. */
+  private async passwordUser(emailIn: unknown, password: unknown): Promise<UserRow> {
     const email = normEmail(emailIn);
     const now = this.now(), f = this.loginFails.get(email);
     if (f && now - f.start <= LOGIN_WINDOW_MS && f.n >= LOGIN_FAILS) throw new HubError('TOO_MANY_REQUESTS', 'Too many wrong passwords. Wait 15 minutes, or reset your password.', 429);
@@ -277,15 +343,6 @@ export class Accounts {
       throw new HubError('BAD_LOGIN', 'The email or password is not right.', 401);
     }
     this.loginFails.delete(email);
-    if (u.verified_at === null && this.skipEmail) {
-      // made while email verification was on: the right password is enough now
-      exec(this.db, 'UPDATE account_user SET verified_at = ? WHERE id = ?', now, u.id);
-      u.verified_at = now;
-    }
-    if (u.verified_at === null) {
-      if (this.open) await this.sendCode(u.id, u.email, 'verify', true);
-      throw new HubError('EMAIL_NOT_VERIFIED', 'Verify your email first: we have sent you a new code.', 403, { email: u.email });
-    }
     return u;
   }
 
@@ -406,6 +463,30 @@ export class Accounts {
     }));
   }
 
+  /** The owner of an account still waiting to confirm their email (admin actions). */
+  private unverifiedOwner(accountId: string): UserRow {
+    const u = one<UserRow>(this.db, "SELECT u.* FROM account_user u JOIN account a ON a.id = u.account_id WHERE u.account_id = ? AND u.role = 'owner' AND a.status != 'deleted'", accountId);
+    if (!u) throw new HubError('NOT_FOUND', 'No such account.', 404);
+    if (u.verified_at !== null) throw new HubError('ALREADY_VERIFIED', `${u.email} is already confirmed.`, 409);
+    return u;
+  }
+
+  /** The admin confirms an owner's email by hand (they checked it another way): the password then signs in. */
+  adminConfirmEmail(accountId: string): { email: string; verified: true } {
+    const u = this.unverifiedOwner(accountId);
+    exec(this.db, 'UPDATE account_user SET verified_at = COALESCE(verified_at, ?) WHERE id = ?', this.now(), u.id);
+    this.o.log?.info('account email confirmed by the admin', { email: u.email });
+    return { email: u.email, verified: true };
+  }
+
+  /** The admin sends the owner a new confirmation code (same hourly limit as the portal). */
+  async adminResendCode(accountId: string): Promise<{ email: string; sent: true }> {
+    const u = this.unverifiedOwner(accountId);
+    await this.sendCode(u.id, u.email, 'verify');
+    this.o.log?.info('confirmation code sent by the admin', { email: u.email });
+    return { email: u.email, sent: true };
+  }
+
   sweep() {
     const now = this.now();
     exec(this.db, 'DELETE FROM account_session WHERE expires_at < ?', now);
@@ -427,11 +508,17 @@ export class Accounts {
 
   /** A new code replaces the last one (and its wrong tries). At most 5 sent per hour per person and purpose. */
   /** A new code in `table` (email_code or sms_code); null when the hourly limit is reached and quietWhenLimited. */
+  /** False while the hourly limit of codes for this person and purpose is reached. */
+  private canSend(table: 'email_code' | 'sms_code', userId: string, purpose: CodePurpose | SmsPurpose): boolean {
+    const row = one<{ sends: number; window_start: number }>(this.db, `SELECT sends, window_start FROM ${table} WHERE user_id = ? AND purpose = ?`, userId, purpose);
+    return !row || this.now() - row.window_start > 3_600_000 || row.sends < SENDS_PER_HOUR;
+  }
+
   private newCode(table: 'email_code' | 'sms_code', userId: string, purpose: CodePurpose | SmsPurpose, quietWhenLimited: boolean): string | null {
     const now = this.now();
     const row = one<{ sends: number; window_start: number }>(this.db, `SELECT sends, window_start FROM ${table} WHERE user_id = ? AND purpose = ?`, userId, purpose);
     const fresh = !row || now - row.window_start > 3_600_000;
-    if (!fresh && row.sends >= SENDS_PER_HOUR) {
+    if (!this.canSend(table, userId, purpose)) {
       if (quietWhenLimited) return null;
       throw new HubError('TOO_MANY_REQUESTS', 'Too many codes sent. Wait an hour and try again.', 429);
     }
@@ -461,9 +548,10 @@ export class Accounts {
     }
   }
 
-  private async sendCode(userId: string, email: string, purpose: CodePurpose, quietWhenLimited = false) {
+  /** Emails a new code; false when quietWhenLimited and the hourly limit stopped it (nothing sent). */
+  private async sendCode(userId: string, email: string, purpose: CodePurpose, quietWhenLimited = false): Promise<boolean> {
     const code = this.newCode('email_code', userId, purpose, quietWhenLimited);
-    if (code === null) return;
+    if (code === null) return false;
     const templates = this.o.templates ? this.o.templates() : fullTemplates(undefined);
     const { subject, text, html } = renderMail(purpose === 'verify' ? templates.verify : templates.reset, { code, minutes: String(CODE_MS / 60_000) });
     try {
@@ -472,6 +560,7 @@ export class Accounts {
       this.o.log?.warn('email not sent', { email, error: String(e) });
       throw new HubError('EMAIL_FAILED', 'We could not send the email. Please try again in a minute.', 502);
     }
+    return true;
   }
 
   /** Checks a code; each wrong try counts (kept even though the request fails), and after 5 the code is locked. */

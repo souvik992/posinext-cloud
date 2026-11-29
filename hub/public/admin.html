@@ -468,8 +468,24 @@
         h('td', { class: 'num' }, String(a.stores)),
         h('td', {}, when(a.createdAt)),
         h('td', {}, h('div', { class: 'row', style: 'flex-wrap:nowrap' },
+          a.owner && !a.owner.verified ? h('button', { title: 'Email the owner a new confirmation code', onclick: () => resendCode(a) }, 'Send code') : null,
+          a.owner && !a.owner.verified ? h('button', { title: 'Mark the email confirmed: the owner can then sign in with their password', onclick: () => confirmEmail(a) }, 'Confirm email') : null,
           a.owner ? h('button', { onclick: () => resetTrial(a.owner.email, '', '') }, 'Reset trial') : null,
           h('button', { class: 'danger', onclick: () => deleteAccount(a) }, 'Delete'))))))));
+  }
+  async function resendCode(a) {
+    try {
+      const r = await api('POST', `/v1/admin/accounts/${encodeURIComponent(a.id)}/resend-code`);
+      $('trialMsg').textContent = `A new confirmation code was sent to ${r.email}.`;
+    } catch (e) { $('trialMsg').textContent = e.message; }
+  }
+  async function confirmEmail(a) {
+    if (!confirm(`Mark ${a.owner.email} as confirmed?\n\nDo this only when you know the address is theirs (for example, they wrote to you from it, or you checked by phone). They can then sign in with their password.`)) return;
+    try {
+      const r = await api('POST', `/v1/admin/accounts/${encodeURIComponent(a.id)}/confirm-email`);
+      $('trialMsg').textContent = `${r.email} is now confirmed: the owner can sign in.`;
+      await renderAccounts();
+    } catch (e) { $('trialMsg').textContent = e.message; }
   }
   async function deleteAccount(a) {
     const who = `${a.name}${a.owner ? ` (${a.owner.email})` : ''}`;

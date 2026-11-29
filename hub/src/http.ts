@@ -279,6 +279,8 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return r;
   });
   add('POST', '/v1/account/resend', (c) => { signupLimit(c.ip); return hub.accounts.resendVerify((c.body as B)?.email); });
+  // before the email is confirmed: correct it (the password proves the account), a new code goes to the new address
+  add('POST', '/v1/account/change-email', (c) => { signupLimit(c.ip); const b = c.body as B; return hub.accounts.changeUnverifiedEmail(b?.email, b?.password, b?.newEmail); });
   add('POST', '/v1/account/verify', async (c) => { codeLimit(c.ip); const b = c.body as B; return setSession(c, await hub.accounts.verifyEmail(b?.email, b?.code, ua(c), isPortal(c))); });
   add('POST', '/v1/account/login', async (c) => { loginLimit(c.ip); captcha(c); const b = c.body as B; return setSession(c, await hub.accounts.login(b?.email, b?.password, ua(c), isPortal(c))); });
   // mobile verification: after PHONE_NOT_VERIFIED (details.pending), the SMS code signs in
@@ -414,6 +416,8 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   });
   add('GET', '/v1/admin/demos', (c) => { admin(c); return { demos: demos?.adminList() ?? [], available: demos ? demos.unavailable() === null : false, reason: demos?.unavailable() ?? 'Not set up.' }; });
   add('GET', '/v1/admin/accounts', (c) => { admin(c); return { accounts: hub.accounts.adminList(), signupOpen: hub.accounts.open }; });
+  add('POST', '/v1/admin/accounts/:id/confirm-email', (c) => { admin(c); return hub.accounts.adminConfirmEmail(c.params.id!); });
+  add('POST', '/v1/admin/accounts/:id/resend-code', (c) => { admin(c); return hub.accounts.adminResendCode(c.params.id!); });
   add('POST', '/v1/admin/accounts/:id/delete', (c) => { admin(c); return hub.deleteAccount(c.params.id!, { revokeKeys: (c.body as { revokeKeys?: unknown } | null)?.revokeKeys === true }); });
   // a second 30-day trial (testing, or agreed with a customer): revokes the trial keys, clears the trial claims
   add('POST', '/v1/admin/trials/reset', (c) => {
