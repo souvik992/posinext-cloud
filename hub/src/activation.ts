@@ -142,6 +142,7 @@ export class Activations {
     const other = one(this.hub.db, `SELECT 1 FROM licence_grant WHERE account_id = ? AND product = ? AND hardware_id != ? AND revoked_at IS NULL AND kind != 'demo' AND expires_at > ?`,
       account.id, product, hardwareId, this.hub.now());
     if (other) throw new HubError('FREE_PLAN_IN_USE', `Your account already uses ${app} on another PC. The Free plan is for one PC: choose a plan for more PCs in your account at portal.posinext.com, or contact us.`, 409);
+    if (!this.hub.licences.freeSales(account.id).eligible) throw new HubError('FREE_PLAN_LIMIT', 'The Free plan is for businesses billing up to ₹12 lakh a year, and your outlets have billed more. Choose a plan in your account at portal.posinext.com, or contact us.', 409);
     const storeId = this.storeFor(account.id, hardwareId, product, outletName);
     const g = this.hub.licences.issue({ storeId, accountId: account.id, hardwareId, kind: 'free', days: FREE_DAYS, seats: PRODUCTS[product].freeSeats!, licensee: account.name, by: `account:${email}`, product });
     return this.answer(g, link, outletName);
