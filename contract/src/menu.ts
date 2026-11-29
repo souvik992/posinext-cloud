@@ -16,6 +16,8 @@ export interface MenuItem {
   description?: string | null;
   /** The sales channels that list this item (menu sync per channel). Missing: every channel. */
   channels?: Array<'app' | 'website' | 'swiggy' | 'zomato'>;
+  /** Menu on/off: channels where this item is sold out although `available` is true (the others still sell it). Missing: none. */
+  soldOutOn?: Array<'app' | 'website' | 'swiggy' | 'zomato'>;
   /** A channel's own price for this item (paise) when the channel does not use the POS price. */
   prices?: Partial<Record<'app' | 'website' | 'swiggy' | 'zomato', number>>;
 }

@@ -42,6 +42,8 @@ const OTHER_CATEGORY = { ref_id: 'dinepos-other', name: 'Other' };
 /** Our reject reasons as UrbanPiper reason codes (order-status-update). An item that is out of stock is sent as
  * "unspecified" with the reason in words: item_out_of_stock needs the item list, and the POS reject has no item. */
 const REASON: Record<RejectReason, string> = { ITEM_UNAVAILABLE: 'unspecified', TOO_BUSY: 'store_busy', CLOSING: 'store_closed', OUT_OF_DELIVERY_AREA: 'out_of_delivery_radius', OTHER: 'unspecified' };
+/** After a new menu (UrbanPiper checks it in the background, up to 10 minutes), the items off on one platform only are switched off again: at once, then once it surely went through. */
+const AFTER_CATALOGUE = [0, 11 * 60_000];
 const REASON_TEXT: Record<RejectReason, string> = { ITEM_UNAVAILABLE: 'Item not available', TOO_BUSY: 'Store too busy', CLOSING: 'Store closing', OUT_OF_DELIVERY_AREA: 'Outside the delivery area', OTHER: 'Store could not take the order' };
 
 export interface Fetcher { (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal }): Promise<{ status: number; text(): Promise<string> }> }
@@ -359,6 +361,7 @@ export class UrbanPiper {
     if (built.errors.length) return { ok: false, message: built.errors.join(' '), warnings: built.warnings };
     const r = await this.now(s.id, 'Menu', 'POST', `/external/api/v1/inventory/locations/${encodeURIComponent(l.location_ref)}/`, built.body);
     if (r.ok) {
+      this.toggles(s.id, l.location_ref, m, built.catalogued, built.available, AFTER_CATALOGUE);
       exec(this.hub.db, 'UPDATE up_link SET menu_sig = ?, items_json = ? WHERE store_id = ?', built.sig, JSON.stringify(built.available), s.id);
       exec(this.hub.db, "INSERT INTO setting (key, value_json, updated_at) VALUES ('urbanpiper.publicBase', ?, ?) ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at", JSON.stringify(base), this.hub.now());
     }
@@ -399,22 +402,54 @@ export class UrbanPiper {
     const base = baseRow ? JSON.parse(baseRow.value_json) as string : '';
     const built = buildMenu(m, this.platforms(l), { mode: l.pack_mode, value: l.pack_value }, (img) => (/^https:\/\//.test(base) ? `${base.replace(/\/+$/, '')}/v1/stores/${encodeURIComponent(s.slug)}/images/${img}` : null));
     if (built.errors.length) return;
+    let before = JSON.parse(l.items_json ?? '{}') as Record<string, boolean>;
+    let delays = [0];
     if (built.sig !== l.menu_sig) {
       // a newer menu replaces one still waiting to go
       exec(this.hub.db, "UPDATE up_outbox SET done_at = ?, last_error = 'replaced by a newer menu' WHERE store_id = ? AND kind = 'menu' AND done_at IS NULL", this.hub.now(), storeId);
       this.enqueue(storeId, 'menu', 'POST', `/external/api/v1/inventory/locations/${encodeURIComponent(l.location_ref)}/`, built.body, `Menu changed in the POS (${built.counts.items} items)`, 5000);
       exec(this.hub.db, 'UPDATE up_link SET menu_sig = ? WHERE store_id = ?', built.sig, storeId);
+      // the new menu sets every item's one switch; what is off on one platform only is switched off after it
+      before = built.catalogued;
+      delays = AFTER_CATALOGUE.map((d) => d + 5000);
     }
-    const before = JSON.parse(l.items_json ?? '{}') as Record<string, boolean>;
-    const on: string[] = [], off: string[] = [];
-    for (const [id, avail] of Object.entries(built.available)) if (before[id] !== undefined && before[id] !== avail) (avail ? on : off).push(id);
-    for (const [ids, action] of [[on, 'enable'], [off, 'disable']] as const) {
+    this.toggles(storeId, l.location_ref, m, before, built.available, delays);
+    exec(this.hub.db, 'UPDATE up_link SET items_json = ? WHERE store_id = ?', JSON.stringify(built.available), storeId);
+  }
+
+  /**
+   * Items switched on / off on the platforms (UrbanPiper item actions), for what changed from `before` to `after`
+   * ("<itemId>@<platform>"; a plain "<itemId>" is the older record, for every platform). Items with the same change
+   * on the same platforms go together, up to 400 a call; each call is sent once per delay.
+   */
+  private toggles(storeId: string, locationRef: string, m: PublishedMenu, before: Record<string, boolean>, after: Record<string, boolean>, delays: number[]) {
+    const changed = new Map<string, { enable: Platform[]; disable: Platform[] }>();
+    for (const [key, avail] of Object.entries(after)) {
+      const [id, p] = key.split('@') as [string, Platform];
+      const was = before[key] ?? before[id];
+      if (was === undefined || was === avail) continue;
+      const c = changed.get(id) ?? { enable: [], disable: [] };
+      c[avail ? 'enable' : 'disable'].push(p);
+      changed.set(id, c);
+    }
+    const groups = new Map<string, { action: 'enable' | 'disable'; platforms: Platform[]; ids: string[] }>();
+    for (const [id, c] of changed) for (const action of ['enable', 'disable'] as const) {
+      if (!c[action].length) continue;
+      const platforms = [...c[action]].sort();
+      const key = `${action}|${platforms.join()}`;
+      const g = groups.get(key) ?? { action, platforms, ids: [] };
+      g.ids.push(id);
+      groups.set(key, g);
+    }
+    const all = PLATFORMS.filter((p) => Object.keys(after).some((k) => k.endsWith(`@${p}`)));
+    for (const { action, platforms, ids } of groups.values()) {
+      const where = platforms.length === all.length ? '' : ` on ${platforms.map((p) => NAME[p]).join(' and ')}`;
       for (let i = 0; i < ids.length; i += 400) {
         const chunk = ids.slice(i, i + 400);
-        this.enqueue(storeId, 'items', 'POST', '/hub/api/v1/items/', { location_ref_id: l.location_ref, item_ref_ids: chunk, action }, `${action === 'enable' ? 'Back on' : 'Sold out'}: ${chunk.map((id) => m.items.find((x) => x.id === id)?.name ?? id).slice(0, 5).join(', ')}${chunk.length > 5 ? ` and ${chunk.length - 5} more` : ''}`);
+        const label = `${action === 'enable' ? 'Back on' : 'Sold out'}${where}: ${chunk.map((id) => m.items.find((x) => x.id === id)?.name ?? id).slice(0, 5).join(', ')}${chunk.length > 5 ? ` and ${chunk.length - 5} more` : ''}`;
+        for (const d of delays) this.enqueue(storeId, 'items', 'POST', '/hub/api/v1/items/', { location_ref_id: locationRef, platforms, item_ref_ids: chunk, action }, label, d);
       }
     }
-    exec(this.hub.db, 'UPDATE up_link SET items_json = ? WHERE store_id = ?', JSON.stringify(built.available), storeId);
   }
 
   /** Taking orders (POS accepting, not paused by the hub) switches the store on or off on the platforms. */
@@ -845,7 +880,13 @@ export function buildMenu(m: PublishedMenu, platforms: Platform[], packaging: Pa
   if (items.some((i) => i.image) && !items.some((i) => i.image && imageUrl(i.image))) warnings.push('Photos are not sent: the hub has no https:// address yet (open this page through it, or set HUB_PUBLIC_URL).');
   const zero = items.filter((i) => i.price === 0 && !i.modifierGroupIds.length);
   if (zero.length) warnings.push(`Items priced at zero: ${zero.slice(0, 5).map((i) => i.name).join(', ')}.`);
-  const available = Object.fromEntries(items.map((i) => [i.id, i.available]));
+  // on/off per item and platform ("<itemId>@<platform>"): `available` is what the POS wants (sold out everywhere, or only
+  // on some platforms: menu on/off); `catalogued` is what the menu itself sets (the catalogue has one switch per item)
+  const available: Record<string, boolean> = {}, catalogued: Record<string, boolean> = {};
+  for (const it of items) for (const p of listed(it)) {
+    available[`${it.id}@${p}`] = it.available && !(it.soldOutOn ?? []).includes(p);
+    catalogued[`${it.id}@${p}`] = it.available;
+  }
   const sig = sha(JSON.stringify({ ...body, items: body.items.map(({ available: _a, ...rest }) => rest) }));
-  return { body, warnings, errors, sig, available, counts: { items: items.length, categories: categories.length } };
+  return { body, warnings, errors, sig, available, catalogued, counts: { items: items.length, categories: categories.length } };
 }
