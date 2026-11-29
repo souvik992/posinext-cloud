@@ -20,7 +20,7 @@ import { productOf } from './products.ts';
 import { orderingChannel } from './settings.ts';
 import { Downloads } from './downloads.ts';
 import { DemoRequests } from './demo-requests.ts';
-import { Support } from './support.ts';
+import { Support, type MailboxConfig } from './support.ts';
 import type { Portal } from './portal.ts';
 import type { DemoHost, DemoSeed } from './demos.ts';
 import type { PublishedMenu } from '../../contract/src/menu.ts';
@@ -71,6 +71,8 @@ export interface HttpOptions {
   demoRequestTo?: string;
   /** New support tickets and customer replies are emailed here (HUB_SUPPORT_NOTIFY_TO, e.g. support@posinext.com). Not set: none. */
   supportNotifyTo?: string;
+  /** The support mailbox read for tickets (HUB_IMAP_*): each email to it gets a ticket number. Not set: the admin page's, if any. */
+  supportMailbox?: MailboxConfig;
   /** Warnings from the demo requests (an email that could not be sent). */
   log?: { warn(m: string): void };
 }
@@ -114,7 +116,7 @@ export function clientIp(req: IncomingMessage): string {
   return fwd.at(-1) ?? remote;
 }
 
-export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { demos: Demos | null } {
+export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { demos: Demos | null; support: Support } {
   const routes: Route[] = [];
   const add = (method: string, path: string, handler: Handler, opt: { cors?: boolean; maxBody?: number; raw?: boolean } = {}) => {
     const keys: string[] = [];
@@ -352,13 +354,13 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('DELETE', '/v1/admin/downloads/:item/:version', (c) => { admin(c); downloads.remove(c.params.item!, decodeURIComponent(c.params.version!)); return { ok: true }; });
 
   // ---- posinext.com "Book a Demo" form (src/demo-requests.ts): open to the website (CORS), rate limited
-  const demoRequests = new DemoRequests(hub, o.demoRequestTo, o.log);
+  const support = new Support(hub, o.supportNotifyTo, o.log, o.supportMailbox);
+  const demoRequests = new DemoRequests(hub, o.demoRequestTo, o.log, support);
   const demoRequestLimit = limiter(() => 10);
   add('POST', '/v1/demo-requests', (c) => { demoRequestLimit(c.ip); return demoRequests.submit(c.body, c.ip); }, { cors: true, maxBody: 8 * 1024 });
   add('GET', '/v1/admin/demo-requests', (c) => { admin(c); return { requests: demoRequests.list() }; });
 
   // ---- P8-08: support tickets, announcements, knowledge base, service status (src/support.ts)
-  const support = new Support(hub, o.supportNotifyTo, o.log);
   const inboxView = () => ({ source: support.serverInbox ? 'server' : support.notifyTo ? 'admin' : 'none', to: support.notifyTo ?? '' });
   add('GET', '/v1/admin/support-inbox', (c) => { admin(c); return inboxView(); });
   add('PUT', '/v1/admin/support-inbox', (c) => {
@@ -373,6 +375,11 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('GET', '/v1/account/tickets/:id', (c) => support.oneOfMine(accountToken(c), c.params.id!));
   add('POST', '/v1/account/tickets/:id/reply', (c) => { ticketLimit(c.ip); return support.reply(accountToken(c), c.params.id!, c.body); });
   add('POST', '/v1/account/tickets/:id/close', (c) => support.closeMine(accountToken(c), c.params.id!));
+  // the support mailbox (src/imap.ts): each email to it gets a ticket number (checked every 2 minutes by src/main.ts)
+  add('GET', '/v1/admin/support-mailbox', (c) => { admin(c); return support.mailboxView(); });
+  add('PUT', '/v1/admin/support-mailbox', (c) => { admin(c); return support.saveMailbox(c.body); });
+  add('DELETE', '/v1/admin/support-mailbox', (c) => { admin(c); return support.removeMailbox(); });
+  add('POST', '/v1/admin/support-mailbox/check', async (c) => { admin(c); const r = await support.checkMailbox(); return { ...r, mailbox: support.mailboxView() }; });
   add('GET', '/v1/admin/tickets', (c) => { admin(c); return { tickets: support.adminList() }; });
   add('GET', '/v1/admin/tickets/:id', (c) => { admin(c); return support.adminGet(c.params.id!); });
   add('POST', '/v1/admin/tickets/:id/reply', async (c) => { admin(c); return support.adminReply(c.params.id!, c.body); });
@@ -906,7 +913,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   // Node ends a request that takes longer than 5 minutes to arrive; an installer (150 MB) over a slow upload link can
   // take longer (P8-11). Headers must still arrive within headersTimeout (60 s), so a slow-headers client gains nothing.
   server.requestTimeout = 60 * 60_000;
-  return Object.assign(server, { demos });
+  return Object.assign(server, { demos, support });
 }
 
 /**

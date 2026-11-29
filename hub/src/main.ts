@@ -23,6 +23,7 @@
 //   HUB_MSG91_AUTH_KEY, HUB_MSG91_TEMPLATE_ID (+ HUB_MSG91_OTP_VAR, default otp)  SMS codes through MSG91 (src/sms.ts). Not set:
 //                      no SMS is sent, and the admin page cannot switch on checks that send SMS (security checks)
 //   HUB_SUPPORT_NOTIFY_TO  the support inbox (e.g. support@posinext.com): gets each new portal ticket and customer reply; or set it on the admin page (Hub settings > Email)
+//   HUB_IMAP_HOST, HUB_IMAP_USER, HUB_IMAP_PASS (+ HUB_IMAP_PORT, default 993)  the support mailbox, read every 2 minutes: each email to it gets a ticket number; or set it on the admin page (Hub settings > Email)
 //   GITHUB_TOKEN       P8-04: optional; downloads not uploaded yet come from GitHub Releases (60 requests an hour without it)
 // Installers uploaded with `npm run release` (P8-11) are kept in <HUB_DATA_DIR>/downloads (the newest 3 of each).
 import { existsSync, mkdirSync } from 'node:fs';
@@ -73,11 +74,17 @@ const downloads = new Downloads(hub.db, { dir: join(dir, 'downloads'), githubTok
 const browserDemo = process.env.HUB_BROWSER_DEMO === '1' ? { seed: process.env.HUB_DEMO_SEED ?? join(outletServerDir, 'demo-seed.json'), max: Number(process.env.HUB_MAX_DEMOS ?? 10) || 10 } : undefined;
 // P8-09: the customer portal on its own address (HUB_PORTAL_DOMAIN; else any portal.<host>)
 const portal = process.env.HUB_PORTAL_DIR ? new Portal({ dir: process.env.HUB_PORTAL_DIR, hosts: (process.env.HUB_PORTAL_DOMAIN ?? '').split(',') }) : undefined;
-const server = createHubServer(hub, { downloads, ...(portal ? { portal } : {}), ...(browserDemo ? { demo: browserDemo } : {}), hosted, monitor, adminKey: process.env.HUB_ADMIN_KEY, publicUrl: process.env.HUB_PUBLIC_URL || undefined, deviceDomain: process.env.HUB_DEVICE_DOMAIN || undefined, extraDeviceDomains: (process.env.HUB_EXTRA_DOMAINS ?? '').split(',').filter((d) => d.trim()), urbanpiper, demoRequestTo: process.env.HUB_DEMO_REQUEST_TO || undefined, supportNotifyTo: process.env.HUB_SUPPORT_NOTIFY_TO || undefined, log });
+const server = createHubServer(hub, { downloads, ...(portal ? { portal } : {}), ...(browserDemo ? { demo: browserDemo } : {}), hosted, monitor, adminKey: process.env.HUB_ADMIN_KEY, publicUrl: process.env.HUB_PUBLIC_URL || undefined, deviceDomain: process.env.HUB_DEVICE_DOMAIN || undefined, extraDeviceDomains: (process.env.HUB_EXTRA_DOMAINS ?? '').split(',').filter((d) => d.trim()), urbanpiper, demoRequestTo: process.env.HUB_DEMO_REQUEST_TO || undefined, supportNotifyTo: process.env.HUB_SUPPORT_NOTIFY_TO || undefined,
+  ...(process.env.HUB_IMAP_HOST && process.env.HUB_IMAP_USER && process.env.HUB_IMAP_PASS
+    ? { supportMailbox: { host: process.env.HUB_IMAP_HOST, port: Number(process.env.HUB_IMAP_PORT) || 993, user: process.env.HUB_IMAP_USER, pass: process.env.HUB_IMAP_PASS } } : {}),
+  log });
 const sweeper = setInterval(() => { try { hub.sweep(); } catch (e) { log.warn('sweep failed', String(e)); } void urbanpiper.pump().catch((e) => log.warn('urbanpiper outbox failed', String(e))); }, 5000);
 // P7-04: browser demos past their 72 hours are stopped and deleted
 const demoSweeper = setInterval(() => void server.demos?.sweep().catch((e) => log.warn('demo sweep failed', String(e))), 60_000);
 demoSweeper.unref();
+// the support mailbox: each new email becomes a ticket (src/support.ts); nothing happens until a mailbox is set up
+const mailboxChecker = setInterval(() => void server.support.checkMailbox().then((r) => { if (r.error) log.warn('support mailbox check failed', r.error); }), 120_000);
+mailboxChecker.unref();
 const port = Number(process.env.HUB_PORT ?? 4900);
 server.listen(port, process.env.HUB_HOST ?? '0.0.0.0', () => log.info(`PosiNext Cloud on http://localhost:${port} (data: ${dir})`));
 const stop = () => { clearInterval(sweeper); server.close(); server.closeAllConnections(); void hosted.stop().finally(() => { hub.close(); process.exit(0); }); };

@@ -396,6 +396,12 @@ export class Hub {
       : { source: 'none' as const, configured: false };
   }
 
+  /** The admin page's SMTP login (host, user, password): the support mailbox reads the same mailbox with it (src/support.ts). */
+  mailLogin(): { host: string; user: string; pass: string } | null {
+    const c = this.savedMail();
+    return c ? { host: c.host, user: c.user, pass: c.pass } : null;
+  }
+
   private mailOnServer() {
     if (this.baseMailer.kind !== 'log') throw new HubError('SET_ON_SERVER', 'Email is set on the server (HUB_BREVO_* or HUB_SMTP_* in /etc/posinext-cloud.env): change it there.', 409);
   }

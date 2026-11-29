@@ -16,6 +16,7 @@ export const TEST_CLOUD_KEY = generateKeyPairSync('ed25519');
 import type { PublishedMenu } from '../../contract/src/menu.ts';
 import { DEFAULT_SERVICEABILITY } from '../../contract/src/serviceability.ts';
 import type { Hours } from '../../contract/src/serviceability.ts';
+import type { Support } from '../src/support.ts';
 
 export const STORE_AT = { lat: 13.0213, lng: 77.646 };
 export const NEAR = { lat: 13.03, lng: 77.646 }; // ~1 km
@@ -45,6 +46,8 @@ export interface TestHub {
   sms: Array<{ mobile: string; text: string; code: string }>;
   /** P7-04: the browser demos (when started with a demo option) */
   demos: Demos | null;
+  /** Support tickets (src/support.ts), e.g. to check the support mailbox against a fake IMAP server. */
+  support: Support;
   call(method: string, path: string, o?: { body?: unknown; key?: string; admin?: boolean; idem?: string; token?: string; headers?: Record<string, string> }): Promise<{ status: number; json: any }>;
   close(): Promise<void>;
   restart(): Promise<TestHub>;
@@ -72,7 +75,7 @@ export async function startHub(dir = mkdtempSync(join(tmpdir(), 'hub-test-')), c
     return { status: r.status, json: t ? JSON.parse(t) : null };
   };
   const close = () => new Promise<void>((r) => { server.close(() => r()); server.closeAllConnections(); hub.close(); });
-  const t: TestHub = { hub, base, clock, dir, up, mail, sms, demos: server.demos, call, close, restart: async () => { await close(); return startHub(dir, clock, upFetch, extra); } };
+  const t: TestHub = { hub, base, clock, dir, up, mail, sms, demos: server.demos, support: server.support, call, close, restart: async () => { await close(); return startHub(dir, clock, upFetch, extra); } };
   return t;
 }
 
