@@ -18,8 +18,19 @@ import { DEFAULT_PRODUCT, PRODUCTS, type ProductCode } from './products.ts';
 
 export const CLOUD_KEY_MAX_DAYS = 400;
 const DAY = 86_400_000;
-/** The Free plan's key lasts a year; it is renewed FREE_RENEW_DAYS before its end (before the apps' 15-day warning). */
-export const FREE_DAYS = 365, FREE_RENEW_DAYS = 30;
+/**
+ * The Free plan's key lasts FREE_DAYS; it is renewed FREE_RENEW_DAYS before its end (before the apps' 15-day warning),
+ * so the sales limit below is looked at about every two months.
+ */
+export const FREE_DAYS = 90, FREE_RENEW_DAYS = 30;
+/**
+ * The Free plan (2026-11-29, like Zoho POS's): for businesses billing up to ₹12 lakh a year. The account's bills
+ * synced to the cloud over the last 365 days (sales less refunds, voided bills left out, every outlet) are counted;
+ * above this, no new Free key is made (the shop keeps the key it has until its end, then chooses a plan).
+ */
+export const FREE_SALES_LIMIT_PAISE = 12_00_000_00;
+/** Every Free key carries this feature: the apps then switch off what the Free plan leaves out. */
+export const FREE_FEATURE = 'plan:free';
 /** A trial moves to the Free plan this many days before it ends (before the apps' 2-day trial warning). */
 export const FREE_AFTER_TRIAL_DAYS = 3;
 
@@ -82,7 +93,7 @@ export class Licences {
     const issuedAt = this.now(), expiresAt = issuedAt + input.days * DAY;
     const seats = { terminals: s.terminals, captains: s.captains, kds: s.kds };
     // P7-03: trial and demo keys say so (the app then warns only in their last days)
-    const features = [...new Set([...(input.features ?? []), ...(input.kind === 'trial' || input.kind === 'demo' ? ['trial'] : [])])];
+    const features = [...new Set([...(input.features ?? []), ...(input.kind === 'trial' || input.kind === 'demo' ? ['trial'] : []), ...(input.kind === 'free' ? [FREE_FEATURE] : [])])];
     const product = input.product ?? DEFAULT_PRODUCT;
     const keyText = signKey({ kid: 'cloud', licensee, hardwareId, issuedAt: new Date(issuedAt), expiresAt: new Date(expiresAt), seats, features, outletId: input.storeId, product }, this.key);
     const id = randomUUID();
@@ -110,7 +121,8 @@ export class Licences {
    *  - a trial with FREE_AFTER_TRIAL_DAYS days or less left (or already ended),
    *  - a paid key that has ended (the shop keeps billing on one PC instead of locking), or
    *  - a free key with FREE_RENEW_DAYS days or less left,
-   * a new free key (FREE_DAYS, the product's free seats, every feature) is signed and put in the outlet's slot; the
+   * a new free key (FREE_DAYS, the product's free seats, FREE_FEATURE) is signed, unless the account is above the
+   * Free plan's sales limit (freeSales), and put in the outlet's slot; the
    * app installs it at its next hourly renewal (it ends later than the key it has). Revoked keys, manual and demo keys,
    * closed, suspended or deleted accounts and products without a Free plan are left alone. Returns how many keys were made.
    */
@@ -124,13 +136,33 @@ export class Licences {
           AND x.revoked_at IS NULL AND x.kind != 'demo' AND x.id != g.id AND x.expires_at >= g.expires_at)`,
       now + FREE_AFTER_TRIAL_DAYS * DAY, now, now + FREE_RENEW_DAYS * DAY);
     let made = 0;
+    const over = new Map<string, boolean>();
     for (const g of due) {
       const seats = PRODUCTS[g.product]?.freeSeats;
       if (!seats) continue;
+      if (g.account_id) {
+        if (!over.has(g.account_id)) over.set(g.account_id, !this.freeSales(g.account_id).eligible);
+        if (over.get(g.account_id)) continue; // above the Free plan's sales limit: no new Free key
+      }
       this.issue({ storeId: g.store_id, accountId: g.account_id, hardwareId: g.hardware_id, kind: 'free', days: FREE_DAYS, seats, licensee: g.licensee, product: g.product, by: 'cloud:free-plan' });
       made++;
     }
     return made;
+  }
+
+  /** The account's sales over the last 365 days (from the bills its outlets synced) against the Free plan's limit. */
+  freeSales(accountId: string): { salesPaise: number; limitPaise: number; eligible: boolean } {
+    const has = one(this.db, "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sale_bill'");
+    const since = new Date(this.now() + 330 * 60_000 - 365 * DAY).toISOString().slice(0, 10); // India date a year ago
+    const salesPaise = has ? one<{ n: number | null }>(this.db, `SELECT SUM(CASE WHEN b.kind = 'refund' THEN -b.total WHEN b.voided = 0 THEN b.total ELSE 0 END) AS n
+      FROM sale_bill b JOIN account_store x ON x.store_id = b.store_id WHERE x.account_id = ? AND b.business_date >= ?`, accountId, since)?.n ?? 0 : 0;
+    return { salesPaise, limitPaise: FREE_SALES_LIMIT_PAISE, eligible: salesPaise <= FREE_SALES_LIMIT_PAISE };
+  }
+
+  /** True while the outlet's newest key in use is a Free plan key (bills on WhatsApp are not in the Free plan). */
+  storeOnFree(storeId: string): boolean {
+    const g = one<{ kind: GrantKind }>(this.db, "SELECT kind FROM licence_grant WHERE store_id = ? AND revoked_at IS NULL AND kind != 'demo' AND expires_at > ? ORDER BY expires_at DESC LIMIT 1", storeId, this.now());
+    return g?.kind === 'free';
   }
 
   forStore(storeId: string): Grant[] {

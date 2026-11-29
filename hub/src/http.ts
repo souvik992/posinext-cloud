@@ -313,7 +313,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('GET', '/v1/account/inventory', (c) => { analyticsLimit(c.ip); return hub.inventory.query(hub.accounts.session(accountToken(c)).account_id, c.query); });
   add('GET', '/v1/account/licences', (c) => {
     const user = hub.accounts.session(accountToken(c));
-    return { licences: hub.licences.forAccount(user.account_id).map(({ id, product, kind, hardwareId, storeName, licensee, seats, issuedAt, expiresAt, revokedAt, key }) => ({ id, product, kind, hardwareId, outlet: storeName, licensee, seats, issuedAt, expiresAt, revoked: revokedAt !== null, key })) };
+    return { freePlan: hub.licences.freeSales(user.account_id), licences: hub.licences.forAccount(user.account_id).map(({ id, product, kind, hardwareId, storeName, licensee, seats, issuedAt, expiresAt, revokedAt, key }) => ({ id, product, kind, hardwareId, outlet: storeName, licensee, seats, issuedAt, expiresAt, revoked: revokedAt !== null, key })) };
   });
   add('POST', '/v1/account/products', (c) => hub.accounts.setProducts(accountToken(c), (c.body as B)?.products));
   add('GET', '/v1/account/status', () => ({ signupOpen: hub.accounts.open }));
@@ -550,8 +550,14 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   };
   // ---- bills on WhatsApp (src/whatsapp-bills.ts): the POS sends a bill to a number, or keeps it here for its QR
   add('GET', '/v1/pos/whatsapp', (c) => { device(c); return hub.whatsapp.forPos(); });
-  add('PUT', '/v1/pos/bills/:code', (c) => hub.whatsapp.putBill(device(c), c.params.code!, c.body), { maxBody: 256 * 1024 });
-  add('POST', '/v1/pos/bills/:code/whatsapp', (c) => hub.whatsapp.sendBill(device(c), c.params.code!, c.body, base(c)), { maxBody: 256 * 1024 });
+  // not in the Free plan (2026-11-29): an outlet on a Free key gets PLAN_REQUIRED (the app says so; its bill QR stays off)
+  const paidDevice = (c: Ctx) => {
+    const d = device(c);
+    if (hub.licences.storeOnFree(d.storeId)) throw new HubError('PLAN_REQUIRED', 'Bills on WhatsApp are not in the Free plan. Choose a plan at portal.posinext.com to use them.', 403, { feature: 'whatsapp' });
+    return d;
+  };
+  add('PUT', '/v1/pos/bills/:code', (c) => hub.whatsapp.putBill(paidDevice(c), c.params.code!, c.body), { maxBody: 256 * 1024 });
+  add('POST', '/v1/pos/bills/:code/whatsapp', (c) => hub.whatsapp.sendBill(paidDevice(c), c.params.code!, c.body, base(c)), { maxBody: 256 * 1024 });
   // the customer's bill: a page and its PDF (the code is the only key), and the QR printed on the bill
   const billLimit = limiter(() => 120);
   add('GET', '/b/:code', (c) => {

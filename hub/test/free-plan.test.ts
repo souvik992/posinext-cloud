@@ -26,7 +26,7 @@ const kinds = (h: TestHub) => (h.hub.db.prepare('SELECT kind FROM licence_grant 
 /** Runs the hub's sweep with its 10-minute pause passed. */
 const sweep = (h: TestHub) => { h.clock.t += 11 * 60_000; h.hub.sweep(); };
 
-test('free plan: the trial moves to a free key before it ends; the key is renewed before its end; same seats, no trial mark', async () => {
+test('free plan: the trial moves to a free key before it ends; the key is renewed before its end; one PC, no KDS, marked Free', async () => {
   const h = await startHub();
   try {
     const a = await account(h);
@@ -49,14 +49,19 @@ test('free plan: the trial moves to a free key before it ends; the key is renewe
     const v = verifyKey(key, trusted, HW);
     assert.ok(v.ok, v.ok ? '' : v.reason);
     if (v.ok) {
-      assert.deepEqual(v.payload.seats, { terminals: 1, captains: 0, kds: 1 });
+      assert.deepEqual(v.payload.seats, { terminals: 1, captains: 0, kds: 0 }, 'Free: one billing PC, no captain devices, no kitchen display');
       assert.ok(!v.payload.features.includes('trial'), 'not a trial: the apps show it as a licence');
-      assert.equal(Date.parse(v.payload.expiresAt) - Date.parse(v.payload.issuedAt), 365 * DAY);
+      assert.ok(v.payload.features.includes('plan:free'), 'the apps switch off what Free leaves out');
+      assert.equal(Date.parse(v.payload.expiresAt) - Date.parse(v.payload.issuedAt), 90 * DAY);
       assert.equal((v.payload as { product?: string }).product, 'tiffin_qsr');
     }
 
-    // a year on, 30 days before its end (before the apps' 15-day warning), a new free key
-    h.clock.t += 334 * DAY;
+    // bills on WhatsApp are not in the Free plan: the outlet's device is refused (the trial had them)
+    const wa = await h.call('PUT', '/v1/pos/bills/ABCD2345EFGH', { key: trial.json.deviceKey, body: {} });
+    assert.deepEqual([wa.status, wa.json.error.code], [403, 'PLAN_REQUIRED']);
+
+    // 30 days before its end (before the apps' 15-day warning), a new free key
+    h.clock.t += 59 * DAY;
     sweep(h);
     assert.deepEqual(kinds(h), ['trial', 'free']);
     h.clock.t += 2 * DAY;
@@ -146,3 +151,35 @@ test('free plan: a database from before keeps its keys and accepts free ones', (
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 function startHubDir() { return mkdtempSync(join(tmpdir(), 'hub-free-')); }
+
+test('free plan: only for businesses billing up to ₹12 lakh a year (synced bills, last 365 days); above it no new Free key', async () => {
+  const h = await startHub();
+  try {
+    const a = await account(h);
+    const trial = await activate(h, { ...a, mode: 'trial', link: true, product: 'tiffin_qsr' });
+    const acc = h.hub.db.prepare('SELECT id FROM account').get()!.id as string;
+    const store = h.hub.db.prepare('SELECT store_id FROM account_store').get()!.store_id as string;
+    const bill = (id: string, rupees: number, o: { kind?: string; voided?: number; daysAgo?: number } = {}) => h.hub.db.prepare(
+      "INSERT INTO sale_bill (store_id, bill_id, kind, business_date, at, total, voided) VALUES (?,?,?,?,?,?,?)")
+      .run(store, id, o.kind ?? 'sale', new Date(h.clock.t - (o.daysAgo ?? 1) * DAY).toISOString().slice(0, 10), h.clock.t, rupees * 100, o.voided ?? 0);
+    bill('b1', 11_00_000);
+    bill('b2', 5_00_000, { voided: 1 }); // voided: not counted
+    bill('b3', 3_00_000, { daysAgo: 400 }); // over a year ago: not counted
+    assert.deepEqual(h.hub.licences.freeSales(acc), { salesPaise: 11_00_000_00, limitPaise: 12_00_000_00, eligible: true });
+    bill('b4', 1_00_000);
+    bill('r1', 40_000, { kind: 'refund' }); // refunds come off: 12,00,000 - 40,000 = 11,60,000
+    assert.equal(h.hub.licences.freeSales(acc).eligible, true);
+    bill('b5', 60_000); // 12,20,000: above the limit
+    assert.deepEqual(h.hub.licences.freeSales(acc), { salesPaise: 12_20_000_00, limitPaise: 12_00_000_00, eligible: false });
+
+    // the trial ends without a Free key
+    h.clock.t += 28 * DAY;
+    sweep(h);
+    assert.deepEqual(kinds(h), ['trial'], 'above the limit: no Free key');
+    void trial;
+    // once the trial has ended, asking for the Free plan on the PC is refused with the reason
+    h.clock.t += 3 * DAY;
+    const again = await activate(h, { ...a, mode: 'trial', product: 'tiffin_qsr' });
+    assert.equal(again.json.error.code, 'FREE_PLAN_LIMIT', JSON.stringify(again.json));
+  } finally { await h.close(); cleanup(h.dir); }
+});
