@@ -17,7 +17,10 @@ export interface Mailer {
   /** 'log' is development only: sign-up is refused in production with it. */
   kind: 'brevo' | 'smtp' | 'log' | 'test';
   send(mail: Mail): Promise<void>;
+  /** What the admin page may show about it (never a password or API key: only its last 4 characters). */
+  info?: MailerInfo;
 }
+export interface MailerInfo { host?: string; port?: number; security?: SmtpSecurity; user?: string; from?: string; fromName?: string; secretEnding?: string }
 
 export function logMailer(log: { info(m: string, d?: unknown): void }): Mailer {
   return { kind: 'log', send: async (m) => log.info(`email to ${m.to}: ${m.subject}`, m.text) };
@@ -167,7 +170,9 @@ async function smtpSend(o: SmtpOptions, m: Mail): Promise<void> {
 
 /** Sends through a mailbox's own SMTP server (TLS on port 465, AUTH LOGIN). */
 export function smtpMailer(o: SmtpOptions): Mailer {
-  return { kind: 'smtp', send: (m) => smtpSend(o, m) };
+  const port = o.port ?? 465;
+  return { kind: 'smtp', send: (m) => smtpSend(o, m),
+    info: { host: o.host, port, security: o.security ?? securityForPort(port), user: o.user, from: o.from, fromName: o.fromName ?? '', secretEnding: o.pass.slice(-4) } };
 }
 
 /**
@@ -176,7 +181,10 @@ export function smtpMailer(o: SmtpOptions): Mailer {
  * default the user); else the log (development).
  */
 export function mailerFromEnv(env: NodeJS.ProcessEnv, log: { info(m: string, d?: unknown): void }): Mailer {
-  if (env.HUB_BREVO_API_KEY && env.HUB_MAIL_FROM) return brevoMailer({ apiKey: env.HUB_BREVO_API_KEY, from: env.HUB_MAIL_FROM, fromName: env.HUB_MAIL_FROM_NAME || undefined });
+  if (env.HUB_BREVO_API_KEY && env.HUB_MAIL_FROM) {
+    return { ...brevoMailer({ apiKey: env.HUB_BREVO_API_KEY, from: env.HUB_MAIL_FROM, fromName: env.HUB_MAIL_FROM_NAME || undefined }),
+      info: { from: env.HUB_MAIL_FROM, fromName: env.HUB_MAIL_FROM_NAME || '', secretEnding: env.HUB_BREVO_API_KEY.slice(-4) } };
+  }
   if (env.HUB_SMTP_HOST && env.HUB_SMTP_USER && env.HUB_SMTP_PASS) {
     return smtpMailer({
       host: env.HUB_SMTP_HOST, port: Number(env.HUB_SMTP_PORT) || 465, security: env.HUB_SMTP_SECURITY === 'starttls' || env.HUB_SMTP_SECURITY === 'tls' ? env.HUB_SMTP_SECURITY : undefined, user: env.HUB_SMTP_USER, pass: env.HUB_SMTP_PASS,

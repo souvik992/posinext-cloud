@@ -390,7 +390,7 @@ export class Hub {
   }
 
   mailSetup() {
-    if (this.baseMailer.kind !== 'log') return { source: 'server' as const, configured: true, kind: this.baseMailer.kind };
+    if (this.baseMailer.kind !== 'log') return { source: 'server' as const, configured: true, kind: this.baseMailer.kind, ...(this.baseMailer.info ?? {}) };
     const c = this.savedMail();
     return c ? { source: 'admin' as const, configured: true, host: c.host, port: c.port, security: c.security, user: c.user, from: c.from, fromName: c.fromName ?? '', passwordEnding: c.pass.slice(-4) }
       : { source: 'none' as const, configured: false };
@@ -556,15 +556,21 @@ export class Hub {
 
   /** One customer account for the admin page: its people and its outlets, each with the licence keys signed for it. */
   adminAccount(accountId: string) {
-    const a = one<{ id: string; name: string; phone: string; gstin: string | null; status: string; created_at: number; products_json: string }>(this.db,
-      "SELECT id, name, phone, gstin, status, created_at, products_json FROM account WHERE id = ? AND status != 'deleted'", accountId);
+    const a = one<{ id: string; name: string; phone: string; gstin: string | null; status: string; created_at: number; products_json: string; phone_verified_at: number | null }>(this.db,
+      "SELECT id, name, phone, gstin, status, created_at, products_json, phone_verified_at FROM account WHERE id = ? AND status != 'deleted'", accountId);
     if (!a) throw new HubError('NOT_FOUND', 'No such account.', 404);
-    const people = many<{ name: string; email: string; role: string; verified_at: number | null }>(this.db, 'SELECT name, email, role, verified_at FROM account_user WHERE account_id = ? ORDER BY created_at', a.id)
-      .map((u) => ({ name: u.name, email: u.email, role: u.role, verified: u.verified_at !== null }));
+    // passwords are scrypt hashes: never sent (nor could they be shown); the admin can set a new one instead
+    const people = many<{ id: string; name: string; email: string; role: string; verified_at: number | null; created_at: number; last_used_at: number | null; sessions: number }>(this.db,
+      `SELECT u.id, u.name, u.email, u.role, u.verified_at, u.created_at,
+         (SELECT MAX(s.last_used_at) FROM account_session s WHERE s.user_id = u.id) AS last_used_at,
+         (SELECT COUNT(*) FROM account_session s WHERE s.user_id = u.id AND s.expires_at >= ?) AS sessions
+       FROM account_user u WHERE u.account_id = ? ORDER BY u.created_at`, this.now(), a.id)
+      .map((u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, verified: u.verified_at !== null, verifiedAt: u.verified_at, createdAt: u.created_at, lastSignInAt: u.last_used_at, devicesSignedIn: u.sessions }));
+    const keys = one<{ total: number; active: number }>(this.db, `SELECT COUNT(*) AS total, COALESCE(SUM(revoked_at IS NULL AND expires_at > ?), 0) AS active FROM licence_grant WHERE account_id = ? AND kind != 'demo'`, this.now(), a.id)!;
     const stores = many<StoreRow>(this.db, 'SELECT s.* FROM account_store x JOIN store s ON s.id = x.store_id WHERE x.account_id = ? AND s.deleted_at IS NULL ORDER BY s.name', a.id)
       .map((s) => ({ slug: s.slug, name: s.name, posType: s.pos_type, createdAt: s.created_at, lastSeenAt: s.last_seen_at, connected: this.connected(s.id), grants: this.licences.forStore(s.id).map(({ key: _key, ...g }) => g) }));
     return {
-      account: { id: a.id, name: a.name, phone: a.phone, gstin: a.gstin, status: a.status, createdAt: a.created_at, products: JSON.parse(a.products_json) as ProductCode[] },
+      account: { id: a.id, name: a.name, phone: a.phone, phoneVerifiedAt: a.phone_verified_at, gstin: a.gstin, status: a.status, createdAt: a.created_at, products: JSON.parse(a.products_json) as ProductCode[], keys: { total: keys.total, active: keys.active } },
       people, stores, signingReady: this.licences.ready,
     };
   }

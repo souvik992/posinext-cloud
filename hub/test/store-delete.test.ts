@@ -113,3 +113,32 @@ test('account view: its outlets with keys; add, change and revoke a key; link an
     assert.equal((await h.call('GET', `/v1/admin/accounts/${id}`, { admin: true })).json.stores.length, 1);
   } finally { await h.close(); cleanup(h.dir); }
 });
+
+test('account view: every detail of each person (never the password); the admin sets a new password', async () => {
+  const h = await startHub();
+  try {
+    const a = await account(h);
+    const signedIn = await h.call('POST', '/v1/account/login', { body: a });
+    assert.equal(signedIn.status, 200, JSON.stringify(signedIn.json));
+    const id = (await h.call('GET', '/v1/admin/accounts', { admin: true })).json.accounts[0].id as string;
+    const v = (await h.call('GET', `/v1/admin/accounts/${id}`, { admin: true })).json;
+    const p = v.people[0];
+    assert.equal(p.email, a.email);
+    assert.equal(p.role, 'owner');
+    assert.ok(p.createdAt && p.verifiedAt && p.lastSignInAt);
+    assert.ok(p.devicesSignedIn >= 1);
+    assert.deepEqual(v.account.keys, { total: 0, active: 0 });
+    assert.ok(!/scrypt|password_hash|tandoor/.test(JSON.stringify(v)), 'no password or hash sent');
+
+    const url = `/v1/admin/accounts/${id}/users/${p.id}/password`;
+    assert.equal((await h.call('POST', url, { body: { password: 'new-pass-2026' } })).status, 403, 'admin key needed');
+    assert.equal((await h.call('POST', url, { admin: true, body: { password: 'short' } })).status, 400);
+    assert.equal((await h.call('POST', `/v1/admin/accounts/${id}/users/nobody/password`, { admin: true, body: { password: 'new-pass-2026' } })).status, 404);
+    const r = await h.call('POST', url, { admin: true, body: { password: 'new-pass-2026' } });
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    assert.equal(r.json.email, a.email);
+    assert.ok(r.json.signedOut >= 1, 'signed out everywhere');
+    assert.equal((await h.call('POST', '/v1/account/login', { body: a })).json.error.code, 'BAD_LOGIN', 'old password stops working');
+    assert.equal((await h.call('POST', '/v1/account/login', { body: { email: a.email, password: 'new-pass-2026' } })).status, 200, 'new password works');
+  } finally { await h.close(); cleanup(h.dir); }
+});

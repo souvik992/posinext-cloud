@@ -260,6 +260,12 @@
     for (const k of kids.flat(3)) if (k !== null && k !== undefined && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
     return el;
   }
+  // replaceChildren/append as h() takes its children: lists flattened, null/undefined/false left out (else the
+  // browser writes them as the text "null" or "[object HTMLDivElement],…" where a part is optional or a list)
+  for (const m of ['replaceChildren', 'append']) {
+    const orig = Element.prototype[m];
+    Element.prototype[m] = function (...kids) { return orig.apply(this, kids.flat(3).filter((k) => k !== null && k !== undefined && k !== false)); };
+  }
   const when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
   const ago = (t) => { if (!t) return 'never'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : when(t); };
   const rupees = (paise) => '₹' + (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -318,7 +324,7 @@
     $('support').classList.toggle('hidden', !signedIn || r.tab !== 'support');
     for (const a of document.querySelectorAll('nav [data-tab]')) a.classList.toggle('on', a.dataset.tab === r.tab);
   }
-  window.addEventListener('hashchange', () => { ui.pausing = false; ui.acctEdit = null; show(); refresh(); });
+  window.addEventListener('hashchange', () => { ui.pausing = false; ui.acctEdit = null; ui.acctStore = ''; show(); refresh(); });
 
   function signOut(msg) { key = ''; keyStore.set(''); overview = null; clearInterval(timer); timer = null; $('loginErr').textContent = msg || ''; show(); }
   const typing = () => document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement.closest('#store, #storeList');
@@ -703,21 +709,73 @@
     const a = v.account, err = h('div', { class: 'err' });
     const run = async (fn) => { err.textContent = ''; try { await fn(); ui.acctEdit = null; await refresh(); await renderAccountDetail(id); } catch (e) { err.textContent = e.message; } };
     const ownerEmail = (v.people.find((p) => p.role === 'owner') || v.people[0] || {}).email;
-    const free = overview.stores.filter((s) => !s.account);
-    const pick = h('select', { 'aria-label': 'Store to link' }, h('option', { value: '' }, free.length ? 'Choose a store…' : 'No unlinked stores'), ...free.map((s) => h('option', { value: s.slug }, `${s.name} (${s.slug})`)));
+    // the account's own stores (linked when its POS was activated with the owner's email): pick one to manage only it
+    if (ui.acctStore && !v.stores.some((s) => s.slug === ui.acctStore)) ui.acctStore = '';
+    const mine = h('select', { 'aria-label': 'Linked store', style: 'max-width:420px', onchange: (e) => { ui.acctStore = e.target.value; renderAccountDetail(id); } },
+      h('option', { value: '' }, v.stores.length ? `All linked stores (${v.stores.length})` : 'No linked stores'),
+      ...v.stores.map((s) => h('option', { value: s.slug }, `${s.name} (${s.slug}) — ${s.grants.filter((g) => !g.revokedAt && g.expiresAt > Date.now()).length} active key(s)`)));
+    mine.value = ui.acctStore || '';
+    const shown = ui.acctStore ? v.stores.filter((s) => s.slug === ui.acctStore) : v.stores;
+    // other stores to link: unlinked first, then those on another account (linking moves them here)
+    const others = overview.stores.filter((s) => !s.account || s.account.id !== a.id).sort((x, y) => Number(Boolean(x.account)) - Number(Boolean(y.account)) || x.name.localeCompare(y.name));
+    const pick = h('select', { 'aria-label': 'Store to link' }, h('option', { value: '' }, others.length ? 'Choose a store…' : 'No other stores'),
+      ...others.map((s) => h('option', { value: s.slug }, `${s.name} (${s.slug})${s.account ? ` — linked to ${s.account.name}` : ' — no account'}`)));
+    const link = () => {
+      const s = others.find((x) => x.slug === pick.value);
+      if (!s) return;
+      if (s.account && !confirm(`${s.name} is linked to ${s.account.name}. Move it to ${a.name}?\n\n${s.account.name} no longer sees it in its portal. Its licence keys stay as they are.`)) return;
+      run(() => api('PUT', `/v1/admin/stores/${encodeURIComponent(s.slug)}/account`, { email: ownerEmail }));
+    };
 
     box.replaceChildren(back,
       h('div', { class: 'row between' }, h('div', {}, h('h2', { style: 'margin-bottom:0' }, a.name, ' ', chip('plain', ACCOUNT_STATUS[a.status] || a.status)),
         h('div', { class: 'muted' }, `${a.phone}${a.gstin ? ` · GSTIN ${a.gstin}` : ''} · Signed up ${when(a.createdAt)} · Products: ${a.products.map((p) => posTypeName(p) || p).join(', ')}`))),
-      h('div', { class: 'card' }, h('h3', {}, 'People'),
-        v.people.length ? v.people.map((p) => kv(`${p.name} (${p.role})`, [p.email, ' ', p.verified ? chip('ok', 'verified') : chip('warn', 'not verified')])) : h('p', { class: 'muted', style: 'margin:0' }, 'No one.')),
-      h('div', { class: 'row between' }, h('h2', {}, `Outlets (${v.stores.length})`)),
+      h('div', { class: 'card' }, h('h3', {}, 'Business details'),
+        kv('Business name', a.name), kv('Status', ACCOUNT_STATUS[a.status] || a.status),
+        kv('Mobile', [a.phone || '-', ' ', a.phoneVerifiedAt ? chip('ok', `verified ${day(a.phoneVerifiedAt)}`) : chip('plain', 'not verified')]),
+        kv('GSTIN', a.gstin || '-'), kv('Products', a.products.map((p) => posTypeName(p) || p).join(', ') || '-'),
+        kv('Signed up', when(a.createdAt)), kv('Linked stores', String(v.stores.length)), kv('Licence keys', `${a.keys.active} active of ${a.keys.total}`), kv('Account id', a.id)),
+      h('h2', {}, `People (${v.people.length})`),
+      ...(v.people.length ? v.people.map((p) => personCard(a, p, id)) : [h('div', { class: 'card muted' }, 'No one.')]),
+      h('div', { class: 'row between' }, h('h2', {}, `Linked stores (${v.stores.length})`), v.stores.length ? mine : null),
+      h('p', { class: 'muted', style: 'margin-top:0' }, 'A store is linked here when its POS is activated with this account’s email. Pick one to manage only its licence keys.'),
       err,
-      v.stores.length ? v.stores.map((s) => accountStoreCard(s, v, run)) : h('div', { class: 'card muted' }, 'No outlets linked to this account.'),
+      ...(shown.length ? shown.map((s) => accountStoreCard(s, v, run)) : [h('div', { class: 'card muted' }, 'No stores linked to this account yet. Activating its POS with the owner’s email links it.')]),
       h('div', { class: 'card' }, h('h3', {}, 'Link a store to this account'),
-        h('p', { class: 'muted', style: 'margin-top:0' }, 'The account then sees the store in its portal (sales, keys). Only stores not linked to another account are listed.'),
+        h('p', { class: 'muted', style: 'margin-top:0' }, 'The account then sees the store in its portal (sales, keys). A store linked to another account is moved here (a store belongs to one account).'),
         h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:220px' }, pick),
-          h('button', { class: 'primary', disabled: !ownerEmail || !free.length, onclick: () => pick.value && run(() => api('PUT', `/v1/admin/stores/${encodeURIComponent(pick.value)}/account`, { email: ownerEmail })) }, 'Link store'))));
+          h('button', { class: 'primary', disabled: !ownerEmail || !others.length, onclick: link }, 'Link store'))));
+  }
+
+  /** A person who signs in to the portal: every detail, and Set new password (their password is a hash, never shown). */
+  function personCard(a, p, accountId) {
+    const ROLE = { owner: 'Owner', admin: 'Admin', billing: 'Billing' };
+    const msg = h('div', { class: 'hint' });
+    const pw = h('input', { type: 'password', autocomplete: 'new-password', minlength: '8', maxlength: '200', placeholder: 'At least 8 characters', style: 'flex:1;min-width:200px' });
+    const eye = h('button', { type: 'button', title: 'Show or hide the password', onclick: () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.textContent = show ? 'Hide' : 'Show'; } }, 'Show');
+    const make = h('button', { type: 'button', title: 'Fill in a random password', onclick: () => {
+      const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint32Array(12));
+      pw.value = [...r].map((n) => abc[n % abc.length]).join(''); pw.type = 'text'; eye.textContent = 'Hide';
+    } }, 'Generate');
+    const save = async () => {
+      msg.className = 'hint'; msg.textContent = '';
+      if (!confirm(`Set a new password for ${p.email}?\n\nThey are signed out everywhere and sign in with the new password. Send it to them yourself; it is not emailed.`)) return;
+      try {
+        const r = await api('POST', `/v1/admin/accounts/${encodeURIComponent(accountId)}/users/${encodeURIComponent(p.id)}/password`, { password: pw.value });
+        msg.textContent = `Password set for ${r.email}${r.signedOut ? `; signed out of ${r.signedOut} device${r.signedOut === 1 ? '' : 's'}` : ''}. Send it to them; it is not shown again after you leave this page.`;
+      } catch (e) { msg.className = 'err'; msg.textContent = e.message; }
+    };
+    return h('div', { class: 'card' },
+      h('h3', {}, p.name, ' ', chip('plain', ROLE[p.role] || p.role)),
+      kv('Email', [p.email, ' ', p.verified ? chip('ok', 'verified') : chip('warn', 'not verified')]),
+      p.verifiedAt ? kv('Email confirmed', when(p.verifiedAt)) : null,
+      kv('Signed up', when(p.createdAt)), kv('Last sign-in', p.lastSignInAt ? ago(p.lastSignInAt) : 'never'),
+      kv('Devices signed in', String(p.devicesSignedIn)),
+      kv('Password', h('span', { class: 'muted' }, 'kept only as a secure hash: it cannot be shown. Set a new one below.')),
+      h('div', { class: 'box' },
+        h('label', { style: 'margin-top:0' }, 'Set a new password'),
+        h('div', { class: 'row' }, pw, eye, make, h('button', { class: 'primary', type: 'button', onclick: save }, 'Set password')),
+        msg));
   }
 
   function accountStoreCard(s, v, run) {
@@ -1247,8 +1305,14 @@
     if (mailDirty) return;
     const test = mailTestForm('mailTestTo', () => 'verify', 'Send a test email to', mailMsg);
     if (s.source === 'server') {
+      const SEC = { tls: 'SSL/TLS', starttls: 'STARTTLS' };
+      const rows = s.kind === 'brevo'
+        ? [kv('Provider', 'Brevo'), kv('From', s.from || '-'), kv('From name', s.fromName || '-'), kv('API key', s.secretEnding ? `ending …${s.secretEnding}` : '-')]
+        : [kv('Mail server', s.host || '-'), kv('Port', s.port ? `${s.port}${s.security ? ` (${SEC[s.security] || s.security})` : ''}` : '-'), kv('User name', s.user || '-'),
+          kv('Password', s.secretEnding ? `ending …${s.secretEnding}` : '-'), kv('From', s.from || '-'), kv('From name', s.fromName || '-')];
       $('mailCard').replaceChildren(h('p', {}, chip('ok', s.kind === 'brevo' ? 'Brevo set up on the server' : 'SMTP set up on the server')),
-        h('div', { class: 'hint' }, 'Set by HUB_BREVO_API_KEY or HUB_SMTP_HOST in /etc/posinext-cloud.env, so it is changed there (then restart the hub). Remove those lines to set it up here instead.'),
+        ...rows,
+        h('div', { class: 'hint', style: 'margin-top:8px' }, 'Set by HUB_BREVO_API_KEY or HUB_SMTP_* in /etc/posinext-cloud.env, so it is changed there (then restart the hub). Remove those lines to set it up here instead.'),
         test, h('div', { id: 'mailMsg' }), await supportInboxBlock());
       return;
     }

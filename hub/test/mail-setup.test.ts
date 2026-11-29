@@ -133,3 +133,15 @@ test('mail routes: admin only; email set on the server cannot be changed here, b
     assert.equal(h.mail.at(-1)!.subject, '[Test] 482913 is your PosiNext code');
   } finally { await h.close(); cleanup(h.dir); }
 });
+
+test('mail set on the server (env): the admin page sees its settings, never the password', async () => {
+  const { mailerFromEnv } = await import('../src/mailer.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'hub-mail-env-'));
+  const mailer = mailerFromEnv({ HUB_SMTP_HOST: 'smtppro.zoho.in', HUB_SMTP_USER: 'hello@posinext.com', HUB_SMTP_PASS: 'zoho-app-pass-9f3K', HUB_MAIL_FROM_NAME: 'PosiNext' }, { info: () => undefined });
+  const hub = new Hub({ dbPath: join(dir, 'hub.db'), mailer });
+  try {
+    const v = hub.mailSetup();
+    assert.deepEqual(v, { source: 'server', configured: true, kind: 'smtp', host: 'smtppro.zoho.in', port: 465, security: 'tls', user: 'hello@posinext.com', from: 'hello@posinext.com', fromName: 'PosiNext', secretEnding: '9f3K' });
+    assert.ok(!JSON.stringify(v).includes('zoho-app-pass'), 'password never sent');
+  } finally { hub.close(); cleanup(dir); }
+});

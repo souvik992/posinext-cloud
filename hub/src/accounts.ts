@@ -479,6 +479,23 @@ export class Accounts {
     return { email: u.email, verified: true };
   }
 
+  /**
+   * The admin sets a person's password (they forgot it and cannot get the emailed code). Stored scrypt-hashed like any
+   * other; every sign-in of that person ends, and the email counts as confirmed (the admin vouches for the person).
+   */
+  async adminSetPassword(accountId: string, userId: string, password: unknown): Promise<{ email: string; signedOut: number }> {
+    const u = one<UserRow>(this.db, "SELECT u.* FROM account_user u JOIN account a ON a.id = u.account_id WHERE u.id = ? AND u.account_id = ? AND a.status != 'deleted'", userId, accountId);
+    if (!u) throw new HubError('NOT_FOUND', 'No such person.', 404);
+    const h = await hashPassword(checkNewPassword(password));
+    const signedOut = tx(this.db, () => {
+      exec(this.db, 'UPDATE account_user SET password_hash = ?, verified_at = COALESCE(verified_at, ?) WHERE id = ?', h, this.now(), u.id);
+      return Number(this.db.prepare('DELETE FROM account_session WHERE user_id = ?').run(u.id).changes);
+    });
+    this.loginFails.delete(u.email);
+    this.o.log?.info('password set by the admin', { email: u.email });
+    return { email: u.email, signedOut };
+  }
+
   /** The admin sends the owner a new confirmation code (same hourly limit as the portal). */
   async adminResendCode(accountId: string): Promise<{ email: string; sent: true }> {
     const u = this.unverifiedOwner(accountId);

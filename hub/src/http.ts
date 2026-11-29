@@ -492,6 +492,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return hub.licences.replace(c.params.id!, { hardwareId: b.hardwareId, days: b.days, licensee: b.licensee, seats: { terminals: b.terminals as number, captains: b.captains as number, kds: b.kds as number } });
   });
   add('GET', '/v1/admin/accounts/:id', (c) => { admin(c); return hub.adminAccount(c.params.id!); });
+  add('POST', '/v1/admin/accounts/:id/users/:user/password', (c) => { admin(c); return hub.accounts.adminSetPassword(c.params.id!, c.params.user!, (c.body as { password?: unknown } | null)?.password); });
   add('POST', '/v1/admin/stores/:slug/site-password', (c) => { admin(c); return hub.newSitePassword(c.params.slug!); });
   add('GET', '/v1/admin/stores/:slug/orders', (c) => { admin(c); return hub.adminOrders({ slug: c.params.slug!, limit: Number(c.query.get('limit') ?? 50) }); });
   add('POST', '/v1/admin/devices/:id/revoke', (c) => { admin(c); hub.revokeDevice(c.params.id!); return { ok: true }; });
