@@ -780,9 +780,14 @@ export class Hub {
     return s;
   }
   menu(s: StoreRow): PublishedMenu | null { return s.menu_json ? JSON.parse(s.menu_json) as PublishedMenu : null; }
-  /** The menu as one channel sells it (menu sync): items listed for that channel only. */
+  /** The menu as one channel sells it (menu sync): items listed for that channel only, sold out where the POS switched them off (menu on/off). */
   forChannel(m: PublishedMenu, channel: 'app' | 'website' | 'swiggy' | 'zomato'): PublishedMenu {
-    return { ...m, items: m.items.filter((i) => !i.channels || i.channels.includes(channel)).map((i) => ({ ...i, price: i.prices?.[channel] ?? i.price })) };
+    return {
+      ...m,
+      items: m.items
+        .filter((i) => !i.channels || i.channels.includes(channel))
+        .map(({ soldOutOn, ...i }) => ({ ...i, price: i.prices?.[channel] ?? i.price, available: i.available && !(Array.isArray(soldOutOn) && soldOutOn.includes(channel)) })),
+    };
   }
 
   // ---------------------------------------------------------------- what a POS publishes
@@ -790,7 +795,7 @@ export class Hub {
   publishMenu(dev: DeviceRef, m: PublishedMenu) {
     if (!m || typeof m !== 'object' || !Number.isSafeInteger(m.version) || m.version < 1) throw new HubError('VALIDATION', 'The menu needs a version number.');
     if (!Array.isArray(m.items) || !Array.isArray(m.categories) || !Array.isArray(m.modifierGroups) || !m.options || typeof m.roundToRupee !== 'boolean') throw new HubError('VALIDATION', 'The menu is incomplete.');
-    for (const i of m.items) if (typeof i.id !== 'string' || typeof i.name !== 'string' || !Number.isSafeInteger(i.price) || i.price < 0 || !Number.isInteger(i.rateBp)) throw new HubError('VALIDATION', 'A menu item is not valid.');
+    for (const i of m.items) if (typeof i.id !== 'string' || typeof i.name !== 'string' || !Number.isSafeInteger(i.price) || i.price < 0 || !Number.isInteger(i.rateBp) || (i.soldOutOn !== undefined && !Array.isArray(i.soldOutOn))) throw new HubError('VALIDATION', 'A menu item is not valid.');
     const svc = checkServiceability(m.serviceability);
     if (!svc.ok) throw new HubError('VALIDATION', 'The serviceability settings are not valid.', 400, { fields: svc.errors });
     const cur = this.store({ id: dev.storeId });
@@ -889,7 +894,7 @@ export class Hub {
     const sv = m.serviceability;
     return {
       slug: s.slug, name: s.name, open: a.open, reason: a.reason, site,
-      menu: { version: m.version, categories: m.categories, items: m.items.filter((i) => i.available).map(({ rateBp: _r, cessBp: _c, priceIncludesTax: _p, channels: _ch, prices: _pr, ...i }) => i), modifierGroups: m.modifierGroups },
+      menu: { version: m.version, categories: m.categories, items: m.items.filter((i) => i.available).map(({ rateBp: _r, cessBp: _c, priceIncludesTax: _p, channels: _ch, prices: _pr, soldOutOn: _so, ...i }) => i), modifierGroups: m.modifierGroups },
       fulfilment: m.options.fulfilment, payments: { cod: m.options.payments.cod, online: m.options.payments.online && Boolean(this.opts.onlinePayments) },
       delivery: { location: sv.location ? { lat: sv.location.lat, lng: sv.location.lng } : null, zones: sv.zones, packagingFee: sv.packagingFee },
       pickup: sv.pickup, hours: sv.hours, acceptMode: m.options.acceptMode,
