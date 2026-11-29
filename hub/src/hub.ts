@@ -87,7 +87,7 @@ export interface HubOptions {
 export interface DeviceRef { deviceId: string; storeId: string; slug: string }
 
 export interface StoreRow { id: string; slug: string; name: string; menu_json: string | null; menu_version: number; accepting: number; accepting_reason: string | null; order_counter: number; last_seen_at: number | null; created_at: number; paused_reason: string | null;
-  website_json: string | null; site_draft_json: string | null; site_published_at: number | null; site_draft_at: number | null; site_password_hash: string | null; pos_type: string | null }
+  website_json: string | null; site_draft_json: string | null; site_published_at: number | null; site_draft_at: number | null; site_password_hash: string | null; pos_type: string | null; deleted_at: number | null }
 interface OrderRow { id: string; store_id: string; number: string; state: OrderState; data_json: string; access_hash: string; accept_by: number | null }
 
 const isProduct = (v: unknown): v is ProductCode => typeof v === 'string' && Object.hasOwn(PRODUCTS, v);
@@ -521,6 +521,54 @@ export class Hub {
     });
   }
 
+  /**
+   * Deletes a store (admin). Everything the hub keeps for it goes: devices and pairing codes (its POS is disconnected),
+   * orders and their events, menu photos, sales and stock sent up, website sign-ins, UrbanPiper details, its brand and
+   * account links, its cloud-hosted outlet row (the caller stops that server and removes its folder first). Licence keys
+   * are append-only, so a store that has any stays as an empty, hidden tombstone ("Deleted store", slug freed) for them
+   * to point at; one without keys is removed outright. revokeKeys: its keys still in use stop working too.
+   */
+  deleteStore(slug: string, o: { revokeKeys?: boolean } = {}) {
+    const s = this.store({ slug });
+    const tables = many<{ name: string }>(this.db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN ('store','licence_grant','trial_claim') AND name NOT LIKE 'sqlite_%'")
+      .map((t) => t.name).filter((t) => many<{ name: string }>(this.db, `PRAGMA table_info(${t})`).some((c) => c.name === 'store_id'));
+    const result = tx(this.db, () => {
+      let revokedKeys = 0;
+      if (o.revokeKeys) {
+        for (const g of many<{ id: string }>(this.db, 'SELECT id FROM licence_grant WHERE store_id = ? AND revoked_at IS NULL', s.id)) { this.licences.revoke(g.id, 'Store deleted'); revokedKeys++; }
+      }
+      const orders = one<{ n: number }>(this.db, 'SELECT COUNT(*) AS n FROM orders WHERE store_id = ?', s.id)!.n;
+      const devices = one<{ n: number }>(this.db, 'SELECT COUNT(*) AS n FROM device WHERE store_id = ? AND revoked_at IS NULL', s.id)!.n;
+      for (const t of tables) exec(this.db, `DELETE FROM ${t} WHERE store_id = ?`, s.id);
+      exec(this.db, 'UPDATE brand SET main_store_id = NULL WHERE main_store_id = ?', s.id);
+      const keys = one<{ n: number }>(this.db, 'SELECT COUNT(*) AS n FROM licence_grant WHERE store_id = ?', s.id)!.n;
+      if (keys > 0) {
+        exec(this.db, `UPDATE store SET slug = ?, name = 'Deleted store', menu_json = NULL, accepting = 0, accepting_reason = NULL, paused_reason = NULL,
+          website_json = NULL, site_draft_json = NULL, site_published_at = NULL, site_draft_at = NULL, site_password_hash = NULL, deleted_at = ? WHERE id = ?`,
+          `~deleted-${s.id}`, this.now(), s.id);
+      } else exec(this.db, 'DELETE FROM store WHERE id = ?', s.id);
+      return { deleted: true, slug: s.slug, name: s.name, orders, devices, keptAsTombstone: keys > 0, revokedKeys };
+    });
+    this.bus.emit('status', s.id);
+    this.opts.log?.info('store deleted by the admin', { store: s.id, slug: s.slug, ...result });
+    return result;
+  }
+
+  /** One customer account for the admin page: its people and its outlets, each with the licence keys signed for it. */
+  adminAccount(accountId: string) {
+    const a = one<{ id: string; name: string; phone: string; gstin: string | null; status: string; created_at: number; products_json: string }>(this.db,
+      "SELECT id, name, phone, gstin, status, created_at, products_json FROM account WHERE id = ? AND status != 'deleted'", accountId);
+    if (!a) throw new HubError('NOT_FOUND', 'No such account.', 404);
+    const people = many<{ name: string; email: string; role: string; verified_at: number | null }>(this.db, 'SELECT name, email, role, verified_at FROM account_user WHERE account_id = ? ORDER BY created_at', a.id)
+      .map((u) => ({ name: u.name, email: u.email, role: u.role, verified: u.verified_at !== null }));
+    const stores = many<StoreRow>(this.db, 'SELECT s.* FROM account_store x JOIN store s ON s.id = x.store_id WHERE x.account_id = ? AND s.deleted_at IS NULL ORDER BY s.name', a.id)
+      .map((s) => ({ slug: s.slug, name: s.name, posType: s.pos_type, createdAt: s.created_at, lastSeenAt: s.last_seen_at, connected: this.connected(s.id), grants: this.licences.forStore(s.id).map(({ key: _key, ...g }) => g) }));
+    return {
+      account: { id: a.id, name: a.name, phone: a.phone, gstin: a.gstin, status: a.status, createdAt: a.created_at, products: JSON.parse(a.products_json) as ProductCode[] },
+      people, stores, signingReady: this.licences.ready,
+    };
+  }
+
   /** Stops (or restarts) a store's online orders from the hub, whatever its POS says. */
   pauseStore(slug: string, paused: boolean, reason?: unknown) {
     const s = this.store({ slug });
@@ -625,7 +673,9 @@ export class Hub {
   }
 
   adminOverview() {
-    const stores = many<StoreRow>(this.db, 'SELECT * FROM store ORDER BY slug').map((s) => this.storeSummary(s));
+    const stores = many<StoreRow & { account_id: string | null; account_name: string | null }>(this.db, `SELECT s.*, a.id AS account_id, a.name AS account_name FROM store s
+      LEFT JOIN account_store x ON x.store_id = s.id LEFT JOIN account a ON a.id = x.account_id WHERE s.deleted_at IS NULL ORDER BY s.slug`)
+      .map((s) => ({ ...this.storeSummary(s), account: s.account_id ? { id: s.account_id, name: s.account_name } : null }));
     return {
       hub: { devOtp: this.devOtpOn(), devOtpEnv: Boolean(this.opts.devOtp), onlinePayments: Boolean(this.opts.onlinePayments), smsProvider: Boolean(this.codeSender()), whatsapp: this.whatsapp.forPos(), whatsappCodes: this.whatsapp.codesOn(), mailProvider: this.mailSender().kind !== 'log', routingOverridden: Boolean(this.opts.roadKm), now: this.now() },
       settings: this.settings(), stores,
@@ -714,7 +764,7 @@ export class Hub {
 
   store(by: { id?: string; slug?: string }): StoreRow {
     const s = by.id ? one<StoreRow>(this.db, 'SELECT * FROM store WHERE id = ?', by.id) : one<StoreRow>(this.db, 'SELECT * FROM store WHERE slug = ?', by.slug ?? '');
-    if (!s) throw new HubError('NOT_FOUND', 'No such store.', 404);
+    if (!s || s.deleted_at !== null) throw new HubError('NOT_FOUND', 'No such store.', 404);
     return s;
   }
   menu(s: StoreRow): PublishedMenu | null { return s.menu_json ? JSON.parse(s.menu_json) as PublishedMenu : null; }

@@ -485,6 +485,13 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return { store: st.slug, account: acc.name };
   });
   add('POST', '/v1/admin/grants/:id/revoke', (c) => { admin(c); return hub.licences.revoke(c.params.id!, (c.body as { reason?: unknown } | null)?.reason); });
+  // change a key: a new key with the changes replaces it (keys are signed and append-only)
+  add('POST', '/v1/admin/grants/:id/replace', (c) => {
+    admin(c);
+    const b = (c.body ?? {}) as { hardwareId?: unknown; days?: unknown; terminals?: unknown; captains?: unknown; kds?: unknown; licensee?: unknown };
+    return hub.licences.replace(c.params.id!, { hardwareId: b.hardwareId, days: b.days, licensee: b.licensee, seats: { terminals: b.terminals as number, captains: b.captains as number, kds: b.kds as number } });
+  });
+  add('GET', '/v1/admin/accounts/:id', (c) => { admin(c); return hub.adminAccount(c.params.id!); });
   add('POST', '/v1/admin/stores/:slug/site-password', (c) => { admin(c); return hub.newSitePassword(c.params.slug!); });
   add('GET', '/v1/admin/stores/:slug/orders', (c) => { admin(c); return hub.adminOrders({ slug: c.params.slug!, limit: Number(c.query.get('limit') ?? 50) }); });
   add('POST', '/v1/admin/devices/:id/revoke', (c) => { admin(c); hub.revokeDevice(c.params.id!); return { ok: true }; });
@@ -644,6 +651,15 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return { available: !!hosted?.available, ...s, deviceUrl: outletUrl(slug), setup };
   };
   add('GET', '/v1/admin/stores/:slug/hosted', (c) => { admin(c); return hostedView(c.params.slug!); });
+  // deleting a store: a cloud-hosted outlet's server is stopped and its data folder removed first, then Hub.deleteStore
+  add('POST', '/v1/admin/stores/:slug/delete', async (c) => {
+    admin(c);
+    const b = (c.body ?? {}) as { confirm?: unknown; revokeKeys?: unknown };
+    const st = hub.store({ slug: c.params.slug! });
+    if (b.confirm !== st.slug) throw new HubError('VALIDATION', `Type the store address (${st.slug}) to confirm.`, 400, { fields: { confirm: 'Type the store address.' } });
+    if (hosted && one(hub.db, 'SELECT 1 FROM hosted_outlet WHERE store_id = ?', st.id)) await hosted.remove(st.slug);
+    return hub.deleteStore(st.slug, { revokeKeys: b.revokeKeys === true });
+  });
   add('PUT', '/v1/admin/stores/:slug/hosted', async (c) => {
     admin(c);
     const on = (c.body as { enabled?: unknown } | null)?.enabled === true;
