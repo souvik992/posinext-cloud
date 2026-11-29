@@ -427,11 +427,13 @@
     const list = $('storeList');
     if (!$('newPosType').options.length || $('newPosType').options.length === 1) fillPosTypes($('newPosType'), $('newPosType').value);
     if (!overview.stores.length) { list.replaceChildren(h('div', { class: 'card muted' }, 'No stores yet. Add the first one below.')); return; }
-    list.replaceChildren(...overview.stores.map((s) => h('div', { class: 'card storecard', onclick: () => { location.hash = `#stores/${encodeURIComponent(s.slug)}`; } },
-      h('div', { class: 'row between' }, h('div', {}, h('h3', { style: 'margin:0' }, s.name, ' ', posTypeChip(s)), h('div', { class: 'muted' }, `/order/${s.slug}`, s.account ? ` · Account: ${s.account.name}` : ' · No account')), h('div', { class: 'row' }, statusChips(s))),
+    list.replaceChildren(...overview.stores.map((s) => { const errEl = h('div', { class: 'err', onclick: (e) => e.stopPropagation() }); return h('div', { class: 'card storecard', onclick: () => { location.hash = `#stores/${encodeURIComponent(s.slug)}`; } },
+      h('div', { class: 'row between' }, h('div', {}, h('h3', { style: 'margin:0' }, s.name, ' ', posTypeChip(s)), h('div', { class: 'muted' }, `/order/${s.slug}`, s.account ? ` · Account: ${s.account.name}` : ' · No account')),
+        h('div', { class: 'row' }, statusChips(s), h('button', { class: 'danger', onclick: (e) => { e.stopPropagation(); deleteStore(s, errEl); } }, 'Delete'))),
+      errEl,
       h('div', { class: 'stats' }, h('div', {}, h('b', {}, s.openOrders), 'open orders'), h('div', {}, h('b', {}, s.ordersLastDay), 'orders in 24 h'),
         h('div', {}, h('b', {}, s.menuVersion ? `v${s.menuVersion}` : '-'), `menu, ${s.menuItems} items`), h('div', {}, h('b', {}, s.devices.filter((d) => !d.revokedAt).length), 'POS connected'),
-        h('div', {}, h('b', {}, ago(s.lastSeenAt)), 'POS last seen')))));
+        h('div', {}, h('b', {}, ago(s.lastSeenAt)), 'POS last seen'))); }));
   }
 
   function linkBox(l, title) {
