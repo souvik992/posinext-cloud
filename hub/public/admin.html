@@ -553,10 +553,25 @@
         localStorage.setItem('supportName', name.value);
         await api('POST', `/v1/admin/tickets/${t.id}/reply`, { body: answer.value, name: name.value, close });
       });
+      // "Request free licence" from a POS app (2026-11-30): the Free key is made only when we approve it here
+      const fr = t.freeRequest;
+      const rupee = (p) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
+      const declineWhy = h('input', { placeholder: 'Reason for the customer (optional)', style: 'min-width:280px' });
+      const freeBox = fr ? h('div', { style: 'margin:10px 0;padding:12px;border-radius:10px;border:2px solid var(--line)' },
+        h('div', { class: 'row between' }, h('b', {}, `Free licence request: ${PRODUCT_NAME[fr.product] || fr.product}`),
+          chip(...(fr.status === 'pending' ? ['warn', 'Waiting for you'] : fr.status === 'approved' ? ['ok', 'Approved'] : ['bad', 'Declined']))),
+        h('div', { class: 'sub' }, `PC ${fr.hardwareId} · outlet ${fr.outletName} · ${fr.account.name} · ${fr.account.email}${fr.account.phone ? ` · ${fr.account.phone}` : ''}`),
+        h('div', { class: 'sub' }, `Sales, last 365 days: ${rupee(fr.sales.salesPaise)} of ${rupee(fr.sales.limitPaise)}${fr.sales.eligible ? '' : ' (above the Free plan limit)'} · other PCs with a live key: ${fr.otherLivePcs}${fr.otherLivePcs ? ' (the Free plan is one PC)' : ''}`),
+        fr.status === 'pending' ? h('div', { class: 'row', style: 'margin-top:8px' },
+          h('button', { class: 'primary', onclick: () => confirm(`Give ${fr.account.name} the Free plan on PC ${fr.hardwareId}? The customer is emailed and the ticket closes.`) && supportRun(() => api('POST', `/v1/admin/free-requests/${fr.id}/approve`)) }, 'Approve: give the Free licence'),
+          declineWhy,
+          h('button', { class: 'danger', onclick: () => confirm('Decline this request? The customer is emailed and the ticket closes.') && supportRun(() => api('POST', `/v1/admin/free-requests/${fr.id}/decline`, { reason: declineWhy.value })) }, 'Decline'))
+          : h('div', { class: 'sub', style: 'margin-top:6px' }, `${fr.status === 'approved' ? 'Approved' : 'Declined'} ${fr.decidedAt ? when(fr.decidedAt) : ''}${fr.reason ? `: ${fr.reason}` : ''}`)) : null;
       $('ticketView').replaceChildren(
         h('div', { class: 'row between' }, h('h3', { style: 'margin:0' }, `#${t.number} ${t.subject}`), h('div', { class: 'row' }, chip(...TICKET_STATUS[t.status]), h('button', { onclick: () => { openTicket = null; void renderSupport(); } }, 'Close view'))),
         h('div', { class: 'muted' }, [t.account ? t.account.name : 'No account', t.openedBy ? `${t.openedBy.name} <${t.openedBy.email || 'no email'}>${t.openedBy.phone ? ` · ${t.openedBy.phone}` : ''}` : '',
-          `${TICKET_SOURCE[t.source] || 'Portal'} ticket`, t.product ? PRODUCT_NAME[t.product] : 'any product', `opened ${when(t.createdAt)}`].filter(Boolean).join(' · ')),
+          `${fr ? 'POS app' : TICKET_SOURCE[t.source] || 'Portal'} ticket`, t.product ? PRODUCT_NAME[t.product] : 'any product', `opened ${when(t.createdAt)}`].filter(Boolean).join(' · ')),
+        freeBox,
         ...t.messages.map((m) => h('div', { style: `margin:10px 0;padding:10px 12px;border-radius:10px;white-space:pre-wrap;background:${m.from === 'staff' ? '#fff4ec' : '#f6f4f0'}` },
           h('div', { class: 'sub' }, `${m.from === 'staff' ? 'Us' : 'Customer'}: ${m.name} · ${when(m.at)}`), m.body)),
         answer, h('div', { class: 'row', style: 'margin-top:8px' }, name,

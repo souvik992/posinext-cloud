@@ -143,13 +143,13 @@ COMMIT;`);
   }
 
   /** Emails the support inbox about a customer's message; "Reply" there goes to the customer. Saved either way. */
-  private async notify(t: Ticket, body: string, isNew: boolean): Promise<void> {
+  private async notify(t: Ticket, body: string, isNew: boolean, via = 'the customer portal'): Promise<void> {
     const to = this.notifyTo;
     if (!to) return;
     const account = one<{ name: string; phone: string }>(this.db, 'SELECT a.name, a.phone FROM ticket t JOIN account a ON a.id = t.account_id WHERE t.id = ?', t.id);
     const by = t.openedBy;
     const text = [
-      isNew ? `New support ticket #${t.number} from the customer portal` : `New reply on ticket #${t.number}`, '',
+      isNew ? `New support ticket #${t.number} from ${via}` : `New reply on ticket #${t.number}`, '',
       `Business:  ${account?.name ?? '-'}`, `Phone:     ${account?.phone ?? '-'}`,
       `From:      ${by ? `${by.name} <${by.email}>` : '-'}`, `Product:   ${t.product ?? '-'}`, `Subject:   ${t.subject}`, '',
       body, '',
@@ -288,6 +288,24 @@ COMMIT;`);
     });
     const t = this.ticket(id, true);
     await this.acknowledge(t);
+    return t;
+  }
+
+  /**
+   * A request made from a POS app for an account (2026-11-30: "Request free licence"): a ticket of that account (its
+   * people see it in the portal) opened by the person who signed in. They get its number by email; the support inbox is told.
+   */
+  async fromPos(input: { accountId: string; userId: string; subject: string; product: ProductCode; body: string }): Promise<Ticket> {
+    const id = randomUUID(), at = this.hub.now();
+    const name = one<{ name: string }>(this.db, 'SELECT name FROM account_user WHERE id = ?', input.userId)?.name ?? 'Customer';
+    tx(this.db, () => {
+      exec(this.db, "INSERT INTO ticket (id, number, account_id, user_id, subject, product, status, created_at, updated_at, source) VALUES (?,?,?,?,?,?,'open',?,?,'portal')",
+        id, this.nextNumber(), input.accountId, input.userId, input.subject.slice(0, 120), input.product, at, at);
+      exec(this.db, "INSERT INTO ticket_message (id, ticket_id, author, author_name, body, at) VALUES (?,?,'customer',?,?,?)", randomUUID(), id, name, input.body.slice(0, 5000), at);
+    });
+    const t = this.ticket(id, true);
+    await this.acknowledge(t);
+    await this.notify(t, input.body, true, 'a POS app');
     return t;
   }
 

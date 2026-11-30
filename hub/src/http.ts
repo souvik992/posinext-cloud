@@ -319,8 +319,6 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   });
   add('POST', '/v1/account/products', (c) => hub.accounts.setProducts(accountToken(c), (c.body as B)?.products));
   add('GET', '/v1/account/status', () => ({ signupOpen: hub.accounts.open }));
-  // P7-03: the Windows app activating on a PC (its outlet server calls this with the account's email and password)
-  const activations = new Activations(hub);
 
   // ---- P8-04: Windows downloads (src/downloads.ts). The list is public; a download needs a signed-in account (recorded).
   const downloads = o.downloads ?? new Downloads(hub.db, { log: console, now: () => hub.now(), ...(o.githubFetch ? { fetch: o.githubFetch } : {}), ...(o.downloadsDir ? { dir: o.downloadsDir } : {}) });
@@ -355,6 +353,9 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
 
   // ---- posinext.com "Book a Demo" form (src/demo-requests.ts): open to the website (CORS), rate limited
   const support = new Support(hub, o.supportNotifyTo, o.log, o.supportMailbox);
+  // P7-03: the Windows app activating on a PC (its outlet server calls this with the account's email and password);
+  // a free licence request from the app opens a support ticket (src/activation.ts)
+  const activations = new Activations(hub, support);
   const demoRequests = new DemoRequests(hub, o.demoRequestTo, o.log, support);
   const demoRequestLimit = limiter(() => 10);
   add('POST', '/v1/demo-requests', (c) => { demoRequestLimit(c.ip); return demoRequests.submit(c.body, c.ip); }, { cors: true, maxBody: 8 * 1024 });
@@ -381,7 +382,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('DELETE', '/v1/admin/support-mailbox', (c) => { admin(c); return support.removeMailbox(); });
   add('POST', '/v1/admin/support-mailbox/check', async (c) => { admin(c); const r = await support.checkMailbox(); return { ...r, mailbox: support.mailboxView() }; });
   add('GET', '/v1/admin/tickets', (c) => { admin(c); return { tickets: support.adminList() }; });
-  add('GET', '/v1/admin/tickets/:id', (c) => { admin(c); return support.adminGet(c.params.id!); });
+  add('GET', '/v1/admin/tickets/:id', (c) => { admin(c); const t = support.adminGet(c.params.id!); return { ...t, freeRequest: activations.freeRequestForTicket(t.id) }; });
   add('POST', '/v1/admin/tickets/:id/reply', async (c) => { admin(c); return support.adminReply(c.params.id!, c.body); });
   add('POST', '/v1/admin/tickets/:id/close', (c) => { admin(c); return support.adminClose(c.params.id!); });
   add('GET', '/v1/announcements', (c) => ({ announcements: support.announcements(c.query.get('product') ?? undefined) }));
@@ -407,6 +408,12 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   });
   const activateLimit = limiter(() => 10);
   add('POST', '/v1/activate', async (c) => { activateLimit(c.ip); return activations.activate((c.body ?? {}) as ActivateInput); });
+  // "Request free licence" in the apps (2026-11-30): a ticket; the admin approves or declines it
+  const freeRequestLimit = limiter(() => 5);
+  add('POST', '/v1/free-licence/request', async (c) => { freeRequestLimit(c.ip); return activations.requestFree((c.body ?? {}) as ActivateInput); });
+  add('GET', '/v1/admin/free-requests', (c) => { admin(c); return { requests: activations.freeRequests() }; });
+  add('POST', '/v1/admin/free-requests/:id/approve', async (c) => { admin(c); return activations.approveFree(c.params.id!); });
+  add('POST', '/v1/admin/free-requests/:id/decline', async (c) => { admin(c); return activations.declineFree(c.params.id!, (c.body as { reason?: unknown } | null)?.reason); });
   // P7-04: the browser demo (src/demos.ts), for a signed-in person. P8-05 (ADR-0007): off unless the cloud is started
   // with it (HUB_BROWSER_DEMO=1); the trial is the Windows app.
   const demoLimit = limiter(() => 5);

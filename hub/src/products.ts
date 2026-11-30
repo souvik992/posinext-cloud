@@ -14,8 +14,8 @@ export interface ProductInfo {
   /** Seats in a trial key. Every key carries all three kinds (the DinePOS app needs them; quickPOS reads terminals). */
   trialSeats: { terminals: number; captains: number; kds: number };
   /**
-   * The Free plan (2026-11-22): every feature on one billing PC, for as long as the shop uses it (a 1-year key the
-   * cloud renews by itself; src/licences.ts sweepFree). After the trial, and after a paid key ends, the PC gets it.
+   * The Free plan's seats (one billing PC; a 90-day key the cloud renews by itself, src/licences.ts sweepFree). Since
+   * 2026-11-30 a PC gets it only when the customer asks from the app and we approve the request (src/activation.ts).
    * Not set: no Free plan for that product.
    */
   freeSeats?: { terminals: number; captains: number; kds: number };

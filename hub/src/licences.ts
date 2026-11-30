@@ -31,8 +31,6 @@ export const FREE_DAYS = 90, FREE_RENEW_DAYS = 30;
 export const FREE_SALES_LIMIT_PAISE = 12_00_000_00;
 /** Every Free key carries this feature: the apps then switch off what the Free plan leaves out. */
 export const FREE_FEATURE = 'plan:free';
-/** A trial moves to the Free plan this many days before it ends (before the apps' 2-day trial warning). */
-export const FREE_AFTER_TRIAL_DAYS = 3;
 
 export type GrantKind = 'trial' | 'paid' | 'demo' | 'manual' | 'free';
 export interface Seats { terminals: number; captains: number; kds: number }
@@ -117,24 +115,23 @@ export class Licences {
   }
 
   /**
-   * The Free plan (2026-11-22). For each PC of a portal account whose newest key (per outlet, PC and product) is
-   *  - a trial with FREE_AFTER_TRIAL_DAYS days or less left (or already ended),
-   *  - a paid key that has ended (the shop keeps billing on one PC instead of locking), or
-   *  - a free key with FREE_RENEW_DAYS days or less left,
-   * a new free key (FREE_DAYS, the product's free seats, FREE_FEATURE) is signed, unless the account is above the
-   * Free plan's sales limit (freeSales), and put in the outlet's slot; the
-   * app installs it at its next hourly renewal (it ends later than the key it has). Revoked keys, manual and demo keys,
-   * closed, suspended or deleted accounts and products without a Free plan are left alone. Returns how many keys were made.
+   * Renews the Free plan. Since 2026-11-30 a PC gets the Free plan only when the customer asks for it from the app
+   * ("Request free licence", a ticket) and we approve it (src/activation.ts); trials and paid keys that end are no
+   * longer moved to it. For each PC of a portal account whose newest key (per outlet, PC and product) is a free key with
+   * FREE_RENEW_DAYS days or less left, a new free key (FREE_DAYS, the product's free seats, FREE_FEATURE) is signed,
+   * unless the account is above the Free plan's sales limit (freeSales), and put in the outlet's slot; the app installs
+   * it at its next hourly renewal (it ends later than the key it has). Revoked keys, closed, suspended or deleted
+   * accounts and products without a Free plan are left alone. Returns how many keys were made.
    */
   sweepFree(): number {
     if (!this.key) return 0;
     const now = this.now();
     const due = many<GrantRow>(this.db, `SELECT g.* FROM licence_grant g JOIN account a ON a.id = g.account_id JOIN store s ON s.id = g.store_id AND s.deleted_at IS NULL
       WHERE g.revoked_at IS NULL AND a.status NOT IN ('suspended','closed','deleted')
-        AND ((g.kind = 'trial' AND g.expires_at <= ?) OR (g.kind = 'paid' AND g.expires_at <= ?) OR (g.kind = 'free' AND g.expires_at <= ?))
+        AND g.kind = 'free' AND g.expires_at <= ?
         AND NOT EXISTS (SELECT 1 FROM licence_grant x WHERE x.store_id = g.store_id AND x.hardware_id = g.hardware_id AND x.product = g.product
           AND x.revoked_at IS NULL AND x.kind != 'demo' AND x.id != g.id AND x.expires_at >= g.expires_at)`,
-      now + FREE_AFTER_TRIAL_DAYS * DAY, now, now + FREE_RENEW_DAYS * DAY);
+      now + FREE_RENEW_DAYS * DAY);
     let made = 0;
     const over = new Map<string, boolean>();
     for (const g of due) {

@@ -296,19 +296,26 @@ missing = `fine_dine`, for DinePOS builds before P8-02):
 - The same password check as the portal (wrong passwords lock the email for 15 minutes; an unverified email gets a
   new code).
 
-### Free plan (2026-11-22)
+### Free plan, on request (2026-11-30)
 
-Every feature on one PC per product, for as long as the shop uses it (`freeSeats` in `src/products.ts`: the trial's
-seats; Fine Dine and QSR only). Keys of kind `free` last 365 days and carry no `trial` mark, so the apps show them as a
-licence. `Licences.sweepFree` (from `hub.sweep()`, every 10 minutes) signs one into the outlet's licence slot, which
-the app installs at its hourly renewal, when the newest key for that outlet, PC and product is:
-- a trial with 3 days or less left (before the apps' 2-day trial warning), or already ended;
-- a paid key that has ended (the shop keeps billing on one PC instead of locking);
-- a free key with 30 days or less left (before the apps' 15-day warning).
-Revoked, manual and demo keys, products without `freeSeats` and suspended, closed or deleted accounts are left alone.
-At activation, an account whose trial is used (or with an unrevoked key before) gets a free key for this PC at once,
-unless it has a live key for that product on another PC (`FREE_PLAN_IN_USE`). A brand-new account still starts with
-the 30-day trial. The `licence_grant` table is copied once at start into one whose CHECK allows `free`.
+One billing PC per product, for businesses billing up to ₹12 lakh a year (`freeSeats` in `src/products.ts`; Fine Dine
+and QSR only). Keys of kind `free` last 90 days and carry `plan:free`, so the apps switch off the paid features.
+- **Trial:** 30 days with every feature (no `plan:free`), once per account, PC, email and mobile per product. When it
+  ends (or a paid key ends) the PC stops: nothing moves to Free by itself. `/v1/activate` then answers `NO_LICENCE`
+  (sign in) or `TRIAL_USED` (trial), telling the customer to press "Request free licence" or choose a plan.
+- **Request:** the apps' "Request free licence" (Settings › Licence) calls `POST /v1/free-licence/request` with the
+  account's email and password, the hardware id, product and outlet name. It makes a `free_request` row and a support
+  ticket for the account (`Support.fromPos`): the customer gets the number by email, the support inbox is told.
+  Asking again while one is pending returns the same ticket (`again: true`); a PC with a paid, manual or free key
+  gets `ALREADY_LICENSED`. Rate limited to 5 a minute per IP.
+- **Decision:** the admin page's ticket view shows the request (PC, sales against the limit, other live PCs) with
+  Approve and Decline (`POST /v1/admin/free-requests/:id/approve|decline`; `GET /v1/admin/free-requests` lists them).
+  Approve signs a free key into the outlet's slot (a linked PC installs it within the hour; "Sign in" installs it at
+  once), answers the ticket and closes it. Decline answers with the reason and closes it.
+- **Renewal:** `Licences.sweepFree` (from `hub.sweep()`, every 10 minutes) renews a free key with 30 days or less left
+  (before the apps' 15-day warning), unless the account is above the sales limit. Revoked keys, products without
+  `freeSeats` and suspended, closed or deleted accounts are left alone.
+The `licence_grant` table is copied once at start into one whose CHECK allows `free`.
 
 ## Windows downloads (P8-04)
 

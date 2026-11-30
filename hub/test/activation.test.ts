@@ -55,18 +55,20 @@ test('activation: one trial per PC, per email and per mobile', async () => {
   try {
     const a = await account(h);
     assert.equal((await activate(h, { ...a, mode: 'trial' })).status, 200);
-    // same account, another PC while the trial runs: the Free plan is one PC (2026-11-22; before, TRIAL_USED)
+    // same account, another PC: one trial per account (2026-11-30: no Free plan by itself; the app can request it)
     const otherPc = await activate(h, { ...a, mode: 'trial', hardwareId: HW2 });
-    assert.deepEqual([otherPc.status, otherPc.json.error.code], [409, 'FREE_PLAN_IN_USE']);
-    assert.match(otherPc.json.error.message, /already uses DinePOS on another PC/);
-    // another account on the same PC: no second trial, the Free plan instead
+    assert.deepEqual([otherPc.status, otherPc.json.error.code, otherPc.json.error.details.claim], [409, 'TRIAL_USED', 'account']);
+    assert.match(otherPc.json.error.message, /This account has already had its free 30-day DinePOS trial\. Press “Request free licence”/);
+    // another account on the same PC: no second trial
     const b = await account(h, 'b@example.com', '9123456780');
     const samePc = await activate(h, { ...b, mode: 'trial' });
-    assert.deepEqual([samePc.status, samePc.json.kind], [200, 'free']);
-    // another account, another PC, the same mobile: the Free plan too
+    assert.deepEqual([samePc.status, samePc.json.error.code], [409, 'TRIAL_USED']);
+    assert.match(samePc.json.error.message, /^This PC has already had/);
+    // another account, another PC, the same mobile: no second trial either
     const c = await account(h, 'c@example.com', '+91 98765 43210');
     const samePhone = await activate(h, { ...c, mode: 'trial', hardwareId: HW2 });
-    assert.deepEqual([samePhone.status, samePhone.json.kind], [200, 'free']);
+    assert.deepEqual([samePhone.status, samePhone.json.error.code], [409, 'TRIAL_USED']);
+    assert.match(samePhone.json.error.message, /^This mobile number has already had/);
     assert.equal(h.hub.db.prepare("SELECT COUNT(*) AS n FROM licence_grant WHERE kind = 'trial'").get()!.n, 1, 'still one trial');
     // a fresh account, PC and mobile still can
     const d = await account(h, 'd@example.com', '9000000001');
@@ -92,10 +94,10 @@ test('activation: each product has its own trial; keys say their product; a Tiff
     // signing in returns each product's own key
     assert.equal((await activate(h, { ...a, mode: 'signin', product: 'tiffin_qsr' })).json.key, qsr.json.key);
     assert.equal((await activate(h, { ...a, mode: 'signin' })).json.key, dine.json.key);
-    // a second PC for quickPOS while its trial runs is refused, naming the product (the Free plan is one PC)
+    // a second PC for quickPOS while its trial runs is refused, naming the product (one trial per account)
     const again = await activate(h, { ...a, mode: 'trial', product: 'tiffin_qsr', hardwareId: HW2 });
-    assert.deepEqual([again.status, again.json.error.code], [409, 'FREE_PLAN_IN_USE']);
-    assert.match(again.json.error.message, /quickPOS on another PC/);
+    assert.deepEqual([again.status, again.json.error.code], [409, 'TRIAL_USED']);
+    assert.match(again.json.error.message, /free 30-day quickPOS trial/);
     // an unknown product is refused before anything is claimed
     assert.equal((await activate(h, { ...a, mode: 'trial', product: 'pizza_pos' })).status, 400);
     const claims = h.hub.db.prepare('SELECT product, COUNT(*) AS n FROM trial_claim GROUP BY product ORDER BY product').all();
@@ -139,7 +141,7 @@ test('activation: an admin trial reset lets the 30-day trial start again (the ol
     const tiffin = await activate(h, { ...a, mode: 'trial', product: 'tiffin_qsr' });
     assert.equal(tiffin.status, 200);
     assert.equal((await activate(h, { ...a, mode: 'trial' })).status, 200, 'same PC: the same trial key comes back');
-    assert.equal((await activate(h, { ...a, mode: 'trial', hardwareId: HW2 })).json.error.code, 'FREE_PLAN_IN_USE');
+    assert.equal((await activate(h, { ...a, mode: 'trial', hardwareId: HW2 })).json.error.code, 'TRIAL_USED');
 
     // admin key needed; unknown email refused
     assert.equal((await h.call('POST', '/v1/admin/trials/reset', { body: { email: a.email } })).status, 403);
@@ -161,11 +163,11 @@ test('activation: an admin trial reset lets the 30-day trial start again (the ol
     const lic = (await h.call('GET', '/v1/admin/stores/' + first.json.store.slug + '/grants', { admin: true })).json.grants as Array<{ key: string; revokedReason: string | null }>;
     assert.equal(lic.find((g) => g.key === first.json.key)!.revokedReason, 'trial reset by admin');
     // Tiffin POS was not reset: its trial still runs on the first PC
-    assert.equal((await activate(h, { ...a, mode: 'trial', product: 'tiffin_qsr', hardwareId: HW2 })).json.error.code, 'FREE_PLAN_IN_USE');
+    assert.equal((await activate(h, { ...a, mode: 'trial', product: 'tiffin_qsr', hardwareId: HW2 })).json.error.code, 'TRIAL_USED');
 
     // a PC on its own (another account used it): only that PC's record goes
     const b = await account(h, 'ravi@chaipoint.in', '9811122233');
-    assert.equal((await activate(h, { ...b, mode: 'trial', product: 'tiffin_qsr', hardwareId: HW })).json.kind, 'free', 'this PC had a Tiffin trial: the Free plan instead');
+    assert.equal((await activate(h, { ...b, mode: 'trial', product: 'tiffin_qsr', hardwareId: HW })).json.error.code, 'TRIAL_USED', 'this PC had a quickPOS trial');
     const pc = await h.call('POST', '/v1/admin/trials/reset', { admin: true, body: { hardwareId: HW, product: 'tiffin_qsr' } });
     assert.equal(pc.status, 200);
     assert.equal((await activate(h, { ...b, mode: 'trial', product: 'tiffin_qsr', hardwareId: HW })).status, 200);
