@@ -382,6 +382,41 @@ test('urbanpiper: POS changes follow by themselves (sold out, menu changes, stor
   } finally { await h.close(); cleanup(h.dir); }
 });
 
+test('urbanpiper: a sales channel switched off in the POS closes the store on that platform only; on again opens it', async () => {
+  const up = fakeUrbanPiper();
+  const h = await startHub(undefined, undefined, up.fetch);
+  try {
+    const { key } = await setup(h);
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 2 }) });
+    await h.call('POST', '/v1/admin/stores/demo-burger/urbanpiper/menu', { admin: true });
+    await h.call('PUT', '/v1/pos/status', { key, body: { accepting: true } });
+    await h.up.pump();
+    const location = () => up.calls.filter((c) => c.path === '/hub/api/v1/location/').map((c) => c.body);
+    up.calls.length = 0;
+    // ODS: Zomato off
+    const opts = (zomato: boolean) => ({ ...ONLINE_MENU().options, channels: { app: true, website: true, swiggy: true, zomato } });
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 3, options: opts(false) }) });
+    h.clock.t += 6000;
+    await h.up.pump();
+    assert.deepEqual(location(), [{ location_ref_id: 'DINE-KN-1', platforms: ['zomato'], action: 'disable', reason: 'Zomato is switched off in the POS' }]);
+    // the POS pauses and resumes: Swiggy follows; Zomato stays off
+    up.calls.length = 0;
+    await h.call('PUT', '/v1/pos/status', { key, body: { accepting: false, reason: 'Kitchen closed' } });
+    await h.up.pump();
+    assert.deepEqual(location(), [{ location_ref_id: 'DINE-KN-1', platforms: ['swiggy'], action: 'disable', reason: 'Kitchen closed' }]);
+    up.calls.length = 0;
+    await h.call('PUT', '/v1/pos/status', { key, body: { accepting: true } });
+    await h.up.pump();
+    assert.deepEqual(location(), [{ location_ref_id: 'DINE-KN-1', platforms: ['swiggy'], action: 'enable' }]);
+    // Zomato on again
+    up.calls.length = 0;
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 4, options: opts(true) }) });
+    h.clock.t += 6000;
+    await h.up.pump();
+    assert.deepEqual(location(), [{ location_ref_id: 'DINE-KN-1', platforms: ['zomato'], action: 'enable' }]);
+  } finally { await h.close(); cleanup(h.dir); }
+});
+
 test('urbanpiper: packaging charge per item or as a percentage goes out as an item-level charge; cess stays inside the price; one GST rate uses the plain codes', async () => {
   const one5 = ONLINE_MENU({ items: [
     { id: 'cola', categoryId: 'c1', name: 'Cola 300 ml', price: 4000, unit: 'pcs', isVeg: true, rateBp: 500, cessBp: 1200, priceIncludesTax: true, modifierGroupIds: [], available: true, description: 'Chilled' },

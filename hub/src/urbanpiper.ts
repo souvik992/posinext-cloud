@@ -27,6 +27,8 @@ import { MOBILE_RE, normaliseMobile } from '../../contract/src/validate.ts';
 
 export const STAGING_URL = 'https://pos-int.urbanpiper.com';
 export const PLATFORMS = ['swiggy', 'zomato'] as const;
+/** up_link.store_on: one bit per platform that is on (taking orders there). */
+const PLATFORM_BIT: Record<(typeof PLATFORMS)[number], number> = { swiggy: 1, zomato: 2 };
 export type Platform = typeof PLATFORMS[number];
 const NAME: Record<Platform, string> = { swiggy: 'Swiggy', zomato: 'Zomato' };
 /** The webhooks we register (one per event; all to the same address). */
@@ -106,7 +108,8 @@ export class UrbanPiper {
     // never let a problem here break what the hub was doing (the event already happened)
     const safe = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => { try { fn(...a); } catch (e) { this.log?.warn('urbanpiper', String(e)); } };
     hub.bus.on('moved', safe((storeId: string, order: Order, by: string) => this.onMoved(storeId, order, by)));
-    hub.bus.on('menu', safe((storeId: string) => this.onMenu(storeId)));
+    // the POS's sales channels come with its menu: a platform switched off there closes the store on it
+    hub.bus.on('menu', safe((storeId: string) => { this.onMenu(storeId); this.onStatus(storeId, true); }));
     hub.bus.on('status', safe((storeId: string) => this.onStatus(storeId)));
   }
 
@@ -452,16 +455,36 @@ export class UrbanPiper {
     }
   }
 
-  /** Taking orders (POS accepting, not paused by the hub) switches the store on or off on the platforms. */
-  private onStatus(storeId: string) {
+  /**
+   * The store is on at a platform while the POS takes orders (accepting, not paused by the hub) and that sales channel is
+   * on in the POS (Settings > Online orders, or the ODS switches). `store_on` keeps one bit per platform (PLATFORM_BIT);
+   * only the platforms whose state changed are sent.
+   */
+  private onStatus(storeId: string, fromMenu = false) {
     const l = this.link(storeId);
     if (!l || !l.enabled || !this.account()) return;
+    // a menu update only changes platforms once the store's state was sent (the first comes with the POS status)
+    if (fromMenu && l.store_on === null) return;
     const s = this.hub.store({ id: storeId });
-    const on = Boolean(s.accepting) && !s.paused_reason ? 1 : 0;
-    if (l.store_on === on) return;
-    exec(this.hub.db, 'UPDATE up_link SET store_on = ? WHERE store_id = ?', on, storeId);
-    const reason = on ? null : s.paused_reason ?? s.accepting_reason ?? 'Not taking orders';
-    this.enqueue(storeId, 'store', 'POST', '/hub/api/v1/location/', { location_ref_id: l.location_ref, platforms: this.platforms(l), action: on ? 'enable' : 'disable', ...(reason ? { reason: reason.slice(0, 200) } : {}) }, on ? 'Store on (taking orders)' : `Store off: ${reason}`);
+    const taking = Boolean(s.accepting) && !s.paused_reason;
+    const channels = s.menu_json ? this.hub.menu(s)?.options.channels : undefined;
+    const channelOn = (p: Platform) => channels?.[p] !== false;
+    const platforms = this.platforms(l);
+    const mask = platforms.reduce((m, p) => (taking && channelOn(p) ? m | PLATFORM_BIT[p] : m), 0);
+    if (l.store_on === mask) return;
+    const was = (p: Platform) => (l.store_on === null ? null : (l.store_on & PLATFORM_BIT[p]) !== 0);
+    exec(this.hub.db, 'UPDATE up_link SET store_on = ? WHERE store_id = ?', mask, storeId);
+    const changed = platforms.filter((p) => was(p) !== ((mask & PLATFORM_BIT[p]) !== 0));
+    const on = changed.filter((p) => (mask & PLATFORM_BIT[p]) !== 0);
+    const off = changed.filter((p) => (mask & PLATFORM_BIT[p]) === 0);
+    if (on.length) this.enqueue(storeId, 'store', 'POST', '/hub/api/v1/location/', { location_ref_id: l.location_ref, platforms: on, action: 'enable' }, `Store on (taking orders)${on.length < platforms.length ? ` on ${on.map((p) => NAME[p]).join(' and ')}` : ''}`);
+    // closed because the POS stopped taking orders, else because the channel is off in the POS
+    const byReason = new Map<string, Platform[]>();
+    for (const p of off) {
+      const reason = !taking ? s.paused_reason ?? s.accepting_reason ?? 'Not taking orders' : `${NAME[p]} is switched off in the POS`;
+      byReason.set(reason, [...(byReason.get(reason) ?? []), p]);
+    }
+    for (const [reason, list] of byReason) this.enqueue(storeId, 'store', 'POST', '/hub/api/v1/location/', { location_ref_id: l.location_ref, platforms: list, action: 'disable', reason: reason.slice(0, 200) }, `Store off${list.length < platforms.length ? ` on ${list.map((p) => NAME[p]).join(' and ')}` : ''}: ${reason}`);
   }
 
   // ---------------------------------------------------------------- what the store asks the platform about an order
