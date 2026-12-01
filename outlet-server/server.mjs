@@ -27,8 +27,8 @@ var __commonJS = (cb, mod) => function __require2() {
   }
 };
 var __export = (target2, all2) => {
-  for (var name4 in all2)
-    __defProp(target2, name4, { get: all2[name4], enumerable: true });
+  for (var name5 in all2)
+    __defProp(target2, name5, { get: all2[name5], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -84,11 +84,11 @@ var require_toCamelCase = __commonJS({
     function upperFirst(_match, char) {
       return char.toUpperCase();
     }
-    module.exports = function toCamelCase(name4) {
-      if (name4[0] === "@") {
-        name4 = name4.slice(1).replace("/", "-");
+    module.exports = function toCamelCase(name5) {
+      if (name5[0] === "@") {
+        name5 = name5.slice(1).replace("/", "-");
       }
-      return name4.replace(KEBAB_REG, upperFirst);
+      return name5.replace(KEBAB_REG, upperFirst);
     };
   }
 });
@@ -3236,9 +3236,9 @@ var require_extension = __commonJS({
   "../../node_modules/ws/lib/extension.js"(exports, module) {
     "use strict";
     var { tokenChars } = require_validation();
-    function push(dest, name4, elem) {
-      if (dest[name4] === void 0) dest[name4] = [elem];
-      else dest[name4].push(elem);
+    function push(dest, name5, elem) {
+      if (dest[name5] === void 0) dest[name5] = [elem];
+      else dest[name5].push(elem);
     }
     function parse4(header2) {
       const offers = /* @__PURE__ */ Object.create(null);
@@ -3264,12 +3264,12 @@ var require_extension = __commonJS({
               throw new SyntaxError(`Unexpected character at index ${i}`);
             }
             if (end === -1) end = i;
-            const name4 = header2.slice(start, end);
+            const name5 = header2.slice(start, end);
             if (code === 44) {
-              push(offers, name4, params2);
+              push(offers, name5, params2);
               params2 = /* @__PURE__ */ Object.create(null);
             } else {
-              extensionName = name4;
+              extensionName = name5;
             }
             start = end = -1;
           } else {
@@ -5264,10 +5264,10 @@ var require_errors = __commonJS({
         return str4.indexOf(search, start) !== -1;
       }
     }
-    createErrorType("ERR_INVALID_OPT_VALUE", function(name4, value) {
-      return 'The value "' + value + '" is invalid for option "' + name4 + '"';
+    createErrorType("ERR_INVALID_OPT_VALUE", function(name5, value) {
+      return 'The value "' + value + '" is invalid for option "' + name5 + '"';
     }, TypeError);
-    createErrorType("ERR_INVALID_ARG_TYPE", function(name4, expected, actual) {
+    createErrorType("ERR_INVALID_ARG_TYPE", function(name5, expected, actual) {
       let determiner;
       if (typeof expected === "string" && startsWith(expected, "not ")) {
         determiner = "must not be";
@@ -5276,22 +5276,22 @@ var require_errors = __commonJS({
         determiner = "must be";
       }
       let msg;
-      if (endsWith(name4, " argument")) {
-        msg = `The ${name4} ${determiner} ${oneOf(expected, "type")}`;
+      if (endsWith(name5, " argument")) {
+        msg = `The ${name5} ${determiner} ${oneOf(expected, "type")}`;
       } else {
-        const type = includes(name4, ".") ? "property" : "argument";
-        msg = `The "${name4}" ${type} ${determiner} ${oneOf(expected, "type")}`;
+        const type = includes(name5, ".") ? "property" : "argument";
+        msg = `The "${name5}" ${type} ${determiner} ${oneOf(expected, "type")}`;
       }
       msg += `. Received type ${typeof actual}`;
       return msg;
     }, TypeError);
     createErrorType("ERR_STREAM_PUSH_AFTER_EOF", "stream.push() after EOF");
-    createErrorType("ERR_METHOD_NOT_IMPLEMENTED", function(name4) {
-      return "The " + name4 + " method is not implemented";
+    createErrorType("ERR_METHOD_NOT_IMPLEMENTED", function(name5) {
+      return "The " + name5 + " method is not implemented";
     });
     createErrorType("ERR_STREAM_PREMATURE_CLOSE", "Premature close");
-    createErrorType("ERR_STREAM_DESTROYED", function(name4) {
-      return "Cannot call " + name4 + " after a stream was destroyed";
+    createErrorType("ERR_STREAM_DESTROYED", function(name5) {
+      return "Cannot call " + name5 + " after a stream was destroyed";
     });
     createErrorType("ERR_MULTIPLE_CALLBACK", "Callback called multiple times");
     createErrorType("ERR_STREAM_CANNOT_PIPE", "Cannot pipe, not readable");
@@ -5317,8 +5317,8 @@ var require_state = __commonJS({
       var hwm = highWaterMarkFrom(options, isDuplex, duplexKey);
       if (hwm != null) {
         if (!(isFinite(hwm) && Math.floor(hwm) === hwm) || hwm < 0) {
-          var name4 = isDuplex ? duplexKey : "highWaterMark";
-          throw new ERR_INVALID_OPT_VALUE(name4, hwm);
+          var name5 = isDuplex ? duplexKey : "highWaterMark";
+          throw new ERR_INVALID_OPT_VALUE(name5, hwm);
         }
         return Math.floor(hwm);
       }
@@ -7660,8 +7660,8 @@ var require_once = __commonJS({
         f.called = true;
         return f.value = fn.apply(this, arguments);
       };
-      var name4 = fn.name || "Function wrapped with `once`";
-      f.onceError = name4 + " shouldn't be called more than once";
+      var name5 = fn.name || "Function wrapped with `once`";
+      f.onceError = name5 + " shouldn't be called more than once";
       f.called = false;
       return f;
     }
@@ -8908,20 +8908,20 @@ var require_plugin = __commonJS({
       debug("exec", this.name);
       this.server = server;
       const func = this.func;
-      const name4 = this.name;
+      const name5 = this.name;
       let completed = false;
       this.options = typeof this.options === "function" ? this.options(this.server) : this.options;
       let timer = null;
       const done = (execErr) => {
         if (completed) {
-          debug("loading complete", name4);
+          debug("loading complete", name5);
           return;
         }
         this._error = execErr;
         if (execErr) {
-          debug("exec errored", name4);
+          debug("exec errored", name5);
         } else {
-          debug("exec completed", name4);
+          debug("exec completed", name5);
         }
         completed = true;
         if (timer) {
@@ -8930,11 +8930,11 @@ var require_plugin = __commonJS({
         callback(execErr);
       };
       if (this.timeout > 0) {
-        debug("setting up timeout", name4, this.timeout);
+        debug("setting up timeout", name5, this.timeout);
         timer = setTimeout(function() {
-          debug("timed out", name4);
+          debug("timed out", name5);
           timer = null;
-          const readyTimeoutErr = new AVV_ERR_PLUGIN_EXEC_TIMEOUT(name4);
+          const readyTimeoutErr = new AVV_ERR_PLUGIN_EXEC_TIMEOUT(name5);
           readyTimeoutErr.fn = func;
           done(readyTimeoutErr);
         }, this.timeout);
@@ -8944,7 +8944,7 @@ var require_plugin = __commonJS({
       this.emit("start", this.server ? this.server.name : null, this.name, Date.now());
       const maybePromiseLike = func(this.server, this.options, done);
       if (isPromiseLike(maybePromiseLike)) {
-        debug("exec: resolving promise", name4);
+        debug("exec: resolving promise", name5);
         maybePromiseLike.then(
           () => process.nextTick(done),
           (e) => process.nextTick(done, e)
@@ -9519,12 +9519,12 @@ var require_avvio = __commonJS({
       }
     }
     function timeoutCall(func, rootErr, context, cb) {
-      const name4 = func.unwrappedName ?? func.name;
-      debug("setting up ready timeout", name4, this._opts.timeout);
+      const name5 = func.unwrappedName ?? func.name;
+      debug("setting up ready timeout", name5, this._opts.timeout);
       let timer = setTimeout(() => {
-        debug("timed out", name4);
+        debug("timed out", name5);
         timer = null;
-        const toutErr = new AVV_ERR_READY_TIMEOUT(name4);
+        const toutErr = new AVV_ERR_READY_TIMEOUT(name5);
         toutErr.fn = func;
         this._error = toutErr;
         cb(toutErr);
@@ -9764,8 +9764,8 @@ var require_process_warning = __commonJS({
     function createDeprecation(params2) {
       return createWarning({ ...params2, name: "DeprecationWarning" });
     }
-    function createWarning({ name: name4, code, message, unlimited = false } = {}) {
-      if (!name4) throw new Error("Warning name must not be empty");
+    function createWarning({ name: name5, code, message, unlimited = false } = {}) {
+      if (!name5) throw new Error("Warning name must not be empty");
       if (!code) throw new Error("Warning code must not be empty");
       if (!message) throw new Error("Warning message must not be empty");
       if (typeof unlimited !== "boolean") throw new Error("Warning opts.unlimited must be a boolean");
@@ -9783,11 +9783,11 @@ var require_process_warning = __commonJS({
         return true;
       };
       const warningContainer = {
-        [name4]: function(a, b, c) {
+        [name5]: function(a, b, c) {
           return warning[kWarningFn](a, b, c);
         }
       };
-      const warning = warningContainer[name4];
+      const warning = warningContainer[name5];
       warning.emitted = false;
       warning.message = message;
       warning.unlimited = unlimited;
@@ -11321,7 +11321,7 @@ var require_validation2 = __commonJS({
             break;
           }
           case "required":
-            result.required = Array.isArray(value) ? value.map((name4) => name4.toLowerCase()) : value;
+            result.required = Array.isArray(value) ? value.map((name5) => name5.toLowerCase()) : value;
             break;
           case "dependencies": {
             if (value === null || typeof value !== "object") {
@@ -11332,7 +11332,7 @@ var require_validation2 = __commonJS({
             for (const dep of Object.keys(value)) {
               const depValue = value[dep];
               if (Array.isArray(depValue)) {
-                normalized[dep.toLowerCase()] = depValue.map((name4) => name4.toLowerCase());
+                normalized[dep.toLowerCase()] = depValue.map((name5) => name5.toLowerCase());
               } else {
                 normalized[dep.toLowerCase()] = lowerCaseHeadersSchema(depValue, insidePropertyNames);
               }
@@ -11359,7 +11359,7 @@ var require_validation2 = __commonJS({
             }
             const normalized = {};
             for (const dep of Object.keys(value)) {
-              normalized[dep.toLowerCase()] = value[dep].map((name4) => name4.toLowerCase());
+              normalized[dep.toLowerCase()] = value[dep].map((name5) => name5.toLowerCase());
             }
             result.dependentRequired = normalized;
             break;
@@ -13333,12 +13333,12 @@ var require_initial_config_validation = __commonJS({
     }
     function deepFreezeObject(object2) {
       const properties = Object.getOwnPropertyNames(object2);
-      for (const name4 of properties) {
-        const value = object2[name4];
+      for (const name5 of properties) {
+        const value = object2[name5];
         if (ArrayBuffer.isView(value) && !(value instanceof DataView)) {
           continue;
         }
-        object2[name4] = value && typeof value === "object" ? deepFreezeObject(value) : value;
+        object2[name5] = value && typeof value === "object" ? deepFreezeObject(value) : value;
       }
       return Object.freeze(object2);
     }
@@ -14927,8 +14927,8 @@ var require_sonic_boom = __commonJS({
           }
         }
       };
-      this.on("newListener", function(name4) {
-        if (name4 === "drain") {
+      this.on("newListener", function(name5) {
+        if (name5 === "drain") {
           this._asyncDrainScheduled = false;
         }
       });
@@ -16129,7 +16129,7 @@ var require_transport = __commonJS({
       }
       return value;
     }
-    function buildStream(filename, workerData, workerOpts, sync, name4) {
+    function buildStream(filename, workerData, workerOpts, sync, name5) {
       if (!workerOpts.execArgv && hasPreloadFlags() && __require.main === void 0) {
         workerOpts = {
           ...workerOpts,
@@ -16148,7 +16148,7 @@ var require_transport = __commonJS({
           };
         }
       }
-      workerOpts = { ...workerOpts, name: name4 };
+      workerOpts = { ...workerOpts, name: name5 };
       const stream = new ThreadStream({
         filename,
         workerData,
@@ -16237,8 +16237,8 @@ var require_transport = __commonJS({
         options.dedupe = dedupe;
       }
       options.pinoWillSendConfig = true;
-      const name4 = targets || pipeline ? "pino.transport" : target2;
-      const stream = buildStream(fixTarget(target2), options, worker, sync, name4);
+      const name5 = targets || pipeline ? "pino.transport" : target2;
+      const stream = buildStream(fixTarget(target2), options, worker, sync, name5);
       if (usesMultistream) {
         stream[transportUsesMultistreamSym] = true;
       }
@@ -17920,7 +17920,7 @@ var require_pino = __commonJS({
         errorKey,
         nestedKey,
         base,
-        name: name4,
+        name: name5,
         level,
         customLevels,
         levelComparison,
@@ -17959,10 +17959,10 @@ var require_pino = __commonJS({
       });
       let chindings = "";
       if (base !== null) {
-        if (name4 === void 0) {
+        if (name5 === void 0) {
           chindings = coreChindings(base);
         } else {
-          chindings = coreChindings(Object.assign({}, base, { name: name4 }));
+          chindings = coreChindings(Object.assign({}, base, { name: name5 }));
         }
       }
       const time5 = timestamp instanceof Function ? timestamp : timestamp ? epochTime : nullTime;
@@ -18792,90 +18792,90 @@ var require_decorate = __commonJS({
       FST_ERR_DEC_DEPENDENCY_INVALID_TYPE,
       FST_ERR_DEC_UNDECLARED
     } = require_errors3();
-    function decorate(instance, name4, fn, dependencies) {
-      if (Object.hasOwn(instance, name4)) {
-        throw new FST_ERR_DEC_ALREADY_PRESENT(name4);
+    function decorate(instance, name5, fn, dependencies) {
+      if (Object.hasOwn(instance, name5)) {
+        throw new FST_ERR_DEC_ALREADY_PRESENT(name5);
       }
-      checkDependencies(instance, name4, dependencies);
+      checkDependencies(instance, name5, dependencies);
       if (fn && (typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        Object.defineProperty(instance, name4, {
+        Object.defineProperty(instance, name5, {
           get: fn.getter,
           set: fn.setter
         });
       } else {
-        instance[name4] = fn;
+        instance[name5] = fn;
       }
     }
-    function getInstanceDecorator(name4) {
-      if (!checkExistence(this, name4)) {
-        throw new FST_ERR_DEC_UNDECLARED(name4, "instance");
+    function getInstanceDecorator(name5) {
+      if (!checkExistence(this, name5)) {
+        throw new FST_ERR_DEC_UNDECLARED(name5, "instance");
       }
-      if (typeof this[name4] === "function") {
-        return this[name4].bind(this);
+      if (typeof this[name5] === "function") {
+        return this[name5].bind(this);
       }
-      return this[name4];
+      return this[name5];
     }
-    function decorateConstructor(konstructor, name4, fn, dependencies) {
+    function decorateConstructor(konstructor, name5, fn, dependencies) {
       const instance = konstructor.prototype;
-      if (Object.hasOwn(instance, name4) || hasKey(konstructor, name4) || hasInstanceProperty(konstructor, name4)) {
-        throw new FST_ERR_DEC_ALREADY_PRESENT(name4);
+      if (Object.hasOwn(instance, name5) || hasKey(konstructor, name5) || hasInstanceProperty(konstructor, name5)) {
+        throw new FST_ERR_DEC_ALREADY_PRESENT(name5);
       }
       konstructor[kHasBeenDecorated] = true;
-      checkDependencies(konstructor, name4, dependencies);
+      checkDependencies(konstructor, name5, dependencies);
       if (fn && (typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        Object.defineProperty(instance, name4, {
+        Object.defineProperty(instance, name5, {
           get: fn.getter,
           set: fn.setter
         });
       } else if (typeof fn === "function") {
-        instance[name4] = fn;
+        instance[name5] = fn;
       } else {
-        konstructor.props.push({ key: name4, value: fn });
+        konstructor.props.push({ key: name5, value: fn });
       }
     }
-    function checkReferenceType(name4, fn) {
+    function checkReferenceType(name5, fn) {
       if (typeof fn === "object" && fn && !(typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        throw new FST_ERR_DEC_REFERENCE_TYPE(name4, typeof fn);
+        throw new FST_ERR_DEC_REFERENCE_TYPE(name5, typeof fn);
       }
     }
-    function decorateFastify(name4, fn, dependencies) {
-      assertNotStarted(this, name4);
-      decorate(this, name4, fn, dependencies);
+    function decorateFastify(name5, fn, dependencies) {
+      assertNotStarted(this, name5);
+      decorate(this, name5, fn, dependencies);
       return this;
     }
-    function checkExistence(instance, name4) {
-      if (name4) {
-        return name4 in instance || instance.prototype && name4 in instance.prototype || hasKey(instance, name4);
+    function checkExistence(instance, name5) {
+      if (name5) {
+        return name5 in instance || instance.prototype && name5 in instance.prototype || hasKey(instance, name5);
       }
       return instance in this;
     }
-    function hasKey(fn, name4) {
-      return fn.props ? fn.props.some((p) => p.key === name4) : false;
+    function hasKey(fn, name5) {
+      return fn.props ? fn.props.some((p) => p.key === name5) : false;
     }
-    function hasInstanceProperty(konstructor, name4) {
+    function hasInstanceProperty(konstructor, name5) {
       let k = konstructor;
       while (k) {
-        if (k.instanceProperties && k.instanceProperties.has(name4)) return true;
+        if (k.instanceProperties && k.instanceProperties.has(name5)) return true;
         k = k.parent;
       }
       return false;
     }
-    function checkRequestExistence(name4) {
-      if (name4 && hasKey(this[kRequest], name4)) return true;
-      if (name4 && hasInstanceProperty(this[kRequest], name4)) return true;
-      return checkExistence(this[kRequest].prototype, name4);
+    function checkRequestExistence(name5) {
+      if (name5 && hasKey(this[kRequest], name5)) return true;
+      if (name5 && hasInstanceProperty(this[kRequest], name5)) return true;
+      return checkExistence(this[kRequest].prototype, name5);
     }
-    function checkReplyExistence(name4) {
-      if (name4 && hasKey(this[kReply], name4)) return true;
-      if (name4 && hasInstanceProperty(this[kReply], name4)) return true;
-      return checkExistence(this[kReply].prototype, name4);
+    function checkReplyExistence(name5) {
+      if (name5 && hasKey(this[kReply], name5)) return true;
+      if (name5 && hasInstanceProperty(this[kReply], name5)) return true;
+      return checkExistence(this[kReply].prototype, name5);
     }
-    function checkDependencies(instance, name4, deps) {
+    function checkDependencies(instance, name5, deps) {
       if (deps === void 0 || deps === null) {
         return;
       }
       if (!Array.isArray(deps)) {
-        throw new FST_ERR_DEC_DEPENDENCY_INVALID_TYPE(name4);
+        throw new FST_ERR_DEC_DEPENDENCY_INVALID_TYPE(name5);
       }
       for (let i = 0; i !== deps.length; ++i) {
         if (!checkExistence(instance, deps[i]) && !hasInstanceProperty(instance, deps[i])) {
@@ -18883,21 +18883,21 @@ var require_decorate = __commonJS({
         }
       }
     }
-    function decorateReply(name4, fn, dependencies) {
-      assertNotStarted(this, name4);
-      checkReferenceType(name4, fn);
-      decorateConstructor(this[kReply], name4, fn, dependencies);
+    function decorateReply(name5, fn, dependencies) {
+      assertNotStarted(this, name5);
+      checkReferenceType(name5, fn);
+      decorateConstructor(this[kReply], name5, fn, dependencies);
       return this;
     }
-    function decorateRequest(name4, fn, dependencies) {
-      assertNotStarted(this, name4);
-      checkReferenceType(name4, fn);
-      decorateConstructor(this[kRequest], name4, fn, dependencies);
+    function decorateRequest(name5, fn, dependencies) {
+      assertNotStarted(this, name5);
+      checkReferenceType(name5, fn);
+      decorateConstructor(this[kRequest], name5, fn, dependencies);
       return this;
     }
-    function assertNotStarted(instance, name4) {
+    function assertNotStarted(instance, name5) {
       if (instance[kState].started) {
-        throw new FST_ERR_DEC_AFTER_START(name4);
+        throw new FST_ERR_DEC_AFTER_START(name5);
       }
     }
     module.exports = {
@@ -19319,11 +19319,11 @@ var require_reply = __commonJS({
         }
       });
     };
-    Reply.prototype.getDecorator = function(name4) {
-      if (!decorators.hasKey(this, name4) && !decorators.exist(this, name4)) {
-        throw new FST_ERR_DEC_UNDECLARED(name4, "reply");
+    Reply.prototype.getDecorator = function(name5) {
+      if (!decorators.hasKey(this, name5) && !decorators.exist(this, name5)) {
+        throw new FST_ERR_DEC_UNDECLARED(name5, "reply");
       }
-      const decorator = this[name4];
+      const decorator = this[name5];
       if (typeof decorator === "function") {
         return decorator.bind(this);
       }
@@ -20936,9 +20936,9 @@ var require_request = __commonJS({
       });
       return _Request;
     }
-    function assertsRequestDecoration(request, name4) {
-      if (!decorators.hasKey(request, name4) && !decorators.exist(request, name4)) {
-        throw new FST_ERR_DEC_UNDECLARED(name4, "request");
+    function assertsRequestDecoration(request, name5) {
+      if (!decorators.hasKey(request, name5) && !decorators.exist(request, name5)) {
+        throw new FST_ERR_DEC_UNDECLARED(name5, "request");
       }
     }
     Object.defineProperties(Request.prototype, {
@@ -21122,9 +21122,9 @@ var require_request = __commonJS({
         }
       },
       getDecorator: {
-        value: function(name4) {
-          assertsRequestDecoration(this, name4);
-          const decorator = this[name4];
+        value: function(name5) {
+          assertsRequestDecoration(this, name5);
+          const decorator = this[name5];
           if (typeof decorator === "function") {
             return decorator.bind(this);
           }
@@ -21132,9 +21132,9 @@ var require_request = __commonJS({
         }
       },
       setDecorator: {
-        value: function(name4, value) {
-          assertsRequestDecoration(this, name4);
-          this[name4] = value;
+        value: function(name5, value) {
+          assertsRequestDecoration(this, name5);
+          this[name5] = value;
         }
       }
     });
@@ -21851,9 +21851,9 @@ var require_scope = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code();
     var ValueError = class extends Error {
-      constructor(name4) {
-        super(`CodeGen: "code" for ${name4} not defined`);
-        this.value = name4.value;
+      constructor(name5) {
+        super(`CodeGen: "code" for ${name5} not defined`);
+        this.value = name5.value;
       }
     };
     var UsedValueState;
@@ -21920,8 +21920,8 @@ var require_scope = __commonJS({
         var _a3;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name4 = this.toName(nameOrPrefix);
-        const { prefix } = name4;
+        const name5 = this.toName(nameOrPrefix);
+        const { prefix } = name5;
         const valueKey = (_a3 = value.key) !== null && _a3 !== void 0 ? _a3 : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -21931,12 +21931,12 @@ var require_scope = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name4);
+        vs.set(valueKey, name5);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name4.setValue(value, { property: prefix, itemIndex });
-        return name4;
+        name5.setValue(value, { property: prefix, itemIndex });
+        return name5;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -21945,17 +21945,17 @@ var require_scope = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return (0, code_1._)`${scopeName}${name4.scopePath}`;
+        return this._reduceValues(values, (name5) => {
+          if (name5.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return (0, code_1._)`${scopeName}${name5.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.value === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return name4.value.code;
+        return this._reduceValues(values, (name5) => {
+          if (name5.value === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return name5.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -21965,20 +21965,20 @@ var require_scope = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name4) => {
-            if (nameSet.has(name4))
+          vs.forEach((name5) => {
+            if (nameSet.has(name5))
               return;
-            nameSet.set(name4, UsedValueState.Started);
-            let c = valueCode(name4);
+            nameSet.set(name5, UsedValueState.Started);
+            let c = valueCode(name5);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name4} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name4)) {
+              code = (0, code_1._)`${code}${def} ${name5} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name5)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name4);
+              throw new ValueError(name5);
             }
-            nameSet.set(name4, UsedValueState.Completed);
+            nameSet.set(name5, UsedValueState.Completed);
           });
         }
         return code;
@@ -22055,10 +22055,10 @@ var require_codegen = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name4, rhs) {
+      constructor(varKind, name5, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -22278,17 +22278,17 @@ var require_codegen = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name4, from, to) {
+      constructor(varKind, name5, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name: name4, from, to } = this;
-        return `for(${varKind} ${name4}=${from}; ${name4}<${to}; ${name4}++)` + super.render(opts);
+        const { name: name5, from, to } = this;
+        return `for(${varKind} ${name5}=${from}; ${name5}<${to}; ${name5}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -22296,11 +22296,11 @@ var require_codegen = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name4, iterable) {
+      constructor(loop, varKind, name5, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.iterable = iterable;
       }
       render(opts) {
@@ -22317,9 +22317,9 @@ var require_codegen = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name4, args2, async) {
+      constructor(name5, args2, async) {
         super();
-        this.name = name4;
+        this.name = name5;
         this.args = args2;
         this.async = async;
       }
@@ -22406,10 +22406,10 @@ var require_codegen = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name4 = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name4.prefix] || (this._values[name4.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name4);
-        return name4;
+        const name5 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name5.prefix] || (this._values[name5.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name5);
+        return name5;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -22423,11 +22423,11 @@ var require_codegen = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name4.str] = rhs;
-        this._leafNode(new Def(varKind, name4, rhs));
-        return name4;
+          this._constants[name5.str] = rhs;
+        this._leafNode(new Def(varKind, name5, rhs));
+        return name5;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -22508,20 +22508,20 @@ var require_codegen = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name4, from, to), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name5, from, to), () => forBody(name5));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name4, (0, code_1._)`${arr}[${i}]`);
-            forBody(name4);
+            this.var(name5, (0, code_1._)`${arr}[${i}]`);
+            forBody(name5);
           });
         }
-        return this._for(new ForIter("of", varKind, name4, iterable), () => forBody(name4));
+        return this._for(new ForIter("of", varKind, name5, iterable), () => forBody(name5));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -22529,8 +22529,8 @@ var require_codegen = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name4, obj), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name5, obj), () => forBody(name5));
       }
       // end `for` loop
       endFor() {
@@ -22595,8 +22595,8 @@ var require_codegen = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name4, args2 = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name4, args2, async));
+      func(name5, args2 = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name5, args2, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -25310,10 +25310,10 @@ var require_schemes = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name4) {
+    function isValidSchemeName(name5) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name4
+        name5
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -26328,10 +26328,10 @@ var require_core = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name4, format) {
+      addFormat(name5, format) {
         if (typeof format == "string")
           format = new RegExp(format);
-        this.formats[name4] = format;
+        this.formats[name5] = format;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
@@ -26448,10 +26448,10 @@ var require_core = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name4 in this.opts.formats) {
-        const format = this.opts.formats[name4];
+      for (const name5 in this.opts.formats) {
+        const format = this.opts.formats[name5];
         if (format)
-          this.addFormat(name4, format);
+          this.addFormat(name5, format);
       }
     }
     function addInitialKeywords(defs) {
@@ -28171,11 +28171,11 @@ var require_format = __commonJS({
           }
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const fmt2 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt2}.validate`];
             }
-            return ["string", fmtDef, fmt];
+            return ["string", fmtDef, fmt2];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -30888,10 +30888,10 @@ var require_schemes2 = __commonJS({
         "mailto"
       ]
     );
-    function isValidSchemeName(name4) {
+    function isValidSchemeName(name5) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name4
+        name5
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -31186,8 +31186,8 @@ var require_schemes2 = __commonJS({
             mailtoComponent.error = mailtoComponent.error || "URI mailto has malformed header fields.";
             continue;
           }
-          const name4 = decodeHex(eqIdx === -1 ? token : token.slice(0, eqIdx));
-          const normalizedName = name4.toLowerCase();
+          const name5 = decodeHex(eqIdx === -1 ? token : token.slice(0, eqIdx));
+          const normalizedName = name5.toLowerCase();
           const value = eqIdx === -1 ? "" : token.slice(eqIdx + 1);
           if (normalizedName === "to") {
             const addrs = value.split(",");
@@ -31204,7 +31204,7 @@ var require_schemes2 = __commonJS({
           }
           if (headers === null) headers = /** @type {Record<string,string>} */
           /* @__PURE__ */ Object.create(null);
-          headers[name4] = decodeHex(value);
+          headers[name5] = decodeHex(value);
         }
         if (headers !== null) mailtoComponent.headers = headers;
       }
@@ -31230,23 +31230,23 @@ var require_schemes2 = __commonJS({
       if (to.length) mailtoComponent.to = to;
       return mailtoComponent;
     }
-    function mailtoEncodeHeaderName(name4) {
-      return encodeWithAllow(name4.replace(/%/gu, "%25"), HFNAME);
+    function mailtoEncodeHeaderName(name5) {
+      return encodeWithAllow(name5.replace(/%/gu, "%25"), HFNAME);
     }
     function mailtoSerialize(component, options) {
       const mailtoComponent = component;
       const to = Array.isArray(mailtoComponent.to) ? mailtoComponent.to.slice() : [];
       const sourceHeaders = mailtoComponent.headers && typeof mailtoComponent.headers === "object" ? Object.assign(/* @__PURE__ */ Object.create(null), mailtoComponent.headers) : /* @__PURE__ */ Object.create(null);
       const headers = /* @__PURE__ */ Object.create(null);
-      for (const name4 in sourceHeaders) {
-        const normalizedName = name4.toLowerCase();
+      for (const name5 in sourceHeaders) {
+        const normalizedName = name5.toLowerCase();
         if (normalizedName === "to") {
-          const addrs = String(sourceHeaders[name4]).split(",");
+          const addrs = String(sourceHeaders[name5]).split(",");
           for (let i = 0; i < addrs.length; i++) to.push(addrs[i]);
         } else if (normalizedName === "subject" || normalizedName === "body") {
-          headers[normalizedName] = sourceHeaders[name4];
+          headers[normalizedName] = sourceHeaders[name5];
         } else {
-          headers[name4] = sourceHeaders[name4];
+          headers[name5] = sourceHeaders[name5];
         }
       }
       if (mailtoComponent.subject !== void 0) headers.subject = mailtoComponent.subject;
@@ -31273,9 +31273,9 @@ var require_schemes2 = __commonJS({
       }
       let query = "";
       let count = 0;
-      for (const name4 in headers) {
+      for (const name5 in headers) {
         if (count++ !== 0) query += "&";
-        query += mailtoEncodeHeaderName(name4) + "=" + encodeWithAllow(String(headers[name4]), HFNAME);
+        query += mailtoEncodeHeaderName(name5) + "=" + encodeWithAllow(String(headers[name5]), HFNAME);
       }
       if (count !== 0) {
         mailtoComponent.query = query;
@@ -32181,9 +32181,9 @@ var require_scope2 = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code3();
     var ValueError = class extends Error {
-      constructor(name4) {
-        super(`CodeGen: "code" for ${name4} not defined`);
-        this.value = name4.value;
+      constructor(name5) {
+        super(`CodeGen: "code" for ${name5} not defined`);
+        this.value = name5.value;
       }
     };
     var UsedValueState;
@@ -32250,8 +32250,8 @@ var require_scope2 = __commonJS({
         var _a3;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name4 = this.toName(nameOrPrefix);
-        const { prefix } = name4;
+        const name5 = this.toName(nameOrPrefix);
+        const { prefix } = name5;
         const valueKey = (_a3 = value.key) !== null && _a3 !== void 0 ? _a3 : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -32261,12 +32261,12 @@ var require_scope2 = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name4);
+        vs.set(valueKey, name5);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name4.setValue(value, { property: prefix, itemIndex });
-        return name4;
+        name5.setValue(value, { property: prefix, itemIndex });
+        return name5;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -32275,17 +32275,17 @@ var require_scope2 = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return (0, code_1._)`${scopeName}${name4.scopePath}`;
+        return this._reduceValues(values, (name5) => {
+          if (name5.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return (0, code_1._)`${scopeName}${name5.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.value === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return name4.value.code;
+        return this._reduceValues(values, (name5) => {
+          if (name5.value === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return name5.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -32295,20 +32295,20 @@ var require_scope2 = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name4) => {
-            if (nameSet.has(name4))
+          vs.forEach((name5) => {
+            if (nameSet.has(name5))
               return;
-            nameSet.set(name4, UsedValueState.Started);
-            let c = valueCode(name4);
+            nameSet.set(name5, UsedValueState.Started);
+            let c = valueCode(name5);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name4} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name4)) {
+              code = (0, code_1._)`${code}${def} ${name5} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name5)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name4);
+              throw new ValueError(name5);
             }
-            nameSet.set(name4, UsedValueState.Completed);
+            nameSet.set(name5, UsedValueState.Completed);
           });
         }
         return code;
@@ -32385,10 +32385,10 @@ var require_codegen2 = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name4, rhs) {
+      constructor(varKind, name5, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -32608,17 +32608,17 @@ var require_codegen2 = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name4, from, to) {
+      constructor(varKind, name5, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name: name4, from, to } = this;
-        return `for(${varKind} ${name4}=${from}; ${name4}<${to}; ${name4}++)` + super.render(opts);
+        const { name: name5, from, to } = this;
+        return `for(${varKind} ${name5}=${from}; ${name5}<${to}; ${name5}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -32626,11 +32626,11 @@ var require_codegen2 = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name4, iterable) {
+      constructor(loop, varKind, name5, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.iterable = iterable;
       }
       render(opts) {
@@ -32647,9 +32647,9 @@ var require_codegen2 = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name4, args2, async) {
+      constructor(name5, args2, async) {
         super();
-        this.name = name4;
+        this.name = name5;
         this.args = args2;
         this.async = async;
       }
@@ -32736,10 +32736,10 @@ var require_codegen2 = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name4 = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name4.prefix] || (this._values[name4.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name4);
-        return name4;
+        const name5 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name5.prefix] || (this._values[name5.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name5);
+        return name5;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -32753,11 +32753,11 @@ var require_codegen2 = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name4.str] = rhs;
-        this._leafNode(new Def(varKind, name4, rhs));
-        return name4;
+          this._constants[name5.str] = rhs;
+        this._leafNode(new Def(varKind, name5, rhs));
+        return name5;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -32838,20 +32838,20 @@ var require_codegen2 = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name4, from, to), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name5, from, to), () => forBody(name5));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name4, (0, code_1._)`${arr}[${i}]`);
-            forBody(name4);
+            this.var(name5, (0, code_1._)`${arr}[${i}]`);
+            forBody(name5);
           });
         }
-        return this._for(new ForIter("of", varKind, name4, iterable), () => forBody(name4));
+        return this._for(new ForIter("of", varKind, name5, iterable), () => forBody(name5));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -32859,8 +32859,8 @@ var require_codegen2 = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name4, obj), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name5, obj), () => forBody(name5));
       }
       // end `for` loop
       endFor() {
@@ -32925,8 +32925,8 @@ var require_codegen2 = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name4, args2 = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name4, args2, async));
+      func(name5, args2 = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name5, args2, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -35605,10 +35605,10 @@ var require_schemes3 = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name4) {
+    function isValidSchemeName(name5) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name4
+        name5
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -36623,10 +36623,10 @@ var require_core3 = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name4, format) {
+      addFormat(name5, format) {
         if (typeof format == "string")
           format = new RegExp(format);
-        this.formats[name4] = format;
+        this.formats[name5] = format;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
@@ -36743,10 +36743,10 @@ var require_core3 = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name4 in this.opts.formats) {
-        const format = this.opts.formats[name4];
+      for (const name5 in this.opts.formats) {
+        const format = this.opts.formats[name5];
         if (format)
-          this.addFormat(name4, format);
+          this.addFormat(name5, format);
       }
     }
     function addInitialKeywords(defs) {
@@ -38466,11 +38466,11 @@ var require_format3 = __commonJS({
           }
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const fmt2 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt2}.validate`];
             }
-            return ["string", fmtDef, fmt];
+            return ["string", fmtDef, fmt2];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -38929,8 +38929,8 @@ var require_limit = __commonJS({
             ref: self2.formats,
             code: opts.code.formats
           });
-          const fmt = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
-          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt} != "object"`, (0, codegen_1._)`${fmt} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt}.compare != "function"`, compareCode(fmt)));
+          const fmt2 = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
+          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt2} != "object"`, (0, codegen_1._)`${fmt2} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt2}.compare != "function"`, compareCode(fmt2)));
         }
         function validateFormat() {
           const format = fCxt.schema;
@@ -38940,15 +38940,15 @@ var require_limit = __commonJS({
           if (typeof fmtDef != "object" || fmtDef instanceof RegExp || typeof fmtDef.compare != "function") {
             throw new Error(`"${keyword}": format "${format}" does not define "compare" function`);
           }
-          const fmt = gen.scopeValue("formats", {
+          const fmt2 = gen.scopeValue("formats", {
             key: format,
             ref: fmtDef,
             code: opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(format)}` : void 0
           });
-          cxt.fail$data(compareCode(fmt));
+          cxt.fail$data(compareCode(fmt2));
         }
-        function compareCode(fmt) {
-          return (0, codegen_1._)`${fmt}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
+        function compareCode(fmt2) {
+          return (0, codegen_1._)`${fmt2}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
         }
       },
       dependencies: ["format"]
@@ -38983,11 +38983,11 @@ var require_dist = __commonJS({
         (0, limit_1.default)(ajv);
       return ajv;
     };
-    formatsPlugin.get = (name4, mode = "full") => {
+    formatsPlugin.get = (name5, mode = "full") => {
       const formats = mode === "fast" ? formats_1.fastFormats : formats_1.fullFormats;
-      const f = formats[name4];
+      const f = formats[name5];
       if (!f)
-        throw new Error(`Unknown format "${name4}"`);
+        throw new Error(`Unknown format "${name5}"`);
       return f;
     };
     function addFormats(ajv, list, fs, exportName) {
@@ -39108,11 +39108,11 @@ var require_standalone = __commonJS({
         var _a3;
         const usedValues = {};
         let code = (0, code_1._)`"use strict";`;
-        for (const name4 in schemas) {
-          const v = getValidateFunc(schemas[name4]);
+        for (const name5 in schemas) {
+          const v = getValidateFunc(schemas[name5]);
           if (v) {
             const vCode = validateCode(usedValues, v.source);
-            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name4)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name4)}`;
+            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name5)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name5)}`;
             code = (0, code_1._)`${code}${_n}${exportSyntax} = ${(_a3 = v.source) === null || _a3 === void 0 ? void 0 : _a3.validateName};${_n}${vCode}`;
           }
         }
@@ -39146,14 +39146,14 @@ var require_standalone = __commonJS({
           }
           return void 0;
         }
-        function usedState(name4) {
+        function usedState(name5) {
           var _a3;
-          return (_a3 = usedValues[name4.prefix]) === null || _a3 === void 0 ? void 0 : _a3.get(name4);
+          return (_a3 = usedValues[name5.prefix]) === null || _a3 === void 0 ? void 0 : _a3.get(name5);
         }
-        function setUsedState(name4, state) {
-          const { prefix } = name4;
+        function setUsedState(name5, state) {
+          const { prefix } = name5;
           const names = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          names.set(name4, state);
+          names.set(name5, state);
         }
       }
     }
@@ -40189,9 +40189,9 @@ var require_scope3 = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code5();
     var ValueError = class extends Error {
-      constructor(name4) {
-        super(`CodeGen: "code" for ${name4} not defined`);
-        this.value = name4.value;
+      constructor(name5) {
+        super(`CodeGen: "code" for ${name5} not defined`);
+        this.value = name5.value;
       }
     };
     var UsedValueState;
@@ -40258,8 +40258,8 @@ var require_scope3 = __commonJS({
         var _a3;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name4 = this.toName(nameOrPrefix);
-        const { prefix } = name4;
+        const name5 = this.toName(nameOrPrefix);
+        const { prefix } = name5;
         const valueKey = (_a3 = value.key) !== null && _a3 !== void 0 ? _a3 : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -40269,12 +40269,12 @@ var require_scope3 = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name4);
+        vs.set(valueKey, name5);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name4.setValue(value, { property: prefix, itemIndex });
-        return name4;
+        name5.setValue(value, { property: prefix, itemIndex });
+        return name5;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -40283,17 +40283,17 @@ var require_scope3 = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return (0, code_1._)`${scopeName}${name4.scopePath}`;
+        return this._reduceValues(values, (name5) => {
+          if (name5.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return (0, code_1._)`${scopeName}${name5.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.value === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return name4.value.code;
+        return this._reduceValues(values, (name5) => {
+          if (name5.value === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return name5.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -40303,20 +40303,20 @@ var require_scope3 = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name4) => {
-            if (nameSet.has(name4))
+          vs.forEach((name5) => {
+            if (nameSet.has(name5))
               return;
-            nameSet.set(name4, UsedValueState.Started);
-            let c = valueCode(name4);
+            nameSet.set(name5, UsedValueState.Started);
+            let c = valueCode(name5);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name4} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name4)) {
+              code = (0, code_1._)`${code}${def} ${name5} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name5)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name4);
+              throw new ValueError(name5);
             }
-            nameSet.set(name4, UsedValueState.Completed);
+            nameSet.set(name5, UsedValueState.Completed);
           });
         }
         return code;
@@ -40393,10 +40393,10 @@ var require_codegen3 = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name4, rhs) {
+      constructor(varKind, name5, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -40616,17 +40616,17 @@ var require_codegen3 = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name4, from, to) {
+      constructor(varKind, name5, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name: name4, from, to } = this;
-        return `for(${varKind} ${name4}=${from}; ${name4}<${to}; ${name4}++)` + super.render(opts);
+        const { name: name5, from, to } = this;
+        return `for(${varKind} ${name5}=${from}; ${name5}<${to}; ${name5}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -40634,11 +40634,11 @@ var require_codegen3 = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name4, iterable) {
+      constructor(loop, varKind, name5, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.iterable = iterable;
       }
       render(opts) {
@@ -40655,9 +40655,9 @@ var require_codegen3 = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name4, args2, async) {
+      constructor(name5, args2, async) {
         super();
-        this.name = name4;
+        this.name = name5;
         this.args = args2;
         this.async = async;
       }
@@ -40744,10 +40744,10 @@ var require_codegen3 = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name4 = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name4.prefix] || (this._values[name4.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name4);
-        return name4;
+        const name5 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name5.prefix] || (this._values[name5.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name5);
+        return name5;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -40761,11 +40761,11 @@ var require_codegen3 = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name4.str] = rhs;
-        this._leafNode(new Def(varKind, name4, rhs));
-        return name4;
+          this._constants[name5.str] = rhs;
+        this._leafNode(new Def(varKind, name5, rhs));
+        return name5;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -40846,20 +40846,20 @@ var require_codegen3 = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name4, from, to), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name5, from, to), () => forBody(name5));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name4, (0, code_1._)`${arr}[${i}]`);
-            forBody(name4);
+            this.var(name5, (0, code_1._)`${arr}[${i}]`);
+            forBody(name5);
           });
         }
-        return this._for(new ForIter("of", varKind, name4, iterable), () => forBody(name4));
+        return this._for(new ForIter("of", varKind, name5, iterable), () => forBody(name5));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -40867,8 +40867,8 @@ var require_codegen3 = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name4, obj), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name5, obj), () => forBody(name5));
       }
       // end `for` loop
       endFor() {
@@ -40933,8 +40933,8 @@ var require_codegen3 = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name4, args2 = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name4, args2, async));
+      func(name5, args2 = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name5, args2, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -43613,10 +43613,10 @@ var require_schemes4 = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name4) {
+    function isValidSchemeName(name5) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name4
+        name5
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -44631,10 +44631,10 @@ var require_core5 = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name4, format) {
+      addFormat(name5, format) {
         if (typeof format == "string")
           format = new RegExp(format);
-        this.formats[name4] = format;
+        this.formats[name5] = format;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
@@ -44751,10 +44751,10 @@ var require_core5 = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name4 in this.opts.formats) {
-        const format = this.opts.formats[name4];
+      for (const name5 in this.opts.formats) {
+        const format = this.opts.formats[name5];
         if (format)
-          this.addFormat(name4, format);
+          this.addFormat(name5, format);
       }
     }
     function addInitialKeywords(defs) {
@@ -46474,11 +46474,11 @@ var require_format5 = __commonJS({
           }
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const fmt2 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt2}.validate`];
             }
-            return ["string", fmtDef, fmt];
+            return ["string", fmtDef, fmt2];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -47019,8 +47019,8 @@ var require_location = __commonJS({
         this.jsonPointer = jsonPointer;
       }
       getPropertyLocation(propertyName) {
-        const name4 = String(propertyName);
-        const segment = /[~/]/.test(name4) ? name4.replace(/~/g, "~0").replace(/\//g, "~1") : name4;
+        const name5 = String(propertyName);
+        const segment = /[~/]/.test(name5) ? name5.replace(/~/g, "~0").replace(/\//g, "~1") : name5;
         const propertyLocation = new _Location(
           this.schema[propertyName],
           this.schemaId,
@@ -48131,11 +48131,11 @@ var require_standalone3 = __commonJS({
         var _a3;
         const usedValues = {};
         let code = (0, code_1._)`"use strict";`;
-        for (const name4 in schemas) {
-          const v = getValidateFunc(schemas[name4]);
+        for (const name5 in schemas) {
+          const v = getValidateFunc(schemas[name5]);
           if (v) {
             const vCode = validateCode(usedValues, v.source);
-            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name4)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name4)}`;
+            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name5)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name5)}`;
             code = (0, code_1._)`${code}${_n}${exportSyntax} = ${(_a3 = v.source) === null || _a3 === void 0 ? void 0 : _a3.validateName};${_n}${vCode}`;
           }
         }
@@ -48169,14 +48169,14 @@ var require_standalone3 = __commonJS({
           }
           return void 0;
         }
-        function usedState(name4) {
+        function usedState(name5) {
           var _a3;
-          return (_a3 = usedValues[name4.prefix]) === null || _a3 === void 0 ? void 0 : _a3.get(name4);
+          return (_a3 = usedValues[name5.prefix]) === null || _a3 === void 0 ? void 0 : _a3.get(name5);
         }
-        function setUsedState(name4, state) {
-          const { prefix } = name4;
+        function setUsedState(name5, state) {
+          const { prefix } = name5;
           const names = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          names.set(name4, state);
+          names.set(name5, state);
         }
       }
     }
@@ -48320,11 +48320,11 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       return maxDepth;
     }
-    function schemaDepthError(maxDepth, name4) {
-      const prefix = name4 ? `"${name4}" ` : "";
+    function schemaDepthError(maxDepth, name5) {
+      const prefix = name5 ? `"${name5}" ` : "";
       return new Error(`${prefix}schema exceeds maximum depth of ${maxDepth}`);
     }
-    function assertObjectDepth(schema, maxDepth, name4) {
+    function assertObjectDepth(schema, maxDepth, name5) {
       const stack = [{ value: schema, depth: 0, exit: false }];
       const path14 = /* @__PURE__ */ new WeakSet();
       let hasRef = false;
@@ -48333,7 +48333,7 @@ const asInteger = serializer.asInteger.bind(serializer)
         const value = entry2.value;
         if (typeof value !== "object" || value === null) continue;
         if (entry2.depth > maxDepth * 2) {
-          throw schemaDepthError(maxDepth, name4);
+          throw schemaDepthError(maxDepth, name5);
         }
         if (entry2.exit) {
           path14.delete(value);
@@ -48356,13 +48356,13 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       return hasRef;
     }
-    function assertSchemaDepth(schema, maxDepth, name4) {
+    function assertSchemaDepth(schema, maxDepth, name5) {
       const stack = [{ schema, depth: 0 }];
       while (stack.length > 0) {
         const entry2 = stack.pop();
         const currentSchema = entry2.schema;
         if (entry2.depth > maxDepth) {
-          throw schemaDepthError(maxDepth, name4);
+          throw schemaDepthError(maxDepth, name5);
         }
         if (typeof currentSchema !== "object" || currentSchema === null) continue;
         const nestedDepth = entry2.depth + 1;
@@ -48406,15 +48406,15 @@ const asInteger = serializer.asInteger.bind(serializer)
         }
       }
     }
-    function isValidSchema(schema, name4) {
+    function isValidSchema(schema, name5) {
       if (!validate2(schema)) {
-        if (name4) {
-          name4 = `"${name4}" `;
+        if (name5) {
+          name5 = `"${name5}" `;
         } else {
-          name4 = "";
+          name5 = "";
         }
         const first = validate2.errors[0];
-        const err = new Error(`${name4}schema is invalid: data${first.instancePath} ${first.message}`);
+        const err = new Error(`${name5}schema is invalid: data${first.instancePath} ${first.message}`);
         err.errors = isValidSchema.errors;
         throw err;
       }
@@ -49955,11 +49955,11 @@ var require_re = __commonJS({
       }
       return value;
     };
-    var createToken = (name4, value, isGlobal) => {
+    var createToken = (name5, value, isGlobal) => {
       const safe2 = makeSafeRegex(value);
       const index = R++;
-      debug(name4, index, value);
-      t[name4] = index;
+      debug(name5, index, value);
+      t[name5] = index;
       src[index] = value;
       safeSrc[index] = safe2;
       re[index] = new RegExp(value, isGlobal ? "g" : void 0);
@@ -51943,21 +51943,21 @@ var require_plugin_utils = __commonJS({
     function checkDecorators(fn) {
       const meta3 = getMeta(fn);
       if (!meta3) return;
-      const { decorators, name: name4 } = meta3;
+      const { decorators, name: name5 } = meta3;
       if (!decorators) return;
-      if (decorators.fastify) _checkDecorators(this, "Fastify", decorators.fastify, name4);
-      if (decorators.reply) _checkDecorators(this, "Reply", decorators.reply, name4);
-      if (decorators.request) _checkDecorators(this, "Request", decorators.request, name4);
+      if (decorators.fastify) _checkDecorators(this, "Fastify", decorators.fastify, name5);
+      if (decorators.reply) _checkDecorators(this, "Reply", decorators.reply, name5);
+      if (decorators.request) _checkDecorators(this, "Request", decorators.request, name5);
     }
     var checks = {
       Fastify: exist,
       Request: existRequest,
       Reply: existReply
     };
-    function _checkDecorators(that, instance, decorators, name4) {
+    function _checkDecorators(that, instance, decorators, name5) {
       assert2(Array.isArray(decorators), "The decorators should be an array of strings");
       decorators.forEach((decorator) => {
-        const withPluginName = typeof name4 === "string" ? ` required by '${name4}'` : "";
+        const withPluginName = typeof name5 === "string" ? ` required by '${name5}'` : "";
         if (!checks[instance].call(that, decorator)) {
           throw new FST_ERR_PLUGIN_NOT_PRESENT_IN_INSTANCE(decorator, withPluginName, instance);
         }
@@ -51978,10 +51978,10 @@ var require_plugin_utils = __commonJS({
     function registerPluginName(fn) {
       const meta3 = getMeta(fn);
       if (!meta3) return;
-      const name4 = meta3.name;
-      if (!name4) return;
-      this[kRegisteredPlugins].push(name4);
-      return name4;
+      const name5 = meta3.name;
+      if (!name5) return;
+      this[kRegisteredPlugins].push(name5);
+      return name5;
     }
     function checkPluginHealthiness(fn, pluginName) {
       if (fn.constructor.name === "AsyncFunction" && fn.length === 3) {
@@ -53215,21 +53215,21 @@ var require_tokenizer = __commonJS({
                 group2.notFollowedBy = true;
                 group2.remember = false;
               } else if (c === "<") {
-                let name4 = "";
+                let name5 = "";
                 if (captureGroupFirstChar.test(str4[i])) {
-                  name4 += str4[i];
+                  name5 += str4[i];
                   i++;
                 } else {
                   throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Invalid capture group name, character '${str4[i]}' after '<' at column ${i + 1}`);
                 }
                 while (i < str4.length && captureGroupChars.test(str4[i])) {
-                  name4 += str4[i];
+                  name5 += str4[i];
                   i++;
                 }
                 if (str4[i] !== ">") {
                   throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Unclosed capture group name, expected '>', found '${str4[i]}' at column ${i + 1}`);
                 }
-                group2.name = name4;
+                group2.name = name5;
                 i++;
               } else if (c === ":") {
                 group2.remember = false;
@@ -54417,10 +54417,10 @@ var require_compiler = __commonJS({
         this.routerConst = this.addConst(router, "router");
       }
       addConst(value, hint) {
-        const name4 = `${hint}_${this.constNames.length}`;
-        this.constNames.push(name4);
+        const name5 = `${hint}_${this.constNames.length}`;
+        this.constNames.push(name5);
         this.constValues.push(value);
-        return name4;
+        return name5;
       }
       emit(line) {
         this.lines.push("  ".repeat(this.indent) + line);
@@ -54525,23 +54525,23 @@ var require_compiler = __commonJS({
       // bounded loop and hands anything longer over to the regex. A wildcard
       // consumes the rest of the path, so its scanner knows the length up front
       // and can pick the strategy before looping.
-      scanFunction(name4, stops, knowsLength) {
+      scanFunction(name5, stops, knowsLength) {
         const checks = stops.concat(37).map((code) => `c === ${code}`).join(" || ");
         const charClass = stops.concat(37).map((code) => "\\x" + code.toString(16).padStart(2, "0")).join("");
         const lines = [
           // A global regex with lastIndex finds the first stop char in one
           // native call, without allocating a match result.
-          `const ${name4}Regex = /[${charClass}]/g`,
-          `function ${name4}Long (path, i, len) {`,
-          `  ${name4}Regex.lastIndex = i`,
-          `  if (!${name4}Regex.test(path)) return len`,
-          `  i = ${name4}Regex.lastIndex - 1`,
+          `const ${name5}Regex = /[${charClass}]/g`,
+          `function ${name5}Long (path, i, len) {`,
+          `  ${name5}Regex.lastIndex = i`,
+          `  if (!${name5}Regex.test(path)) return len`,
+          `  i = ${name5}Regex.lastIndex - 1`,
           "  return path.charCodeAt(i) === 37 ? -1 : i",
           "}",
-          `function ${name4} (path, i, len) {`
+          `function ${name5} (path, i, len) {`
         ];
         if (knowsLength) {
-          lines.push(`  if (len - i > ${SCAN_LOOP_MAX_LENGTH}) return ${name4}Long(path, i, len)`);
+          lines.push(`  if (len - i > ${SCAN_LOOP_MAX_LENGTH}) return ${name5}Long(path, i, len)`);
           lines.push("  for (; i < len; i++) {");
         } else {
           lines.push(`  const limit = len - i > ${SCAN_LOOP_MAX_LENGTH} ? i + ${SCAN_LOOP_MAX_LENGTH} : len`);
@@ -54555,7 +54555,7 @@ var require_compiler = __commonJS({
         if (knowsLength) {
           lines.push("  return len");
         } else {
-          lines.push(`  return i === len ? len : ${name4}Long(path, i, len)`);
+          lines.push(`  return i === len ? len : ${name5}Long(path, i, len)`);
         }
         lines.push("}");
         return lines.join("\n");
@@ -54628,14 +54628,14 @@ var require_compiler = __commonJS({
           }
           return;
         }
-        const name4 = `subtree_${this.functions.length}`;
+        const name5 = `subtree_${this.functions.length}`;
         this.functions.push({
-          name: name4,
+          name: name5,
           paramsCount,
           lines: bodyLines.map((line) => "  " + substitutePosition(line, "i").replaceAll(RETRY_PLACEHOLDER, "return FLAG"))
         });
         const result = `r${this.uid++}`;
-        this.emit(`const ${result} = ${name4}(${this.subtreeArguments(paramsCount, this.position(base, offset))})`);
+        this.emit(`const ${result} = ${name5}(${this.subtreeArguments(paramsCount, this.position(base, offset))})`);
         this.emit(`if (${result} !== NO_MATCH) {`);
         this.emit(`  if (${result} !== FLAG) return ${result}`);
         if (this.raw) {
@@ -56996,12 +56996,12 @@ function stringifyCookie(cookie, options) {
   const keys = Object.keys(cookie);
   let str4 = "";
   for (let i = 0; i < keys.length; i++) {
-    const name4 = keys[i];
-    const val = cookie[name4];
+    const name5 = keys[i];
+    const val = cookie[name5];
     if (val === void 0)
       continue;
-    if (!cookieNameRegExp.test(name4)) {
-      throw new TypeError(`cookie name is invalid: ${name4}`);
+    if (!cookieNameRegExp.test(name5)) {
+      throw new TypeError(`cookie name is invalid: ${name5}`);
     }
     const value = enc(val);
     if (!cookieValueRegExp.test(value)) {
@@ -57009,7 +57009,7 @@ function stringifyCookie(cookie, options) {
     }
     if (str4)
       str4 += "; ";
-    str4 += name4 + "=" + value;
+    str4 += name5 + "=" + value;
   }
   return str4;
 }
@@ -57230,16 +57230,16 @@ var require_cookies = __commonJS({
       if (Array.isArray(cookies)) {
         return cookies;
       }
-      return Object.keys(cookies).map((name4) => {
-        const item = cookies[name4];
+      return Object.keys(cookies).map((name5) => {
+        const item = cookies[name5];
         if (item !== null && typeof item === "object") {
           return {
-            name: item.name || name4,
+            name: item.name || name5,
             value: item.value,
             path: item.path
           };
         }
-        return { name: name4, value: item };
+        return { name: name5, value: item };
       });
     }
     function encodeCookies(cookies, requestPath) {
@@ -57310,15 +57310,15 @@ Content-Disposition: form-data`;
       const normalizeLinefeeds = (value) => value.replace(/\r?\n|\r/g, "\r\n");
       const linebreak = new Uint8Array([13, 10]);
       async function* asyncIterator() {
-        for (const [name4, value] of formdata) {
+        for (const [name5, value] of formdata) {
           if (typeof value === "string") {
-            yield textEncoder.encode(`${prefix}; name="${escape2(normalizeLinefeeds(name4))}"\r
+            yield textEncoder.encode(`${prefix}; name="${escape2(normalizeLinefeeds(name5))}"\r
 \r
 `);
             yield textEncoder.encode(`${normalizeLinefeeds(value)}\r
 `);
           } else {
-            let header2 = `${prefix}; name="${escape2(normalizeLinefeeds(name4))}"`;
+            let header2 = `${prefix}; name="${escape2(normalizeLinefeeds(name5))}"`;
             value.name && (header2 += `; filename="${escape2(value.name)}"`);
             header2 += `\r
 Content-Type: ${value.type || "application/octet-stream"}\r
@@ -57617,12 +57617,12 @@ var require_set_cookie = __commonJS({
         return null;
       }
       var parsed = parseNameValuePair(nameValuePairStr);
-      var name4 = parsed.name;
+      var name5 = parsed.name;
       var value = parsed.value;
       options = options ? Object.assign({}, defaultParseOptions, options) : defaultParseOptions;
-      if (isForbiddenKey(name4)) {
+      if (isForbiddenKey(name5)) {
         if (!options.silent) {
-          console.warn("set-cookie-parser: dropping cookie due to name:", name4);
+          console.warn("set-cookie-parser: dropping cookie due to name:", name5);
         }
         return null;
       }
@@ -57637,7 +57637,7 @@ var require_set_cookie = __commonJS({
         }
       }
       var cookie = createNullObj();
-      cookie.name = name4;
+      cookie.name = name5;
       cookie.value = value;
       parts.forEach(function(part) {
         var sides = part.split("=");
@@ -57682,16 +57682,16 @@ var require_set_cookie = __commonJS({
       return cookie;
     }
     function parseNameValuePair(nameValuePairStr) {
-      var name4 = "";
+      var name5 = "";
       var value = "";
       var nameValueArr = nameValuePairStr.split("=");
       if (nameValueArr.length > 1) {
-        name4 = nameValueArr.shift();
+        name5 = nameValueArr.shift();
         value = nameValueArr.join("=");
       } else {
         value = nameValuePairStr;
       }
-      return { name: trimWsp(name4), value: trimWsp(value) };
+      return { name: trimWsp(name5), value: trimWsp(value) };
     }
     function trimWsp(str4) {
       var start = 0;
@@ -58006,11 +58006,11 @@ var require_response = __commonJS({
     }
     function copyHeaders(response) {
       response._lightMyRequest.headers = Object.assign({}, response.getHeaders());
-      ["Date", "Connection", "Transfer-Encoding"].forEach((name4) => {
-        const regex = new RegExp("\\r\\n" + name4 + ": ([^\\r]*)\\r\\n");
+      ["Date", "Connection", "Transfer-Encoding"].forEach((name5) => {
+        const regex = new RegExp("\\r\\n" + name5 + ": ([^\\r]*)\\r\\n");
         const field = response._header?.match(regex);
         if (field) {
-          response._lightMyRequest.headers[name4.toLowerCase()] = field[1];
+          response._lightMyRequest.headers[name5.toLowerCase()] = field[1];
         }
       });
     }
@@ -59396,8 +59396,8 @@ var require_fastify = __commonJS({
         onClose: null,
         close: null,
         printPlugins: null,
-        hasPlugin: function(name4) {
-          return this[pluginUtils.kRegisteredPlugins].includes(name4) || this[kPluginNameChain].includes(name4);
+        hasPlugin: function(name5) {
+          return this[pluginUtils.kRegisteredPlugins].includes(name5) || this[kPluginNameChain].includes(name5);
         },
         // http server
         listen,
@@ -59654,20 +59654,20 @@ var require_fastify = __commonJS({
       function withTypeProvider() {
         return this;
       }
-      function addHook(name4, fn) {
+      function addHook(name5, fn) {
         throwIfAlreadyStarted('Cannot call "addHook"!');
         if (fn == null) {
-          throw new errorCodes.FST_ERR_HOOK_INVALID_HANDLER(name4, fn);
+          throw new errorCodes.FST_ERR_HOOK_INVALID_HANDLER(name5, fn);
         }
-        if (name4 === "onSend" || name4 === "preSerialization" || name4 === "onError" || name4 === "preParsing") {
+        if (name5 === "onSend" || name5 === "preSerialization" || name5 === "onError" || name5 === "preParsing") {
           if (fn.constructor.name === "AsyncFunction" && fn.length === 4) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
-        } else if (name4 === "onReady" || name4 === "onListen") {
+        } else if (name5 === "onReady" || name5 === "onListen") {
           if (fn.constructor.name === "AsyncFunction" && fn.length !== 0) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
-        } else if (name4 === "onRequestAbort") {
+        } else if (name5 === "onRequestAbort") {
           if (fn.constructor.name === "AsyncFunction" && fn.length !== 1) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
@@ -59676,14 +59676,14 @@ var require_fastify = __commonJS({
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
         }
-        if (name4 === "onClose") {
+        if (name5 === "onClose") {
           this.onClose(fn.bind(this));
-        } else if (name4 === "onReady" || name4 === "onListen" || name4 === "onRoute" || name4 === "preClose") {
-          this[kHooks].add(name4, fn);
+        } else if (name5 === "onReady" || name5 === "onListen" || name5 === "onRoute" || name5 === "preClose") {
+          this[kHooks].add(name5, fn);
         } else {
           this.after((err, done) => {
             try {
-              _addHook.call(this, name4, fn);
+              _addHook.call(this, name5, fn);
               done(err);
             } catch (err2) {
               done(err2);
@@ -59691,9 +59691,9 @@ var require_fastify = __commonJS({
           });
         }
         return this;
-        function _addHook(name5, fn2) {
-          this[kHooks].add(name5, fn2);
-          this[kChildren].forEach((child) => _addHook.call(child, name5, fn2));
+        function _addHook(name6, fn2) {
+          this[kHooks].add(name6, fn2);
+          this[kChildren].forEach((child) => _addHook.call(child, name6, fn2));
         }
       }
       function addSchema(schema) {
@@ -60265,8 +60265,8 @@ function migrate(db, migrations = loadMigrations(), now = () => /* @__PURE__ */ 
 function schemaVersion(db) {
   return maxVersion(appliedVersions(db));
 }
-function tableExists(db, name4) {
-  return db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name4) !== void 0;
+function tableExists(db, name5) {
+  return db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name5) !== void 0;
 }
 function appliedVersions(db) {
   if (!tableExists(db, "schema_migrations")) return [];
@@ -60316,8 +60316,8 @@ function verifyBackup(file2) {
 }
 async function runBackup(db, dir, kind, now) {
   mkdirSync(dir, { recursive: true });
-  const name4 = `${kind}-${stamp(now)}.db`;
-  const file2 = path2.join(dir, name4);
+  const name5 = `${kind}-${stamp(now)}.db`;
+  const file2 = path2.join(dir, name5);
   const tmp = `${file2}.tmp`;
   await db.backup(tmp);
   const v = verifyBackup(tmp);
@@ -60326,7 +60326,7 @@ async function runBackup(db, dir, kind, now) {
     throw new Error(`backup failed its check: ${v.problems.join("; ")}`);
   }
   renameSync(tmp, file2);
-  return { file: name4, kind, at: now.toISOString(), bytes: statSync(file2).size };
+  return { file: name5, kind, at: now.toISOString(), bytes: statSync(file2).size };
 }
 function listBackups(dir) {
   let names;
@@ -60500,9 +60500,9 @@ function parseManifest(text3) {
   if (m.description !== void 0 && (typeof m.description !== "string" || m.description.length > 300)) throw new Error("The description is too long.");
   if (m.rights !== void 0 && (!Array.isArray(m.rights) || !m.rights.every((r) => typeof r === "string" && isRight(r)))) throw new Error("The add-on asks for a right DinePOS does not have.");
   if (!m.files || typeof m.files !== "object" || Array.isArray(m.files)) throw new Error("The add-on lists no files.");
-  for (const [name4, sha] of Object.entries(m.files)) {
-    if (!FILE.test(name4) || name4.split("/").some((p) => p === ".." || p === ".") || name4 === "manifest.json") throw new Error(`Bad file name in the add-on: ${name4}`);
-    if (typeof sha !== "string" || !SHA.test(sha)) throw new Error(`Bad fingerprint for ${name4}.`);
+  for (const [name5, sha] of Object.entries(m.files)) {
+    if (!FILE.test(name5) || name5.split("/").some((p) => p === ".." || p === ".") || name5 === "manifest.json") throw new Error(`Bad file name in the add-on: ${name5}`);
+    if (typeof sha !== "string" || !SHA.test(sha)) throw new Error(`Bad fingerprint for ${name5}.`);
   }
   if (!m.files["backend.cjs"]) throw new Error("The add-on has no backend.cjs.");
   return m;
@@ -61830,12 +61830,12 @@ function merge(a, b) {
   });
   return clone(a, def);
 }
-function partial(Class2, schema, mask, name4 = "partial") {
+function partial(Class2, schema, mask, name5 = "partial") {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    throw new Error(`.${name4}() cannot be used on object schemas containing refinements`);
+    throw new Error(`.${name5}() cannot be used on object schemas containing refinements`);
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
@@ -62175,7 +62175,7 @@ function newError(Definition) {
   return new Definition();
 }
 // @__NO_SIDE_EFFECTS__
-function $constructor(name4, initializer3, proto, params2) {
+function $constructor(name5, initializer3, proto, params2) {
   const zodProto = {};
   function Internals(def) {
     this.def = def;
@@ -62193,10 +62193,10 @@ function $constructor(name4, initializer3, proto, params2) {
       } finally {
         _zodDesc.value = void 0;
       }
-    } else if (inst._zod.traits.has(name4)) {
+    } else if (inst._zod.traits.has(name5)) {
       return;
     }
-    inst._zod.traits.add(name4);
+    inst._zod.traits.add(name5);
     initializer3(inst, def);
     if (initialized) {
       const own2 = Object.getPrototypeOf(inst);
@@ -62222,7 +62222,7 @@ function $constructor(name4, initializer3, proto, params2) {
   const Parent = params2?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name4 });
+  Object.defineProperty(Definition, "name", { value: name5 });
   function _(def) {
     const inst = params2?.Parent ? newError(Definition) : this;
     init(inst, def);
@@ -62243,10 +62243,10 @@ function $constructor(name4, initializer3, proto, params2) {
     value: (inst) => {
       if (params2?.Parent && inst instanceof params2.Parent)
         return true;
-      return inst?._zod?.traits?.has(name4);
+      return inst?._zod?.traits?.has(name5);
     }
   });
-  Object.defineProperty(_, "name", { value: name4 });
+  Object.defineProperty(_, "name", { value: name5 });
   return _;
 }
 var $brand = /* @__PURE__ */ Symbol("zod_brand");
@@ -62256,8 +62256,8 @@ var $ZodAsyncError = class extends Error {
   }
 };
 var $ZodEncodeError = class extends Error {
-  constructor(name4) {
-    super(`Encountered unidirectional transform during encode: ${name4}`);
+  constructor(name5) {
+    super(`Encountered unidirectional transform during encode: ${name5}`);
     this.name = "ZodEncodeError";
   }
 };
@@ -62742,8 +62742,8 @@ function anchor(source) {
 }
 var date = /* @__PURE__ */ anchor(dateSource);
 function timeSource(args2) {
-  const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
-  const regex = typeof args2.precision === "number" ? args2.precision === -1 ? `${hhmm}` : args2.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args2.precision}}` : args2.seconds ? `${hhmm}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
+  const hhmm2 = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
+  const regex = typeof args2.precision === "number" ? args2.precision === -1 ? `${hhmm2}` : args2.precision === 0 ? `${hhmm2}:[0-5]\\d` : `${hhmm2}:[0-5]\\d\\.\\d{${args2.precision}}` : args2.seconds ? `${hhmm2}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm2}(?::[0-5]\\d(?:\\.\\d+)?)?`;
   return regex;
 }
 function time(args2) {
@@ -73784,13 +73784,13 @@ ${code}
   return fn;
 }
 function addConstant(ctx, value) {
-  for (const [name5, v] of ctx.constants) {
+  for (const [name6, v] of ctx.constants) {
     if (v === value)
-      return name5;
+      return name6;
   }
-  const name4 = `c${ctx.constantCounter++}`;
-  ctx.constants.set(name4, value);
-  return name4;
+  const name5 = `c${ctx.constantCounter++}`;
+  ctx.constants.set(name5, value);
+  return name5;
 }
 function addUserConstant(ctx, fn) {
   ctx.definite = false;
@@ -74115,45 +74115,45 @@ var PATTERN_IS_COMPLETE = /* @__PURE__ */ new Set([
   "xid"
 ]);
 function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
-  const fmt = def.format;
-  if (fmt === "base64") {
+  const fmt2 = def.format;
+  if (fmt2 === "base64") {
     const validator = addConstant(ctx, isValidBase64);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "base64url") {
+  if (fmt2 === "base64url") {
     const validator = addConstant(ctx, isValidBase64URL);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "jwt") {
+  if (fmt2 === "jwt") {
     const validator = addConstant(ctx, isValidJWT);
     const alg = addConstant(ctx, def.alg ?? null);
     doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "ipv6") {
+  if (fmt2 === "ipv6") {
     const validator = addConstant(ctx, isValidIPv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "cidrv6") {
+  if (fmt2 === "cidrv6") {
     const validator = addConstant(ctx, isValidCIDRv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "credit_card") {
+  if (fmt2 === "credit_card") {
     const validator = addConstant(ctx, isValidCreditCard);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "iban") {
+  if (fmt2 === "iban") {
     const validator = addConstant(ctx, isValidIBAN);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
-  if (fmt === "url" || fmt === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
+  if (fmt2 === "url" || fmt2 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
     const parseConst = addConstant(ctx, validateURL);
     const defConst = addConstant(ctx, def);
     const trimVar = newVar(ctx);
@@ -74179,12 +74179,12 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
   const customFn = def.fn;
   if (customFn) {
     if (isAsyncFunction(customFn))
-      throw new ZodCompileUnsupportedError(`async string format ${fmt}`);
+      throw new ZodCompileUnsupportedError(`async string format ${fmt2}`);
     const fnConst = addConstant(ctx, customFn);
     doc.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (PATTERN_IS_COMPLETE.has(fmt) && def.pattern) {
+  if (PATTERN_IS_COMPLETE.has(fmt2) && def.pattern) {
     const patternConst = addConstant(ctx, def.pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
@@ -80673,7 +80673,7 @@ var importMenuSchema = external_exports.object({
   importId: ulidSchema,
   items: external_exports.array(importMenuItemSchema).min(1).max(MENU_CSV_MAX_ROWS)
 }).strict();
-var categoryKey = (name4) => name4.trim().replace(/\s+/g, " ").toLowerCase();
+var categoryKey = (name5) => name5.trim().replace(/\s+/g, " ").toLowerCase();
 
 // ../../packages/shared/src/menu-photo.ts
 var MENU_PHOTO_MAX_BYTES = 6e5;
@@ -80684,6 +80684,64 @@ var setItemImageSchema = external_exports.object({
   dataBase64: external_exports.string().min(16).max(Math.ceil(MENU_PHOTO_MAX_BYTES / 3) * 4 + 4).regex(/^[A-Za-z0-9+/]+={0,2}$/)
 }).strict();
 var removeItemImageSchema = external_exports.object({ itemId: ulidSchema }).strict();
+
+// ../../packages/shared/src/menu-times.ts
+var hhmm = external_exports.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "a time like 07:30");
+var menuTimeWindowSchema = external_exports.object({
+  days: external_exports.array(external_exports.number().int().min(0).max(6)).min(1).max(7),
+  from: hhmm,
+  to: hhmm
+}).strict().refine((w) => w.from !== w.to, { message: "from and to cannot be the same time", path: ["to"] }).transform((w) => ({ ...w, days: [...new Set(w.days)].sort((a, b) => a - b) }));
+var menuTimesSchema = external_exports.array(menuTimeWindowSchema).min(1).max(6).nullable();
+var WEEKDAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+var fmt = /* @__PURE__ */ new Map();
+function localWeekMinute(at, timeZone) {
+  let f = fmt.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    fmt.set(timeZone, f);
+  }
+  const parts = Object.fromEntries(f.formatToParts(at).map((p) => [p.type, p.value]));
+  return { day: WEEKDAY[parts.weekday], minute: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+var toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+function withinMenuTimes(times, at, timeZone) {
+  if (!times || times.length === 0) return true;
+  const { day: day2, minute } = localWeekMinute(at, timeZone);
+  const yesterday = (day2 + 6) % 7;
+  return times.some((w) => {
+    const from = toMin(w.from);
+    const to = toMin(w.to);
+    if (from < to) return w.days.includes(day2) && minute >= from && minute < to;
+    return w.days.includes(day2) && minute >= from || w.days.includes(yesterday) && minute < to;
+  });
+}
+function itemTimes(item, categories2) {
+  const out = [];
+  if (item.times) out.push(item.times);
+  const byId = new Map(categories2.map((c) => [c.id, c]));
+  const seen = /* @__PURE__ */ new Set();
+  for (let c = byId.get(item.categoryId); c && !seen.has(c.id); c = c.parentId ? byId.get(c.parentId) : void 0) {
+    seen.add(c.id);
+    if (c.times) out.push(c.times);
+  }
+  return out;
+}
+function itemOnTime(item, categories2, at, timeZone) {
+  return itemTimes(item, categories2).every((t) => withinMenuTimes(t, at, timeZone));
+}
+var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function daysLabel(days) {
+  const d = [...new Set(days)].sort((a, b) => a - b);
+  if (d.length === 7) return "Every day";
+  const runStart = d.length >= 3 && d.every((v, i) => i === 0 || v === d[i - 1] + 1);
+  if (runStart) return `${DAY_SHORT[d[0]]}\u2013${DAY_SHORT[d[d.length - 1]]}`;
+  return d.map((v) => DAY_SHORT[v]).join(", ");
+}
+function menuTimesLabel(times) {
+  if (!times || times.length === 0) return "";
+  return times.map((w) => `${w.days.length === 7 ? "" : `${daysLabel(w.days)} `}${w.from}\u2013${w.to}`).join("; ");
+}
 
 // ../../packages/shared/src/stock.ts
 var STOCK_UNITS = ["kg", "g", "l", "ml", "pcs"];
@@ -80839,11 +80897,11 @@ function billNoPattern(prefix, fy, counter, style) {
       return `${prefix}/${fy}/${counter}`;
   }
 }
-function billNoLongest(prefix, fmt) {
-  return billNoPattern(prefix, "26-27", "9".repeat(fmt.digits), fmt.style).length;
+function billNoLongest(prefix, fmt2) {
+  return billNoPattern(prefix, "26-27", "9".repeat(fmt2.digits), fmt2.style).length;
 }
-function billNumberProblem(prefix, fmt) {
-  const n2 = billNoLongest(prefix, fmt);
+function billNumberProblem(prefix, fmt2) {
+  const n2 = billNoLongest(prefix, fmt2);
   return n2 > MAX_BILL_NO_LENGTH ? `Bill numbers would be ${n2} characters long; GST allows ${MAX_BILL_NO_LENGTH}. Use fewer digits or a shorter prefix.` : null;
 }
 function financialYearOf(date5) {
@@ -80857,23 +80915,80 @@ function financialYearOf(date5) {
 function financialYearAt(at, timeZone) {
   return financialYearOf(localDate(at, timeZone));
 }
-function formatBillNo(prefix, fy, seq, fmt = DEFAULT_BILL_NUMBER_FORMAT) {
+function formatBillNo(prefix, fy, seq, fmt2 = DEFAULT_BILL_NUMBER_FORMAT) {
   if (!BILL_PREFIX_RE.test(prefix)) throw new RangeError(`bill prefix must be 1 to 3 capital letters or digits, got "${prefix}"`);
   if (!/^\d{2}-\d{2}$/.test(fy)) throw new RangeError(`not a financial year: "${fy}"`);
   if (!Number.isSafeInteger(seq) || seq < 1 || seq > 99999999) throw new RangeError("bill number out of range (1..99999999)");
-  const no = billNoPattern(prefix, fy, String(seq).padStart(fmt.digits, "0"), fmt.style);
+  const no = billNoPattern(prefix, fy, String(seq).padStart(fmt2.digits, "0"), fmt2.style);
   if (no.length > MAX_BILL_NO_LENGTH) throw new RangeError(`bill number "${no}" exceeds ${MAX_BILL_NO_LENGTH} characters`);
   return no;
 }
 
-// ../../packages/shared/src/schemas/commands/admin.ts
+// ../../packages/shared/src/combos.ts
 var name2 = external_exports.string().trim().min(1).max(80);
+var comboSchema = external_exports.object({
+  groups: external_exports.array(
+    external_exports.object({
+      id: ulidSchema,
+      name: name2,
+      fixed: external_exports.boolean(),
+      minSelect: external_exports.number().int().min(0).max(20).default(1),
+      maxSelect: external_exports.number().int().min(1).max(20).default(1),
+      options: external_exports.array(
+        external_exports.object({
+          id: ulidSchema,
+          itemId: ulidSchema,
+          variantId: ulidSchema.nullable().default(null),
+          qty: external_exports.number().int().min(1).max(20).default(1),
+          extraPaise: external_exports.number().int().min(0).max(1e8).default(0)
+        }).strict()
+      ).min(1).max(30)
+    }).strict().refine((g) => g.fixed || g.minSelect <= g.maxSelect, { message: "choose at least cannot be more than at most", path: ["minSelect"] }).refine((g) => g.fixed || g.minSelect <= g.options.length, { message: "not enough dishes to choose from", path: ["minSelect"] })
+  ).min(1).max(10)
+}).strict().refine((c) => new Set(c.groups.flatMap((g) => g.options.map((o) => o.id))).size === c.groups.reduce((n2, g) => n2 + g.options.length, 0), {
+  message: "option ids must be unique",
+  path: ["groups"]
+});
+function pickCombo(groups, chosenOptionIds) {
+  if (new Set(chosenOptionIds).size !== chosenOptionIds.length) return { problem: "A dish is chosen twice." };
+  const chosen = new Set(chosenOptionIds);
+  const components = [];
+  let extraPaise = 0;
+  let used = 0;
+  for (const g of groups) {
+    if (g.fixed) {
+      for (const o of g.options) {
+        if (chosen.has(o.id)) return { problem: `${o.name} always comes with it; it is not chosen.` };
+        components.push({ option: o, groupId: g.id });
+      }
+      continue;
+    }
+    const picked = g.options.filter((o) => chosen.has(o.id));
+    used += picked.length;
+    if (picked.length < g.minSelect || picked.length > g.maxSelect) {
+      const want = g.minSelect === g.maxSelect ? `${g.minSelect}` : `${g.minSelect} to ${g.maxSelect}`;
+      return { problem: `${g.name}: choose ${want}.` };
+    }
+    for (const o of picked) {
+      components.push({ option: o, groupId: g.id });
+      extraPaise += o.extraPaise;
+    }
+  }
+  if (used !== chosen.size) return { problem: "That choice is not part of this combo." };
+  return { components, extraPaise };
+}
+var comboLine = (qty3, name5) => qty3 > 1 ? `${qty3} x ${name5}` : name5;
+var ONLINE_COMBO_GROUP = "cmbg:";
+var ONLINE_COMBO_OPTION = "cmb:";
+
+// ../../packages/shared/src/schemas/commands/admin.ts
+var name3 = external_exports.string().trim().min(1).max(80);
 var sort = external_exports.number().int().min(0).max(1e6).default(0);
 var paise = external_exports.number().int().min(0).max(1e11);
 var taxRateBp = external_exports.number().int().min(0).max(2800);
 var upsertAreaSchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   sort,
   priceListId: ulidSchema.nullable().default(null),
   taxProfileId: ulidSchema.nullable().default(null)
@@ -80889,7 +81004,7 @@ var upsertTableSchema = external_exports.object({
 }).strict();
 var upsertPrinterSchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   /** tcp: network · usb: a Windows printer · usbdirect: USB with no driver · serial: Bluetooth / COM · fake: screen only. */
   transport: external_exports.enum(["tcp", "usb", "usbdirect", "serial", "fake"]),
   host: external_exports.string().trim().min(1).max(253).nullable().default(null),
@@ -80923,30 +81038,32 @@ var upsertPrinterSchema = external_exports.object({
 }).refine((p) => p.backupPrinterId !== p.id, { message: "a printer cannot back itself up", path: ["backupPrinterId"] });
 var upsertStationSchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   hasKds: external_exports.boolean().default(false),
   /** Replaces the station's printer links. */
   printerIds: external_exports.array(ulidSchema).max(10).default([])
 }).strict();
 var upsertCategorySchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   parentId: ulidSchema.nullable().default(null),
   stationId: ulidSchema.nullable().default(null),
-  sort
+  sort,
+  /** Menu timings: null = all day; left out = unchanged. */
+  times: menuTimesSchema.optional()
 }).strict().refine((c) => c.parentId !== c.id, { message: "a category cannot be its own parent", path: ["parentId"] });
 var upsertAddonGroupSchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   minSelect: external_exports.number().int().min(0).max(20).default(0),
   maxSelect: external_exports.number().int().min(1).max(20).default(1),
   /** Upserted by id; addons left out are kept (never deleted). */
-  addons: external_exports.array(external_exports.object({ id: ulidSchema, name: name2, pricePaise: paise }).strict()).max(50).default([])
+  addons: external_exports.array(external_exports.object({ id: ulidSchema, name: name3, pricePaise: paise }).strict()).max(50).default([])
 }).strict().refine((g) => g.minSelect <= g.maxSelect, { message: "minSelect cannot exceed maxSelect", path: ["minSelect"] });
 var upsertMenuItemSchema = external_exports.object({
   id: ulidSchema,
   categoryId: ulidSchema,
-  name: name2,
+  name: name3,
   shortCode: external_exports.string().trim().regex(/^[A-Za-z0-9]{1,8}$/, "letters and digits, up to 8").transform((s) => s.toUpperCase()).nullable().default(null),
   veg: external_exports.boolean(),
   basePricePaise: paise,
@@ -80957,10 +81074,15 @@ var upsertMenuItemSchema = external_exports.object({
   active: external_exports.boolean().default(true),
   sort,
   /** Upserted by id; variants left out are kept (never deleted). */
-  variants: external_exports.array(external_exports.object({ id: ulidSchema, name: name2, pricePaise: paise, sort }).strict()).max(20).default([]),
+  variants: external_exports.array(external_exports.object({ id: ulidSchema, name: name3, pricePaise: paise, sort }).strict()).max(20).default([]),
+  /** Menu timings: null = all day; left out = unchanged. */
+  times: menuTimesSchema.optional(),
+  /** A combo's dishes and choices: null = an ordinary dish; left out = unchanged. */
+  combo: comboSchema.nullable().optional(),
   /** Replaces the item's addon-group links. */
   addonGroupIds: external_exports.array(ulidSchema).max(10).default([])
 }).strict();
+var setItemStationsSchema = external_exports.object({ itemIds: external_exports.array(ulidSchema).min(1).max(2e3), stationId: ulidSchema.nullable() }).strict();
 var createPrintAgentSchema = external_exports.object({ id: ulidSchema, name: external_exports.string().trim().min(1).max(40), keyHash: external_exports.string().regex(/^[0-9a-f]{64}$/, "must be a SHA-256 hash") }).strict();
 var revokePrintAgentSchema = external_exports.object({ agentId: ulidSchema }).strict();
 var setPrinterAgentSchema = external_exports.object({ printerId: ulidSchema, agentId: ulidSchema.nullable() }).strict();
@@ -81094,8 +81216,8 @@ var onlineSettingsSchema = external_exports.object({
   enabled: external_exports.boolean(),
   acceptMode: external_exports.enum(["manual", "auto"]),
   acceptTimeoutMin: external_exports.number().int().min(2).max(15),
-  /** Swiggy / Zomato (P6-06, through UrbanPiper on the hub): off unless switched on; settings saved before keep loading. */
-  channels: external_exports.object({ app: external_exports.boolean(), website: external_exports.boolean(), swiggy: external_exports.boolean().default(false), zomato: external_exports.boolean().default(false) }).strict(),
+  /** Where the outlet sells (Swiggy / Zomato through UrbanPiper on the hub, P6-06): all on unless switched off; settings saved before keep loading. */
+  channels: external_exports.object({ app: external_exports.boolean(), website: external_exports.boolean(), swiggy: external_exports.boolean().default(true), zomato: external_exports.boolean().default(true) }).strict(),
   fulfilment: external_exports.object({ pickup: external_exports.boolean(), delivery: external_exports.boolean() }).strict(),
   payments: external_exports.object({ online: external_exports.boolean(), cod: external_exports.boolean() }).strict(),
   /** GST on delivery and packaging charges (basis points); 0% (exempt) unless chosen. Null ("Not set"): no fees can be charged (the hub refuses them). */
@@ -81106,11 +81228,12 @@ var onlineSettingsSchema = external_exports.object({
   printOnAccept: external_exports.object({ bill: external_exports.boolean(), kot: external_exports.boolean() }).strict().default({ bill: true, kot: true }),
   serviceability: serviceabilitySchema
 }).strict();
+var setChannelSellingSchema = external_exports.object({ channel: external_exports.enum(["website", "app", "swiggy", "zomato"]), on: external_exports.boolean() }).strict();
 var DEFAULT_ONLINE_SETTINGS = {
   enabled: false,
   acceptMode: "manual",
   acceptTimeoutMin: 5,
-  channels: { app: true, website: true, swiggy: false, zomato: false },
+  channels: { app: true, website: true, swiggy: true, zomato: true },
   fulfilment: { pickup: true, delivery: false },
   payments: { online: true, cod: true },
   feeTaxBp: 0,
@@ -81180,7 +81303,8 @@ var payOutSchema = payInSchema;
 var openDrawerSchema = external_exports.object({ reason: cashReason }).strict();
 var dayEndSchema = external_exports.object({ cashCountedPaise: paise3, print: external_exports.boolean().optional() }).strict();
 var startDaySchema = external_exports.object({ openingCashPaise: paise3 }).strict();
-var printZReportSchema = external_exports.object({ businessDate: external_exports.iso.date() }).strict();
+var printSalesReportSchema = external_exports.object({ from: external_exports.iso.date(), to: external_exports.iso.date() }).strict().refine((p) => p.from <= p.to, { message: "from must not be after to", path: ["to"] });
+var printZReportSchema = external_exports.object({ businessDate: external_exports.iso.date().optional(), cashCountedPaise: paise3.optional() }).strict().refine((p) => p.businessDate === void 0 !== (p.cashCountedPaise === void 0), "Send the closed date, or the cash counted for today.");
 var configSchemas = {
   "outlet.name": text(60),
   "outlet.addressLines": external_exports.array(text(48)).max(4),
@@ -81258,7 +81382,9 @@ var addItemsSchema = external_exports.object({
       qty: qty2,
       addons: external_exports.array(orderAddonSchema).max(20).default([]),
       note: note.nullable().default(null),
-      course: course.default(1)
+      course: course.default(1),
+      /** A combo: the options chosen in its choice groups (fixed dishes come by themselves). */
+      combo: external_exports.array(ulidSchema).max(30).default([])
     }).strict()
   ).min(1).max(100)
 }).strict().refine((p) => new Set(p.items.map((i) => i.id)).size === p.items.length, { message: "item ids must be unique", path: ["items"] });
@@ -81733,6 +81859,7 @@ function renderBill(doc, opts) {
   if (doc.customer?.gstin) p.line(`Guest GSTIN: ${doc.customer.gstin}`);
   p.rule();
   const addons = (l) => {
+    for (const dish of l.includes ?? []) p.twoCol(`  - ${dish}`, "");
     for (const a of l.addons ?? []) {
       if (a.amountPaise || d.showFreeChoices) p.twoCol(`  + ${a.qty > 1 ? `${a.qty} x ` : ""}${a.name}`, a.amountPaise ? money(a.amountPaise) : "");
     }
@@ -81855,43 +81982,111 @@ function renderKot(t, opts) {
 
 // ../../packages/printing/src/templates/zreport.ts
 var signed = (p) => `${p < 0 ? "-" : p > 0 ? "+" : ""}${money(Math.abs(p))}`;
+var MODE = { cash: "Cash", card: "Card", upi: "UPI", online: "Paid online", due: "Due (credit)", complimentary: "Complimentary", other: "Other" };
+var hourText = (h) => `${String(h).padStart(2, "0")}:00-${String((h + 1) % 24).padStart(2, "0")}:00`;
+var pct = (bp) => `${bp / 100}%`;
+var avg = (total, n2) => n2 > 0 ? Math.round(total / n2) : 0;
 function renderZReport(z2, opts) {
   const p = new EscPos(opts.paper).init();
-  p.bold(true).size(1, 2).center("Z REPORT").size(1, 1).bold(false);
+  const head = (title) => p.bold(true).line(title).bold(false);
+  p.bold(true).size(1, 2).center("DAILY SALES REPORT").size(1, 1).bold(false);
+  p.center("(Z report)");
   p.center(z2.outletName);
-  p.twoCol(`Business date ${z2.businessDate}`, "");
-  p.twoCol("Closed", z2.closedAt);
+  if (z2.toDate) p.twoCol("Business dates", `${z2.businessDate} to ${z2.toDate}`);
+  else p.twoCol("Business date", z2.businessDate);
+  p.twoCol(z2.asOf ? "Printed" : "Closed", z2.asOf ?? z2.closedAt);
+  if (z2.billRange) p.twoCol("Bill nos", `${z2.billRange.first} to ${z2.billRange.last}`);
   p.rule();
   p.twoCol("Bills", String(z2.bills));
   p.twoCol("Covers", String(z2.covers));
   p.twoCol("KOTs", String(z2.kots));
+  p.twoCol("Average bill", money(avg(z2.netSalesPaise, z2.bills)));
+  if (z2.covers) p.twoCol("Per cover", money(avg(z2.netSalesPaise, z2.covers)));
   p.rule();
+  head("Sales");
   p.twoCol("Gross sales", money(z2.grossSalesPaise));
-  p.twoCol("Discounts", `-${money(z2.discountPaise)}`);
-  p.twoCol("Service charge", money(z2.serviceChargePaise));
+  for (const c of z2.charges ?? []) p.twoCol(`  incl. ${c.name}`, money(c.amountPaise));
+  p.twoCol("Discounts", z2.discountPaise ? `-${money(z2.discountPaise)}` : money(0));
+  if (z2.serviceChargePaise) p.twoCol("Service charge", money(z2.serviceChargePaise));
   if (z2.igstPaise) p.twoCol("IGST", money(z2.igstPaise));
   p.twoCol("CGST", money(z2.cgstPaise));
   p.twoCol("SGST", money(z2.sgstPaise));
   p.twoCol("Round off", signed(z2.roundOffPaise));
   p.bold(true).twoCol("NET SALES", money(z2.netSalesPaise)).bold(false);
+  if (z2.byTaxRate?.length) {
+    p.rule();
+    head("GST by rate");
+    for (const t of z2.byTaxRate) {
+      p.twoCol(`  ${pct(t.rateBp)} on ${money(t.taxablePaise)}`, money(t.cgstPaise + t.sgstPaise + t.igstPaise));
+      if (t.rateBp > 0) p.twoCol(t.igstPaise ? `    IGST ${money(t.igstPaise)}` : `    CGST ${money(t.cgstPaise)} SGST ${money(t.sgstPaise)}`, "");
+    }
+  }
   p.rule();
-  p.bold(true).line("Payments").bold(false);
-  for (const m of z2.byMode) p.twoCol(`  ${m.mode.toUpperCase()}`, money(m.amountPaise));
-  p.bold(true).line("Areas").bold(false);
-  for (const a of z2.byArea) p.twoCol(`  ${a.name} (${a.bills})`, money(a.amountPaise));
-  p.bold(true).line("Categories (before discount)").bold(false);
-  for (const c of z2.byCategory) p.twoCol(`  ${c.name} x${c.qty}`, money(c.amountPaise));
+  if (z2.byOrderType?.length) {
+    head("Order types");
+    for (const t of z2.byOrderType) p.twoCol(`  ${t.name} (${t.bills})`, money(t.amountPaise));
+  }
+  head("Payments");
+  for (const m of z2.byMode) p.twoCol(`  ${MODE[m.mode] ?? m.mode.toUpperCase()}${m.count !== void 0 ? ` (${m.count})` : ""}`, money(m.amountPaise));
+  if (z2.byArea.length) {
+    head("Areas");
+    for (const a of z2.byArea) p.twoCol(`  ${a.name} (${a.bills})`, money(a.amountPaise));
+  }
+  if (z2.byCaptain?.length) {
+    head("Captains");
+    for (const c of z2.byCaptain) p.twoCol(`  ${c.name} (${c.bills})`, money(c.amountPaise));
+  }
   p.rule();
-  p.twoCol("Cancelled after KOT", String(z2.cancelledAfterFire));
+  if (z2.byCategory.length) {
+    head("Categories (before discount)");
+    for (const c of z2.byCategory) p.twoCol(`  ${c.name} x${c.qty}`, money(c.amountPaise));
+  }
+  if (z2.topItems?.length) {
+    head(z2.allItems ? "Dishes sold" : "Top dishes");
+    for (const t of z2.topItems) p.twoCol(`  ${t.name} x${t.qty}`, money(t.amountPaise));
+  }
+  if (z2.byHour?.length) {
+    head("Sales by hour");
+    for (const h of z2.byHour) p.twoCol(`  ${hourText(h.hour)} (${h.bills})`, money(h.amountPaise));
+  }
+  p.rule();
+  if (z2.discounts?.bills) {
+    head(`Discounts (${z2.discounts.bills} ${z2.discounts.bills === 1 ? "bill" : "bills"})`);
+    for (const d of z2.discounts.byReason) p.twoCol(`  ${d.reason} (${d.bills})`, `-${money(d.amountPaise)}`);
+    if (z2.discounts.coupons.length) {
+      p.line("  Coupons");
+      for (const c of z2.discounts.coupons) p.twoCol(`    ${c.code} x${c.uses}`, `-${money(c.amountPaise)}`);
+    }
+  }
+  if (z2.cancelledItems?.length) {
+    head(`Cancelled after KOT (${z2.cancelledItems.length})`);
+    for (const c of z2.cancelledItems) {
+      p.twoCol(`  ${c.name} x${c.qty}`, money(c.amountPaise));
+      if (c.reason) p.twoCol(`    ${c.reason}`, "");
+    }
+  } else p.twoCol("Cancelled after KOT", String(z2.cancelledAfterFire));
   if (z2.voids?.length) {
     p.bold(true).twoCol(`VOID bills (${z2.voids.length})`, money(z2.voids.reduce((s, v) => s + v.amountPaise, 0))).bold(false);
-    for (const v of z2.voids) p.twoCol(`  ${v.billNo} VOID`, money(v.amountPaise));
+    for (const v of z2.voids) {
+      p.twoCol(`  ${v.billNo} VOID`, money(v.amountPaise));
+      if (v.reason) p.twoCol(`    ${v.reason}`, "");
+    }
   }
-  if (z2.payInPaise) p.twoCol("Cash paid in", money(z2.payInPaise));
-  if (z2.payOutPaise) p.twoCol("Cash paid out", `-${money(z2.payOutPaise)}`);
-  p.twoCol("Cash expected", money(z2.cashExpectedPaise));
-  p.twoCol("Cash counted", money(z2.cashCountedPaise));
-  p.bold(true).twoCol("Difference", signed(z2.cashCountedPaise - z2.cashExpectedPaise)).bold(false);
+  if (z2.reprints) p.twoCol("Bill reprints", String(z2.reprints));
+  p.rule();
+  head("Cash");
+  if (z2.openingCashPaise) p.twoCol("  Opening cash", money(z2.openingCashPaise));
+  const cashSales = z2.byMode.find((m) => m.mode === "cash")?.amountPaise ?? 0;
+  p.twoCol("  Cash sales", money(cashSales));
+  if (z2.payInPaise) p.twoCol("  Paid in", money(z2.payInPaise));
+  if (z2.payOutPaise) p.twoCol("  Paid out", `-${money(z2.payOutPaise)}`);
+  p.twoCol("  Expected in drawer", money(z2.cashExpectedPaise));
+  if (z2.cashNotCounted) p.twoCol("  Counted", "at day end");
+  else {
+    p.twoCol("  Counted", money(z2.cashCountedPaise));
+    const diff = z2.cashCountedPaise - z2.cashExpectedPaise;
+    p.bold(true).twoCol(diff < 0 ? "SHORT" : diff > 0 ? "EXCESS" : "Difference", signed(diff)).bold(false);
+  }
   p.feed(opts.feed ?? 3).cut();
   return { bytes: p.bytes(), preview: p.preview() };
 }
@@ -81983,22 +82178,22 @@ function probeTcp(printer, timeoutMs) {
     socket.once("error", (e) => done(new Error(describe3(printer.name, host, port, e))));
   });
 }
-function describe3(name4, host, port, e) {
+function describe3(name5, host, port, e) {
   switch (e.code) {
     case "ECONNREFUSED":
-      return `Printer "${name4}" (${host}:${port}) refused the connection. Check the printer's IP address and port.`;
+      return `Printer "${name5}" (${host}:${port}) refused the connection. Check the printer's IP address and port.`;
     case "EHOSTUNREACH":
     case "ENETUNREACH":
     case "ETIMEDOUT":
-      return `Printer "${name4}" (${host}:${port}) cannot be reached. Check the network cable or Wi-Fi.`;
+      return `Printer "${name5}" (${host}:${port}) cannot be reached. Check the network cable or Wi-Fi.`;
     case "ENOTFOUND":
-      return `Printer "${name4}": the address "${host}" was not found.`;
+      return `Printer "${name5}": the address "${host}" was not found.`;
     case "ECONNRESET":
     case "EPIPE":
-      return `Printer "${name4}" dropped the connection while printing. The ticket will be sent again.`;
+      return `Printer "${name5}" dropped the connection while printing. The ticket will be sent again.`;
     case void 0:
     default:
-      return `Printer "${name4}" (${host}:${port}) failed: ${e.code ?? e.message}.`;
+      return `Printer "${name5}" (${host}:${port}) failed: ${e.code ?? e.message}.`;
   }
 }
 
@@ -82069,16 +82264,16 @@ try {
 [Console]::Out.Write(('STATE {0} {1} {2} {3} {4}' -f [int][bool]$p.WorkOffline, [int]$p.PrinterStatus, [int]$p.ExtendedPrinterStatus, [int]$p.DetectedErrorState, $present))
 `;
 var BLOCKING_ERRORS = { 4: "is out of paper", 7: "has its cover open", 8: "is jammed", 9: "is offline" };
-function parseProbe(out, name4) {
+function parseProbe(out, name5) {
   const s = out.trim();
-  if (s === "MISSING") return `Printer "${name4}" was not found in Windows. Check the printer name in Settings, Printers.`;
+  if (s === "MISSING") return `Printer "${name5}" was not found in Windows. Check the printer name in Settings, Printers.`;
   const m = /^STATE (\d+) (\d+) (\d+) (\d+) (\d+)$/.exec(s);
   if (!m) return null;
   const [offline2, status, extended2, error62, present] = m.slice(1).map(Number);
-  if (present === 0) return `Printer "${name4}" is not connected. Check its USB cable and power.`;
-  if (offline2 === 1 || status === 7 || extended2 === 7) return `Printer "${name4}" is offline. Check that it is on and connected.`;
+  if (present === 0) return `Printer "${name5}" is not connected. Check its USB cable and power.`;
+  if (offline2 === 1 || status === 7 || extended2 === 7) return `Printer "${name5}" is offline. Check that it is on and connected.`;
   const blocking = BLOCKING_ERRORS[error62];
-  return blocking ? `Printer "${name4}" ${blocking}.` : null;
+  return blocking ? `Printer "${name5}" ${blocking}.` : null;
 }
 function powershellPath(env = process.env) {
   const root = env.SystemRoot ?? env.windir ?? "C:\\Windows";
@@ -82139,25 +82334,25 @@ var WindowsSpoolerTransport = class {
   /** Asks Windows whether the queue's printer is plugged in, online and ready (prints nothing). */
   async probe(printer) {
     if (this.platform !== "win32") return;
-    const name4 = printer.windowsName?.trim();
-    if (!name4) throw new Error(`Printer "${printer.name}" needs its Windows printer name. Set it in Settings, Printers.`);
+    const name5 = printer.windowsName?.trim();
+    if (!name5) throw new Error(`Printer "${printer.name}" needs its Windows printer name. Set it in Settings, Printers.`);
     this.check ??= powershellRunner(2e4, PROBE_SCRIPT);
-    const res = await this.check({ printerName: name4, docName: "status", bytes: new Uint8Array() });
+    const res = await this.check({ printerName: name5, docName: "status", bytes: new Uint8Array() });
     if (res.timedOut || res.code !== 0) return;
-    const problem = parseProbe(res.stdout, name4);
+    const problem = parseProbe(res.stdout, name5);
     if (problem) throw new Error(problem);
   }
   async send({ printer, bytes }) {
     if (this.platform !== "win32") throw new Error("USB printers are only supported on Windows.");
-    const name4 = printer.windowsName?.trim();
-    if (!name4) throw new Error(`Printer "${printer.name}" needs its Windows printer name. Set it in Settings, Printers.`);
+    const name5 = printer.windowsName?.trim();
+    if (!name5) throw new Error(`Printer "${printer.name}" needs its Windows printer name. Set it in Settings, Printers.`);
     this.run ??= powershellRunner(this.timeoutMs);
-    const res = await this.run({ printerName: name4, docName: `DinePOS ${printer.name}`.slice(0, 60), bytes });
-    if (res.timedOut) throw new Error(`Printer "${name4}" timed out. Check that it is on and its Windows queue is not paused.`);
+    const res = await this.run({ printerName: name5, docName: `DinePOS ${printer.name}`.slice(0, 60), bytes });
+    if (res.timedOut) throw new Error(`Printer "${name5}" timed out. Check that it is on and its Windows queue is not paused.`);
     const out = res.stdout.trim();
     const ok = /^OK (\d+)$/.exec(out);
     if (ok && res.code === 0) {
-      if (Number(ok[1]) !== bytes.length) throw new Error(`Printer "${name4}" accepted only part of the ticket. It will be sent again.`);
+      if (Number(ok[1]) !== bytes.length) throw new Error(`Printer "${name5}" accepted only part of the ticket. It will be sent again.`);
       return;
     }
     const err = /^ERR (\w+) (\d+)$/.exec(out);
@@ -82165,9 +82360,9 @@ var WindowsSpoolerTransport = class {
       const stage = err[1];
       const code = Number(err[2]);
       const hint = WIN32_HINTS[code];
-      if (hint) throw new Error(`Printer "${name4}" ${hint}.`);
-      if (stage === "write") throw new Error(`Printer "${name4}" stopped while printing (Windows error ${code}). Check the cable and power.`);
-      throw new Error(`Printer "${name4}" could not start a print job (Windows error ${code} at ${stage}).`);
+      if (hint) throw new Error(`Printer "${name5}" ${hint}.`);
+      if (stage === "write") throw new Error(`Printer "${name5}" stopped while printing (Windows error ${code}). Check the cable and power.`);
+      throw new Error(`Printer "${name5}" could not start a print job (Windows error ${code} at ${stage}).`);
     }
     throw new Error("DinePOS could not start the Windows print helper. Check that antivirus is not blocking PowerShell.");
   }
@@ -82260,13 +82455,13 @@ async function listSerialPorts(o = {}) {
   if (res.code !== 0 || res.timedOut) throw new Error("Windows could not list the COM ports. Try again, or type the COM port.");
   const byPort = /* @__PURE__ */ new Map();
   for (const r of parseJsonList(res.stdout)) {
-    const name4 = str(r.Name);
-    const fromName = /\((COM\d+)\)/i.exec(name4)?.[1]?.toUpperCase();
+    const name5 = str(r.Name);
+    const fromName = /\((COM\d+)\)/i.exec(name5)?.[1]?.toUpperCase();
     const port = fromName ?? str(r.Port).toUpperCase();
     if (!/^COM\d+$/.test(port)) continue;
-    const bluetooth = /^BTHENUM\\/i.test(str(r.Id)) || /bluetooth/i.test(name4);
+    const bluetooth = /^BTHENUM\\/i.test(str(r.Id)) || /bluetooth/i.test(name5);
     const prev = byPort.get(port);
-    if (!prev || !prev.bluetooth && bluetooth || prev.name === prev.port) byPort.set(port, { port, name: name4 || port, bluetooth: bluetooth || !!prev?.bluetooth });
+    if (!prev || !prev.bluetooth && bluetooth || prev.name === prev.port) byPort.set(port, { port, name: name5 || port, bluetooth: bluetooth || !!prev?.bluetooth });
   }
   return [...byPort.values()].sort((a, b) => Number(a.port.slice(3)) - Number(b.port.slice(3)));
 }
@@ -82744,25 +82939,25 @@ var UsbDirectTransport = class {
     explain2(p.name, res, bytes.length);
   }
 };
-function explain2(name4, res, expected) {
-  if (res.timedOut) throw new Error(`USB printer "${name4}" did not take the receipt. Check that it has paper, the cover is closed and it is switched on.`);
+function explain2(name5, res, expected) {
+  if (res.timedOut) throw new Error(`USB printer "${name5}" did not take the receipt. Check that it has paper, the cover is closed and it is switched on.`);
   const out = res.stdout.trim();
   const ok = /^OK (\d+)$/.exec(out);
   if (ok && res.code === 0) {
     const n2 = Number(ok[1]);
-    if (n2 !== expected) throw new Error(`USB printer "${name4}" accepted ${n2} of ${expected} bytes. The job will be retried.`);
+    if (n2 !== expected) throw new Error(`USB printer "${name5}" accepted ${n2} of ${expected} bytes. The job will be retried.`);
     return;
   }
-  if (out === "ERR notfound") throw new Error(`USB printer "${name4}" is not connected. Check the USB cable and that the printer is switched on.`);
+  if (out === "ERR notfound") throw new Error(`USB printer "${name5}" is not connected. Check the USB cable and that the printer is switched on.`);
   const err = /^ERR (open|write|init) (\d+)$/.exec(out);
   if (err) {
     const stage = err[1], code = Number(err[2]);
-    if (stage === "init") throw new Error(`USB printer "${name4}" could not be opened (Windows error ${code}). Unplug it, plug it back in and try again.`);
-    if (stage === "write" && code === 121) throw new Error(`USB printer "${name4}" did not take the receipt. Check that it has paper, the cover is closed and it is switched on.`);
-    if (stage === "open" && (code === 5 || code === 32)) throw new Error(`USB printer "${name4}" is in use by another program or a Windows print job. Wait a moment; it will retry.`);
-    if (stage === "open") throw new Error(`USB printer "${name4}" is not connected (Windows error ${code}). Check the USB cable.`);
-    if (code === 1167 || code === 22) throw new Error(`USB printer "${name4}" was unplugged while printing. Plug it back in; the bill will print again.`);
-    throw new Error(`USB printer "${name4}" stopped while printing (Windows error ${code}). Check paper and power.`);
+    if (stage === "init") throw new Error(`USB printer "${name5}" could not be opened (Windows error ${code}). Unplug it, plug it back in and try again.`);
+    if (stage === "write" && code === 121) throw new Error(`USB printer "${name5}" did not take the receipt. Check that it has paper, the cover is closed and it is switched on.`);
+    if (stage === "open" && (code === 5 || code === 32)) throw new Error(`USB printer "${name5}" is in use by another program or a Windows print job. Wait a moment; it will retry.`);
+    if (stage === "open") throw new Error(`USB printer "${name5}" is not connected (Windows error ${code}). Check the USB cable.`);
+    if (code === 1167 || code === 22) throw new Error(`USB printer "${name5}" was unplugged while printing. Plug it back in; the bill will print again.`);
+    throw new Error(`USB printer "${name5}" stopped while printing (Windows error ${code}). Check paper and power.`);
   }
   throw new Error("The app could not start the Windows print helper. Check that antivirus is not blocking PowerShell.");
 }
@@ -82877,8 +83072,430 @@ function floorChanged(ctx, data) {
   ctx.emit("floor", "floor.changed", data);
 }
 
-// src/queries/menu.ts
+// src/commands/menu-times-support.ts
+function timesByRef(db, kind) {
+  const out = /* @__PURE__ */ new Map();
+  for (const r of db.prepare("SELECT ref_id, windows_json FROM menu_times WHERE kind = ?").all(kind)) {
+    try {
+      const parsed = menuTimesSchema.safeParse(JSON.parse(r.windows_json));
+      if (parsed.success && parsed.data) out.set(r.ref_id, parsed.data);
+    } catch {
+    }
+  }
+  return out;
+}
+function saveTimes(ctx, kind, refId, times) {
+  if (times === void 0) return false;
+  const before = timesByRef(ctx.db, kind).get(refId) ?? null;
+  if (JSON.stringify(before) === JSON.stringify(times)) return false;
+  if (times) {
+    ctx.db.prepare("INSERT INTO menu_times (kind, ref_id, windows_json) VALUES (?, ?, ?) ON CONFLICT(kind, ref_id) DO UPDATE SET windows_json = excluded.windows_json").run(kind, refId, JSON.stringify(times));
+  } else ctx.db.prepare("DELETE FROM menu_times WHERE kind = ? AND ref_id = ?").run(kind, refId);
+  ctx.audit({ entity: kind === "item" ? "menu_item" : "category", entityId: refId, action: `${kind === "item" ? "menu_item" : "category"}.times`, before: { times: before }, after: { times } });
+  return true;
+}
+function offTimeReason(db, item, at, timeZone) {
+  const itemTimes2 = timesByRef(db, "item");
+  const catTimes = timesByRef(db, "category");
+  if (itemTimes2.size === 0 && catTimes.size === 0) return null;
+  const categories2 = db.prepare("SELECT id, parent_id FROM category").all().map((c) => ({
+    id: c.id,
+    parentId: c.parent_id,
+    times: catTimes.get(c.id) ?? null
+  }));
+  const dish = { categoryId: item.category_id, times: itemTimes2.get(item.id) ?? null };
+  if (itemOnTime(dish, categories2, at, timeZone)) return null;
+  const own2 = dish.times ? menuTimesLabel(dish.times) : "";
+  const cat = categories2.find((c) => c.id === item.category_id);
+  const when = own2 || (cat?.times ? menuTimesLabel(cat.times) : "");
+  return `${item.name} is not served at this time${when ? ` (served ${when})` : ""}.`;
+}
+
+// src/queries/order-snapshot.ts
 var opt = (v) => v === null ? void 0 : v;
+function counterCustomer(order) {
+  if (order.type !== "takeaway" && order.type !== "delivery") return {};
+  const c = { name: opt(order.customer_name ?? null), phone: opt(order.customer_phone ?? null), address: opt(order.delivery_address ?? null) };
+  const customer = Object.fromEntries(Object.entries(c).filter(([, v]) => v !== void 0));
+  return Object.keys(customer).length ? { customer } : {};
+}
+function loadOrderRow(db, orderId) {
+  return db.prepare('SELECT * FROM "order" WHERE id = ?').get(orderId);
+}
+function getOrderSnapshot(db, orderId) {
+  const order = loadOrderRow(db, orderId);
+  if (!order) return void 0;
+  const table = order.table_id ? db.prepare(
+    `SELECT t.id, t.label, t.area_id, tp.pricing_mode FROM dining_table t
+           JOIN area a ON a.id = t.area_id LEFT JOIN tax_profile tp ON tp.id = a.tax_profile_id
+           WHERE t.id = ?`
+  ).get(order.table_id) : void 0;
+  const itemRows = db.prepare(
+    `SELECT oi.*, k.kot_no FROM order_item oi LEFT JOIN kot k ON k.id = oi.kot_id
+       WHERE oi.order_id = ? ORDER BY oi.added_at, oi.rowid`
+  ).all(orderId);
+  const addonRows = db.prepare(
+    `SELECT a.* FROM order_item_addon a JOIN order_item oi ON oi.id = a.order_item_id
+       WHERE oi.order_id = ? ORDER BY a.order_item_id, a.addon_id`
+  ).all(orderId);
+  const addonsByItem = /* @__PURE__ */ new Map();
+  for (const a of addonRows) addonsByItem.set(a.order_item_id, [...addonsByItem.get(a.order_item_id) ?? [], a]);
+  const comboLinks = new Map(
+    db.prepare("SELECT c.order_item_id, c.parent_id FROM order_item_combo c JOIN order_item oi ON oi.id = c.order_item_id WHERE oi.order_id = ?").all(orderId).map((l) => [l.order_item_id, l.parent_id])
+  );
+  const dishesOf = /* @__PURE__ */ new Map();
+  for (const r of itemRows) {
+    const parent = comboLinks.get(r.id);
+    if (parent) dishesOf.set(parent, [...dishesOf.get(parent) ?? [], { name: r.name_snapshot, qty: r.qty, status: r.status, ...r.kot_no ? { kotNo: r.kot_no } : {} }]);
+  }
+  const items2 = itemRows.filter((r) => !comboLinks.has(r.id)).map((r) => ({
+    id: r.id,
+    itemId: r.item_id,
+    variantId: opt(r.variant_id),
+    name: r.name_snapshot,
+    qty: r.qty,
+    unitPricePaise: r.unit_price_paise,
+    taxRateBp: r.tax_rate_bp,
+    addons: (addonsByItem.get(r.id) ?? []).map((a) => ({
+      addonId: a.addon_id,
+      name: a.name_snapshot,
+      qty: a.qty,
+      pricePaise: a.price_paise
+    })),
+    note: opt(r.note),
+    course: r.course,
+    stationId: opt(r.station_id),
+    status: r.status,
+    kotId: opt(r.kot_id),
+    kotNo: opt(r.kot_no),
+    ...dishesOf.has(r.id) ? { comboItems: dishesOf.get(r.id) } : {}
+  }));
+  const kots = db.prepare("SELECT id, kot_no, station_id, kind, fired_at, ready_at, served_at FROM kot WHERE order_id = ? ORDER BY fired_at, kot_no").all(orderId).map((k) => ({
+    id: k.id,
+    kotNo: k.kot_no,
+    stationId: k.station_id,
+    kind: k.kind,
+    firedAt: k.fired_at,
+    readyAt: opt(k.ready_at),
+    servedAt: opt(k.served_at)
+  }));
+  const bills = db.prepare(
+    `SELECT b.id, b.bill_no, b.fy, b.split_no, b.total_paise, b.state,
+                COALESCE((SELECT sum(p.amount_paise) FROM payment p WHERE p.bill_id = b.id), 0) AS paid_paise,
+                (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS bill_no_text
+         FROM bill b WHERE b.order_id = ? ORDER BY b.fy, b.bill_no, b.split_no, b.id`
+  ).all(orderId).map((b) => ({
+    id: b.id,
+    billNo: opt(b.bill_no),
+    billNoText: opt(b.bill_no_text),
+    fy: b.fy,
+    splitNo: b.split_no,
+    totalPaise: b.total_paise,
+    state: b.state,
+    paidPaise: b.paid_paise
+  }));
+  const live = items2.filter((i) => i.status !== "cancelled");
+  const calc = calculateBill(
+    live.map((i) => ({ id: i.id, qty: i.qty, unitPricePaise: i.unitPricePaise, taxRateBp: i.taxRateBp, addons: i.addons })),
+    { pricingMode: table?.pricing_mode ?? "exclusive", roundOffStep: 0 }
+  );
+  return {
+    id: order.id,
+    version: order.version,
+    state: order.state,
+    type: order.type,
+    businessDate: order.business_date,
+    table: table ? { id: table.id, label: table.label, areaId: table.area_id } : void 0,
+    ...order.ticket_no ? { ticketNo: order.ticket_no } : {},
+    ...counterCustomer(order),
+    covers: order.covers ?? 0,
+    captainId: opt(order.captain_id),
+    openedAt: order.opened_at,
+    lastKotAt: opt(order.last_kot_at),
+    billPrintedAt: opt(order.bill_printed_at),
+    ...billRequestOf(db, order.id),
+    items: items2,
+    kots,
+    bills,
+    totals: { subtotalPaise: calc.subtotal, taxPaise: calc.totalTax, totalPaise: calc.total }
+  };
+}
+function billRequestOf(db, orderId) {
+  const r = db.prepare("SELECT r.requested_at, u.name FROM bill_request r LEFT JOIN app_user u ON u.id = r.requested_by WHERE r.order_id = ?").get(orderId);
+  return r ? { billRequest: { at: r.requested_at, ...r.name ? { byName: r.name } : {} } } : {};
+}
+
+// src/queries/kitchen-status.ts
+function screenStations(db, now) {
+  const since = new Date(now.getTime() - 7 * 864e5).toISOString();
+  return new Set(
+    db.prepare(`SELECT id FROM station WHERE has_kds = 1 UNION SELECT DISTINCT station_id FROM kot WHERE ready_at >= @since OR served_at >= @since`).pluck().all({ since })
+  );
+}
+function kitchenCounts(db, orderId, stations) {
+  const kots = db.prepare(
+    `SELECT station_id, fired_at, ready_at, served_at FROM kot
+       WHERE kind = 'new' AND id IN (SELECT kot_id FROM order_item WHERE order_id = ? AND status = 'fired' AND kot_id IS NOT NULL)`
+  ).all(orderId);
+  if (kots.length === 0) return null;
+  const c = { cooking: 0, ready: 0, served: 0, unknown: 0, cookingSince: null };
+  for (const k of kots) {
+    if (!stations.has(k.station_id)) c.unknown++;
+    else if (k.served_at) c.served++;
+    else if (k.ready_at) c.ready++;
+    else {
+      c.cooking++;
+      if (!c.cookingSince || k.fired_at < c.cookingSince) c.cookingSince = k.fired_at;
+    }
+  }
+  return c;
+}
+function tableKitchen(c, now, limits) {
+  if (!c || c.cooking === 0 && c.ready === 0) return null;
+  const waitingMin = c.cookingSince ? Math.max(0, Math.floor((now.getTime() - Date.parse(c.cookingSince)) / 6e4)) : null;
+  return { cooking: c.cooking, ready: c.ready, cookingSince: c.cookingSince, waitingMin, level: kitchenLevel(waitingMin, limits), ...limits };
+}
+
+// src/commands/order-support.ts
+function requireEditable(order) {
+  if (order.state !== "open" && order.state !== "billed") {
+    throw new PosError("INVALID_STATE", `This order is ${order.state}; it can no longer be changed.`, { state: order.state });
+  }
+}
+function reopenIfBilled(ctx, order) {
+  if (order.state !== "billed") return;
+  if (ctx.db.prepare(`SELECT 1 FROM bill WHERE order_id = ? AND state = 'settled'`).get(order.id)) {
+    throw new PosError("INVALID_STATE", "Part of this bill is already paid. Settle the other parts first; changes go on a new order.", { orderId: order.id });
+  }
+  ctx.db.prepare(`UPDATE "order" SET state = 'open', bill_printed_at = NULL WHERE id = ?`).run(order.id);
+  const bills = ctx.db.prepare(`SELECT id FROM bill WHERE order_id = ? AND state = 'printed'`).pluck().all(order.id);
+  ctx.db.prepare(`UPDATE bill SET state = 'superseded' WHERE order_id = ? AND state = 'printed'`).run(order.id);
+  ctx.audit({ entity: "order", entityId: order.id, action: "order.reopen", before: { state: "billed" }, after: { state: "open", supersededBills: bills } });
+}
+function orderItemContext(db, order) {
+  if (!order.table_id) return { areaId: null, priceListId: null };
+  const row = db.prepare("SELECT a.id AS area_id, a.price_list_id FROM dining_table t JOIN area a ON a.id = t.area_id WHERE t.id = ?").get(order.table_id);
+  return { areaId: row?.area_id ?? null, priceListId: row?.price_list_id ?? null };
+}
+function priceItem(db, ictx, itemId, variantId) {
+  const item = db.prepare("SELECT * FROM menu_item WHERE id = ?").get(itemId);
+  if (!item || item.active !== 1) throw new PosError("NOT_FOUND", "Menu item not found.", { itemId });
+  if (item.available !== 1) throw new PosError("INVALID_STATE", `${item.name} is not available right now.`, { itemId });
+  if (!ictx.online && db.prepare("SELECT 1 FROM menu_item_channel_off WHERE item_id = ? AND channel = 'pos'").get(itemId))
+    throw new PosError("INVALID_STATE", `${item.name} is switched off at the POS right now.`, { itemId });
+  if (ictx.at) {
+    const closed = offTimeReason(db, item, ictx.at.now, ictx.at.timeZone);
+    if (closed) throw new PosError("INVALID_STATE", closed, { itemId, reason: "menu_times" });
+  }
+  const override = (vId) => ictx.priceListId ? db.prepare("SELECT price_paise FROM price_list_entry WHERE price_list_id = ? AND item_id = ? AND variant_id IS ?").pluck().get(ictx.priceListId, itemId, vId) : void 0;
+  if (variantId) {
+    const v = db.prepare("SELECT name, price_paise FROM variant WHERE id = ? AND item_id = ?").get(variantId, itemId);
+    if (!v) throw new PosError("NOT_FOUND", `That option does not exist for ${item.name}.`, { itemId, variantId });
+    return {
+      itemId,
+      variantId,
+      nameSnapshot: `${item.name} (${v.name})`,
+      unitPricePaise: override(variantId) ?? v.price_paise,
+      taxRateBp: item.tax_rate_bp
+    };
+  }
+  const hasVariants = db.prepare("SELECT 1 FROM variant WHERE item_id = ? LIMIT 1").get(itemId);
+  if (hasVariants) throw new PosError("VALIDATION", `Choose an option for ${item.name}.`, { itemId, field: "variantId" });
+  return { itemId, variantId: null, nameSnapshot: item.name, unitPricePaise: override(null) ?? item.base_price_paise, taxRateBp: item.tax_rate_bp };
+}
+function priceAddons(db, itemId, addons) {
+  const ids = addons.map((a) => a.addonId);
+  if (new Set(ids).size !== ids.length) throw new PosError("VALIDATION", "An addon is listed twice.", { itemId });
+  const groups = db.prepare(
+    `SELECT g.id, g.name, g.min_select, g.max_select FROM item_addon_group l JOIN addon_group g ON g.id = l.group_id
+       WHERE l.item_id = ?`
+  ).all(itemId);
+  const byGroup = new Map(groups.map((g) => [g.id, 0]));
+  const addonRow = db.prepare("SELECT id, group_id, name, price_paise FROM addon WHERE id = ?");
+  const priced = addons.map((a) => {
+    const row = addonRow.get(a.addonId);
+    if (!row || !byGroup.has(row.group_id)) {
+      throw new PosError("VALIDATION", "That addon is not offered for this item.", { itemId, addonId: a.addonId });
+    }
+    byGroup.set(row.group_id, byGroup.get(row.group_id) + 1);
+    return { addonId: row.id, nameSnapshot: row.name, qty: a.qty, pricePaise: row.price_paise };
+  });
+  for (const g of groups) {
+    const n2 = byGroup.get(g.id) ?? 0;
+    const min = g.min_select ?? 0;
+    const max = g.max_select ?? 1;
+    if (n2 < min || n2 > max) {
+      throw new PosError("VALIDATION", `${g.name}: choose ${min === max ? min : `${min} to ${max}`}.`, { itemId, groupId: g.id, min, max, chosen: n2 });
+    }
+  }
+  return priced;
+}
+function writeAddons(db, orderItemId, addons) {
+  db.prepare("DELETE FROM order_item_addon WHERE order_item_id = ?").run(orderItemId);
+  const ins = db.prepare("INSERT INTO order_item_addon (order_item_id, addon_id, name_snapshot, qty, price_paise) VALUES (?, ?, ?, ?, ?)");
+  for (const a of addons) ins.run(orderItemId, a.addonId, a.nameSnapshot, a.qty, a.pricePaise);
+}
+function resolveStation(db, areaId, itemId) {
+  const item = db.prepare("SELECT category_id, station_id FROM menu_item WHERE id = ?").get(itemId);
+  if (!item) return null;
+  const parentOf = db.prepare("SELECT parent_id, station_id FROM category WHERE id = ?");
+  const override = db.prepare("SELECT station_id FROM area_station_override WHERE area_id = ? AND category_id = ?").pluck();
+  if (areaId) {
+    const seen2 = /* @__PURE__ */ new Set();
+    for (let c = item.category_id; c && !seen2.has(c); ) {
+      seen2.add(c);
+      const s = override.get(areaId, c);
+      if (s) return s;
+      c = parentOf.get(c)?.parent_id ?? null;
+    }
+  }
+  if (item.station_id) return item.station_id;
+  const seen = /* @__PURE__ */ new Set();
+  for (let c = item.category_id; c && !seen.has(c); ) {
+    seen.add(c);
+    const row = parentOf.get(c);
+    if (row?.station_id) return row.station_id;
+    c = row?.parent_id ?? null;
+  }
+  return getConfig(db)["kot.default_station_id"];
+}
+function nextCounter(db, name5) {
+  db.prepare("INSERT INTO counter (name, value) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET value = value + 1").run(name5);
+  return db.prepare("SELECT value FROM counter WHERE name = ?").pluck().get(name5);
+}
+function emitTableState(ctx, tableId) {
+  if (!tableId) return emitCounterOrders(ctx, null);
+  const t = ctx.db.prepare("SELECT status, open_order_id FROM dining_table WHERE id = ?").get(tableId);
+  if (!t) return;
+  const order = t.open_order_id ? ctx.db.prepare('SELECT * FROM "order" WHERE id = ?').get(t.open_order_id) : void 0;
+  const hasKot = order ? ctx.db.prepare(`SELECT 1 FROM kot WHERE order_id = @id UNION ALL SELECT 1 FROM order_item WHERE order_id = @id AND (kot_id IS NOT NULL OR status = 'fired') LIMIT 1`).get({ id: order.id }) !== void 0 : false;
+  const kitchen2 = order && hasKot ? kitchenCounts(ctx.db, order.id, screenStations(ctx.db, ctx.now)) : null;
+  const state = deriveTableState(
+    { status: t.status },
+    order ? { hasFiredKot: hasKot, lastKotAt: order.last_kot_at, billPrintedAt: order.bill_printed_at, kitchen: kitchen2 } : null
+  );
+  ctx.emit("floor", "table.state", {
+    tableId,
+    state,
+    since: order?.opened_at ?? null,
+    amountPaise: order ? getOrderSnapshot(ctx.db, order.id)?.totals.totalPaise ?? 0 : 0,
+    captainId: order?.captain_id ?? null
+  });
+}
+function emitCounterOrders(ctx, orderId) {
+  ctx.emit("floor", "counter.changed", { orderId });
+}
+
+// src/commands/combo-support.ts
+function combosByItem(db, onlyItemId) {
+  const groups = db.prepare(`SELECT * FROM combo_group ${onlyItemId ? "WHERE combo_item_id = ?" : ""} ORDER BY sort, rowid`).all(...onlyItemId ? [onlyItemId] : []);
+  if (groups.length === 0) return /* @__PURE__ */ new Map();
+  const options = db.prepare(
+    `SELECT o.*, m.name AS item_name, v.name AS variant_name FROM combo_option o
+       LEFT JOIN menu_item m ON m.id = o.item_id LEFT JOIN variant v ON v.id = o.variant_id
+       WHERE o.group_id IN (SELECT value FROM json_each(?)) ORDER BY o.sort, o.rowid`
+  ).all(JSON.stringify(groups.map((g) => g.id)));
+  const byGroup = /* @__PURE__ */ new Map();
+  for (const o of options) byGroup.set(o.group_id, [...byGroup.get(o.group_id) ?? [], o]);
+  const out = /* @__PURE__ */ new Map();
+  for (const g of groups) {
+    const opts = (byGroup.get(g.id) ?? []).map((o) => ({
+      id: o.id,
+      itemId: o.item_id,
+      ...o.variant_id ? { variantId: o.variant_id } : {},
+      name: o.variant_name ? `${o.item_name ?? "Dish"} (${o.variant_name})` : o.item_name ?? "Dish",
+      qty: o.qty,
+      extraPaise: o.extra_paise
+    }));
+    const group2 = { id: g.id, name: g.name, fixed: g.fixed === 1, minSelect: g.fixed ? opts.length : g.min_select, maxSelect: g.fixed ? opts.length : g.max_select, options: opts };
+    out.set(g.combo_item_id, [...out.get(g.combo_item_id) ?? [], group2]);
+  }
+  return out;
+}
+var comboOf = (db, itemId) => combosByItem(db, itemId).get(itemId) ?? null;
+function saveCombo(ctx, itemId, combo, has) {
+  if (combo === void 0) return false;
+  const { db } = ctx;
+  const before = comboOf(db, itemId);
+  if (combo) {
+    if (has.variants) throw new PosError("VALIDATION", "A combo has one price: remove its options (sizes) first.", { field: "variants" });
+    if (has.addonGroups) throw new PosError("VALIDATION", "A combo cannot have add-on groups.", { field: "addonGroupIds" });
+    const inside = db.prepare("SELECT m.name FROM combo_option o JOIN combo_group g ON g.id = o.group_id JOIN menu_item m ON m.id = g.combo_item_id WHERE o.item_id = ? LIMIT 1").pluck().get(itemId);
+    if (inside) throw new PosError("VALIDATION", `This dish is part of the combo ${inside}, so it cannot be a combo itself.`, { itemId });
+    const item = db.prepare("SELECT id, name FROM menu_item WHERE id = ?");
+    const variantOf = db.prepare("SELECT item_id FROM variant WHERE id = ?").pluck();
+    const hasVariants = db.prepare("SELECT 1 FROM variant WHERE item_id = ? LIMIT 1");
+    const isCombo = db.prepare("SELECT 1 FROM combo_group WHERE combo_item_id = ? LIMIT 1");
+    const groupOwner = db.prepare("SELECT combo_item_id FROM combo_group WHERE id = ?").pluck();
+    const optionOwner = db.prepare("SELECT g.combo_item_id FROM combo_option o JOIN combo_group g ON g.id = o.group_id WHERE o.id = ?").pluck();
+    for (const g of combo.groups) {
+      const gOwner = groupOwner.get(g.id);
+      if (gOwner !== void 0 && gOwner !== itemId) throw new PosError("INVALID_STATE", "That combo group belongs to another combo.", { groupId: g.id });
+      for (const o of g.options) {
+        const oOwner = optionOwner.get(o.id);
+        if (oOwner !== void 0 && oOwner !== itemId) throw new PosError("INVALID_STATE", "That combo choice belongs to another combo.", { optionId: o.id });
+        const dish = item.get(o.itemId);
+        if (!dish) throw new PosError("NOT_FOUND", "A dish in the combo is not on the menu.", { itemId: o.itemId });
+        if (o.itemId === itemId || isCombo.get(o.itemId)) throw new PosError("VALIDATION", `${dish.name} is a combo; a combo brings ordinary dishes only.`, { itemId: o.itemId });
+        if (o.variantId && variantOf.get(o.variantId) !== o.itemId) throw new PosError("VALIDATION", `That size is not one of ${dish.name}'s.`, { itemId: o.itemId });
+        if (!o.variantId && hasVariants.get(o.itemId)) throw new PosError("VALIDATION", `Choose a size of ${dish.name} for the combo.`, { itemId: o.itemId });
+      }
+    }
+  }
+  db.prepare("DELETE FROM combo_option WHERE group_id IN (SELECT id FROM combo_group WHERE combo_item_id = ?)").run(itemId);
+  db.prepare("DELETE FROM combo_group WHERE combo_item_id = ?").run(itemId);
+  if (combo) {
+    const insG = db.prepare("INSERT INTO combo_group (id, combo_item_id, name, fixed, min_select, max_select, sort) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    const insO = db.prepare("INSERT INTO combo_option (id, group_id, item_id, variant_id, qty, extra_paise, sort) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    combo.groups.forEach((g, gi) => {
+      insG.run(g.id, itemId, g.name, g.fixed ? 1 : 0, g.fixed ? 0 : g.minSelect, g.fixed ? 0 : g.maxSelect, gi);
+      g.options.forEach((o, oi) => insO.run(o.id, g.id, o.itemId, o.variantId, o.qty, g.fixed ? 0 : o.extraPaise, oi));
+    });
+  }
+  const after = comboOf(db, itemId);
+  if (JSON.stringify(before) === JSON.stringify(after)) return false;
+  ctx.audit({ entity: "menu_item", entityId: itemId, action: "menu_item.combo", before: { combo: before }, after: { combo: after } });
+  return true;
+}
+function resolveCombo(db, itemId, chosen) {
+  const groups = comboOf(db, itemId);
+  if (!groups) {
+    if (chosen.length) throw new PosError("VALIDATION", "That dish is not a combo.", { itemId });
+    return null;
+  }
+  const pick2 = pickCombo(groups, chosen);
+  if ("problem" in pick2) throw new PosError("VALIDATION", pick2.problem, { itemId });
+  return {
+    groups,
+    components: pick2.components.map((c) => ({ optionId: c.option.id, itemId: c.option.itemId, variantId: c.option.variantId ?? null, qty: c.option.qty })),
+    extraPaise: pick2.extraPaise
+  };
+}
+function insertComponents(ctx, ictx, orderId, parent, components) {
+  const ins = ctx.db.prepare(
+    `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp, note, course, status, added_by, added_at)
+     VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)`
+  );
+  const link = ctx.db.prepare("INSERT INTO order_item_combo (order_item_id, parent_id, option_id, qty_per) VALUES (?, ?, ?, ?)");
+  return components.map((c) => {
+    const priced = priceItem(ctx.db, ictx, c.itemId, c.variantId);
+    const id = newId();
+    ins.run(id, orderId, priced.itemId, priced.variantId, priced.nameSnapshot, parent.qty * c.qty, parent.taxRateBp, parent.note ?? null, parent.course, parent.status ?? "held", ctx.actor.userId, ctx.nowIso);
+    link.run(id, parent.id, c.optionId, c.qty);
+    return id;
+  });
+}
+function componentsOf(db, parentId) {
+  return db.prepare("SELECT c.order_item_id AS id, c.qty_per AS qtyPer, i.status FROM order_item_combo c JOIN order_item i ON i.id = c.order_item_id WHERE c.parent_id = ? ORDER BY i.rowid").all(parentId);
+}
+var comboParentOf = (db, orderItemId) => db.prepare("SELECT parent_id FROM order_item_combo WHERE order_item_id = ?").pluck().get(orderItemId) ?? null;
+var isComboLine = (db, orderItemId) => db.prepare("SELECT 1 FROM order_item_combo WHERE parent_id = ? LIMIT 1").get(orderItemId) !== void 0;
+function refuseComponent(db, orderItemId, what) {
+  if (comboParentOf(db, orderItemId)) throw new PosError("INVALID_STATE", `This dish is part of a combo: ${what} the combo instead.`, { orderItemId, reason: "combo_component" });
+}
+
+// src/queries/menu.ts
+var opt2 = (v) => v === null ? void 0 : v;
 function getMenu(db, q = {}) {
   const menuVersion = currentMenuVersion(db);
   if (q.since !== void 0 && q.since === menuVersion) return { menuVersion, unchanged: true };
@@ -82899,7 +83516,13 @@ function getMenu(db, q = {}) {
   const stations = db.prepare("SELECT id, name, has_kds FROM station ORDER BY name COLLATE NOCASE").all().map(
     (s) => ({ id: s.id, name: s.name, hasKds: s.has_kds === 1 })
   );
-  const categories2 = db.prepare("SELECT id, name, parent_id, station_id, sort FROM category ORDER BY sort, name COLLATE NOCASE").all().map((c) => ({ id: c.id, name: c.name, parentId: opt(c.parent_id), stationId: opt(c.station_id), sort: c.sort ?? 0 }));
+  const combos = combosByItem(db);
+  const catTimes = timesByRef(db, "category");
+  const itemTimes2 = timesByRef(db, "item");
+  const categories2 = db.prepare("SELECT id, name, parent_id, station_id, sort FROM category ORDER BY sort, name COLLATE NOCASE").all().map((c) => {
+    const times = catTimes.get(c.id);
+    return { id: c.id, name: c.name, parentId: opt2(c.parent_id), stationId: opt2(c.station_id), sort: c.sort ?? 0, ...times ? { times } : {} };
+  });
   const addonsByGroup = /* @__PURE__ */ new Map();
   for (const a of db.prepare("SELECT id, group_id, name, price_paise FROM addon ORDER BY rowid").all()) {
     addonsByGroup.set(a.group_id, [...addonsByGroup.get(a.group_id) ?? [], { id: a.id, name: a.name, pricePaise: a.price_paise }]);
@@ -82924,14 +83547,16 @@ function getMenu(db, q = {}) {
     id: i.id,
     categoryId: i.category_id,
     name: i.name,
-    shortCode: opt(i.short_code),
+    shortCode: opt2(i.short_code),
     veg: i.veg === 1,
     pricePaise: price(i.id, null, i.base_price_paise),
     taxRateBp: i.tax_rate_bp,
-    hsnSac: opt(i.hsn_sac),
-    stationId: opt(i.station_id),
+    hsnSac: opt2(i.hsn_sac),
+    stationId: opt2(i.station_id),
     available: i.available === 1,
     offChannels: offByItem.get(i.id) ?? [],
+    ...itemTimes2.get(i.id) ? { times: itemTimes2.get(i.id) } : {},
+    ...combos.has(i.id) ? { combo: combos.get(i.id) } : {},
     sort: i.sort ?? 0,
     variants: variantsByItem.get(i.id) ?? [],
     addonGroupIds: groupsByItem.get(i.id) ?? [],
@@ -82954,7 +83579,8 @@ function publishedMenu(db, settings, cfg) {
   for (const i of menu.items) {
     const channels = on.filter((c) => channelLists(sync[c], i.id));
     const soldOutOn = channels.filter((c) => (i.offChannels ?? []).includes(c));
-    const base = { categoryId: i.categoryId, unit: "nos", isVeg: i.veg, rateBp: i.taxRateBp, cessBp: 0, priceIncludesTax: false, modifierGroupIds: i.addonGroupIds, available: i.available, channels, image: i.image ?? null, ...soldOutOn.length ? { soldOutOn } : {} };
+    const comboGroupIds = (i.combo ?? []).filter((g) => !g.fixed).map((g) => `${ONLINE_COMBO_GROUP}${g.id}`);
+    const base = { categoryId: i.categoryId, unit: "nos", isVeg: i.veg, rateBp: i.taxRateBp, cessBp: 0, priceIncludesTax: false, modifierGroupIds: [...i.addonGroupIds, ...comboGroupIds], available: i.available, channels, image: i.image ?? null, ...soldOutOn.length ? { soldOutOn } : {} };
     const sized = i.variants.length === 0 ? [{ id: i.id, name: i.name, price: i.pricePaise }] : i.variants.map((v) => ({ id: onlineItemId(i.id, v.id), name: `${i.name} (${v.name})`, price: v.pricePaise }));
     for (const s of sized) {
       const prices = channelPrices(sync, channels, s.id, s.price);
@@ -82965,7 +83591,19 @@ function publishedMenu(db, settings, cfg) {
     storeName: cfg["outlet.name"],
     categories: menu.categories.map((c, i) => ({ id: c.id, name: c.name, sort: i })),
     items: items2,
-    modifierGroups: menu.addonGroups.map((g) => ({ id: g.id, name: g.name, minSelect: g.minSelect, maxSelect: g.maxSelect, modifiers: g.addons.map((a) => ({ id: a.id, name: a.name, price: a.pricePaise })) })),
+    modifierGroups: [
+      ...menu.addonGroups.map((g) => ({ id: g.id, name: g.name, minSelect: g.minSelect, maxSelect: g.maxSelect, modifiers: g.addons.map((a) => ({ id: a.id, name: a.name, price: a.pricePaise })) })),
+      // combos (2026-12-01): each choice group is an option group of the combo; an option is a dish at its extra price
+      ...menu.items.flatMap(
+        (i) => (i.combo ?? []).filter((g) => !g.fixed).map((g) => ({
+          id: `${ONLINE_COMBO_GROUP}${g.id}`,
+          name: g.name,
+          minSelect: g.minSelect,
+          maxSelect: g.maxSelect,
+          modifiers: g.options.map((o) => ({ id: `${ONLINE_COMBO_OPTION}${o.id}`, name: o.qty > 1 ? `${o.qty} x ${o.name}` : o.name, price: o.extraPaise }))
+        }))
+      )
+    ],
     roundToRupee: cfg["bill.roundOffStep"] === 100,
     feeTax: settings.feeTaxBp === null ? null : { rateBp: settings.feeTaxBp, cessBp: 0, priceIncludesTax: false },
     options: {
@@ -83007,13 +83645,20 @@ function priceOnlineOrder(db, order, settings, cfg) {
     const variant = variantId ? item?.variants.find((v) => v.id === variantId) : void 0;
     if (!item || variantId && !variant) throw new PosError("INVALID_STATE", `${l.name} is no longer on the menu. Reject the order, or ask the guest.`, { itemId: l.itemId });
     if (l.qtyMilli % 1e3 !== 0) throw new PosError("INVALID_STATE", `${l.name}: part quantities are not sold here.`, { itemId: l.itemId });
-    const addons = l.modifiers.map((m) => {
+    const combo = l.modifiers.filter((m) => m.id.startsWith(ONLINE_COMBO_OPTION)).map((m) => m.id.slice(ONLINE_COMBO_OPTION.length));
+    let comboExtra = 0;
+    if (item.combo || combo.length) {
+      const pick2 = item.combo ? pickCombo(item.combo, combo) : { problem: `${l.name} is no longer a combo.` };
+      if ("problem" in pick2) throw new PosError("INVALID_STATE", `${l.name}: ${pick2.problem} The combo changed since the order was placed. Reject the order, or ask the guest.`, { itemId: l.itemId });
+      comboExtra = pick2.extraPaise;
+    }
+    const addons = l.modifiers.filter((m) => !m.id.startsWith(ONLINE_COMBO_OPTION)).map((m) => {
       const a = addonById.get(m.id);
       if (!a) throw new PosError("INVALID_STATE", `The option ${m.name} for ${l.name} is no longer on the menu.`, { addonId: m.id });
       return { addonId: a.id, name: a.name, qty: 1, pricePaise: a.pricePaise };
     });
     const unitPricePaise = channelPrice(l.itemId, variant?.pricePaise ?? item.pricePaise, cfg["online.menuSync"][order.channel]);
-    lines.push({ itemId, variantId, name: variant ? `${item.name} (${variant.name})` : item.name, qty: l.qtyMilli / 1e3, unitPricePaise, taxRateBp: item.taxRateBp, addons, note: l.note });
+    lines.push({ itemId, variantId, name: variant ? `${item.name} (${variant.name})` : item.name, qty: l.qtyMilli / 1e3, unitPricePaise: unitPricePaise + comboExtra, taxRateBp: item.taxRateBp, addons, note: l.note, combo });
   }
   const itemsCalc = calculateBill(
     lines.map((l, i) => ({ id: String(i), qty: l.qty, unitPricePaise: l.unitPricePaise, taxRateBp: l.taxRateBp, addons: l.addons })),
@@ -83255,10 +83900,10 @@ var OnlineConnector = class {
           const block = buf.slice(0, i);
           buf = buf.slice(i + 2);
           const lines = block.split("\n");
-          const name4 = lines.find((l) => l.startsWith("event:"))?.slice(6).trim();
+          const name5 = lines.find((l) => l.startsWith("event:"))?.slice(6).trim();
           const data = lines.filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trimStart()).join("\n");
           if (!data) continue;
-          if (name4 === "guest.request") void this.answerGuest(JSON.parse(data));
+          if (name5 === "guest.request") void this.answerGuest(JSON.parse(data));
           else this.handle(JSON.parse(data));
         }
       }
@@ -83357,11 +84002,11 @@ var OnlineConnector = class {
     if (!r.ok) throw new Error(`the hub did not list its photos (${r.status})`);
     const have = new Set((await r.json()).names ?? []);
     const read = this.o.db.prepare("SELECT bytes FROM menu_image WHERE name = ?").pluck();
-    for (const name4 of want) {
-      if (have.has(name4) || !this.running) continue;
-      const bytes = read.get(name4);
+    for (const name5 of want) {
+      if (have.has(name5) || !this.running) continue;
+      const bytes = read.get(name5);
       if (!bytes) continue;
-      const up = await this.o.fetch(this.url(`/v1/pos/images/${encodeURIComponent(name4)}`), {
+      const up = await this.o.fetch(this.url(`/v1/pos/images/${encodeURIComponent(name5)}`), {
         method: "PUT",
         headers: this.headers({ "content-type": "application/json" }),
         body: JSON.stringify({ dataBase64: bytes.toString("base64") }),
@@ -83909,8 +84554,8 @@ function whatsappQrUrl(db, billId) {
   const link = cloudLink(db);
   return link ? `${link.url}/wa/bill/${shareCode(db, billId)}` : null;
 }
-var pct = (bp) => String(bp / 100);
-var MODE = { cash: "Cash", card: "Card", upi: "UPI", online: "Online", wallet: "Wallet", credit: "Credit" };
+var pct2 = (bp) => String(bp / 100);
+var MODE2 = { cash: "Cash", card: "Card", upi: "UPI", online: "Online", wallet: "Wallet", credit: "Credit" };
 function hubBill(doc, issuedAt, payments2 = []) {
   const b = doc.breakup;
   const incl = b.pricingMode === "inclusive" ? " (included)" : "";
@@ -83921,11 +84566,11 @@ function hubBill(doc, issuedAt, payments2 = []) {
   }
   const summary = [{ label: "Subtotal", amountPaise: b.subtotal }];
   if (b.discount > 0) summary.push({ label: `Discount${doc.discountReason ? ` (${doc.discountReason})` : ""}`, amountPaise: -b.discount });
-  if (b.serviceCharge > 0) summary.push({ label: `Service charge${doc.serviceChargeBp ? ` @${pct(doc.serviceChargeBp)}%` : ""}`, amountPaise: b.serviceCharge });
+  if (b.serviceCharge > 0) summary.push({ label: `Service charge${doc.serviceChargeBp ? ` @${pct2(doc.serviceChargeBp)}%` : ""}`, amountPaise: b.serviceCharge });
   for (const g of b.taxGroups) {
     if (g.tax === 0) continue;
-    if (doc.interState) summary.push({ label: `IGST @${pct(g.rateBp)}%${incl}`, amountPaise: g.igst });
-    else summary.push({ label: `CGST @${pct(g.rateBp / 2)}%${incl}`, amountPaise: g.cgst }, { label: `SGST @${pct(g.rateBp / 2)}%${incl}`, amountPaise: g.sgst });
+    if (doc.interState) summary.push({ label: `IGST @${pct2(g.rateBp)}%${incl}`, amountPaise: g.igst });
+    else summary.push({ label: `CGST @${pct2(g.rateBp / 2)}%${incl}`, amountPaise: g.cgst }, { label: `SGST @${pct2(g.rateBp / 2)}%${incl}`, amountPaise: g.sgst });
   }
   if (b.roundOff !== 0) summary.push({ label: "Round off", amountPaise: b.roundOff });
   const place = doc.tableLabel ? `Table ${doc.tableLabel}` : `${doc.orderType === "takeaway" ? "Takeaway" : doc.orderType === "delivery" ? "Delivery" : doc.orderType === "online" ? "Online order" : "Dine in"}${doc.orderRef ? ` ${doc.orderRef}` : ""}`;
@@ -83940,7 +84585,7 @@ function hubBill(doc, issuedAt, payments2 = []) {
     lines,
     summary,
     totalPaise: b.total,
-    payments: payments2.filter((p) => p.amountPaise !== 0).map((p) => ({ mode: MODE[p.mode] ?? p.mode, amountPaise: p.amountPaise })),
+    payments: payments2.filter((p) => p.amountPaise !== 0).map((p) => ({ mode: MODE2[p.mode] ?? p.mode, amountPaise: p.amountPaise })),
     ...o.footerLines?.length ? { footer: o.footerLines.join("\n") } : {}
   };
 }
@@ -84340,111 +84985,6 @@ function conflictMessage(table, change) {
   return `${where} was changed by ${change.by ?? "another terminal"} (${change.what}) at ${change.at}. Check the order and try again.`;
 }
 
-// src/queries/order-snapshot.ts
-var opt2 = (v) => v === null ? void 0 : v;
-function counterCustomer(order) {
-  if (order.type !== "takeaway" && order.type !== "delivery") return {};
-  const c = { name: opt2(order.customer_name ?? null), phone: opt2(order.customer_phone ?? null), address: opt2(order.delivery_address ?? null) };
-  const customer = Object.fromEntries(Object.entries(c).filter(([, v]) => v !== void 0));
-  return Object.keys(customer).length ? { customer } : {};
-}
-function loadOrderRow(db, orderId) {
-  return db.prepare('SELECT * FROM "order" WHERE id = ?').get(orderId);
-}
-function getOrderSnapshot(db, orderId) {
-  const order = loadOrderRow(db, orderId);
-  if (!order) return void 0;
-  const table = order.table_id ? db.prepare(
-    `SELECT t.id, t.label, t.area_id, tp.pricing_mode FROM dining_table t
-           JOIN area a ON a.id = t.area_id LEFT JOIN tax_profile tp ON tp.id = a.tax_profile_id
-           WHERE t.id = ?`
-  ).get(order.table_id) : void 0;
-  const itemRows = db.prepare(
-    `SELECT oi.*, k.kot_no FROM order_item oi LEFT JOIN kot k ON k.id = oi.kot_id
-       WHERE oi.order_id = ? ORDER BY oi.added_at, oi.rowid`
-  ).all(orderId);
-  const addonRows = db.prepare(
-    `SELECT a.* FROM order_item_addon a JOIN order_item oi ON oi.id = a.order_item_id
-       WHERE oi.order_id = ? ORDER BY a.order_item_id, a.addon_id`
-  ).all(orderId);
-  const addonsByItem = /* @__PURE__ */ new Map();
-  for (const a of addonRows) addonsByItem.set(a.order_item_id, [...addonsByItem.get(a.order_item_id) ?? [], a]);
-  const items2 = itemRows.map((r) => ({
-    id: r.id,
-    itemId: r.item_id,
-    variantId: opt2(r.variant_id),
-    name: r.name_snapshot,
-    qty: r.qty,
-    unitPricePaise: r.unit_price_paise,
-    taxRateBp: r.tax_rate_bp,
-    addons: (addonsByItem.get(r.id) ?? []).map((a) => ({
-      addonId: a.addon_id,
-      name: a.name_snapshot,
-      qty: a.qty,
-      pricePaise: a.price_paise
-    })),
-    note: opt2(r.note),
-    course: r.course,
-    stationId: opt2(r.station_id),
-    status: r.status,
-    kotId: opt2(r.kot_id),
-    kotNo: opt2(r.kot_no)
-  }));
-  const kots = db.prepare("SELECT id, kot_no, station_id, kind, fired_at, ready_at, served_at FROM kot WHERE order_id = ? ORDER BY fired_at, kot_no").all(orderId).map((k) => ({
-    id: k.id,
-    kotNo: k.kot_no,
-    stationId: k.station_id,
-    kind: k.kind,
-    firedAt: k.fired_at,
-    readyAt: opt2(k.ready_at),
-    servedAt: opt2(k.served_at)
-  }));
-  const bills = db.prepare(
-    `SELECT b.id, b.bill_no, b.fy, b.split_no, b.total_paise, b.state,
-                COALESCE((SELECT sum(p.amount_paise) FROM payment p WHERE p.bill_id = b.id), 0) AS paid_paise,
-                (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS bill_no_text
-         FROM bill b WHERE b.order_id = ? ORDER BY b.fy, b.bill_no, b.split_no, b.id`
-  ).all(orderId).map((b) => ({
-    id: b.id,
-    billNo: opt2(b.bill_no),
-    billNoText: opt2(b.bill_no_text),
-    fy: b.fy,
-    splitNo: b.split_no,
-    totalPaise: b.total_paise,
-    state: b.state,
-    paidPaise: b.paid_paise
-  }));
-  const live = items2.filter((i) => i.status !== "cancelled");
-  const calc = calculateBill(
-    live.map((i) => ({ id: i.id, qty: i.qty, unitPricePaise: i.unitPricePaise, taxRateBp: i.taxRateBp, addons: i.addons })),
-    { pricingMode: table?.pricing_mode ?? "exclusive", roundOffStep: 0 }
-  );
-  return {
-    id: order.id,
-    version: order.version,
-    state: order.state,
-    type: order.type,
-    businessDate: order.business_date,
-    table: table ? { id: table.id, label: table.label, areaId: table.area_id } : void 0,
-    ...order.ticket_no ? { ticketNo: order.ticket_no } : {},
-    ...counterCustomer(order),
-    covers: order.covers ?? 0,
-    captainId: opt2(order.captain_id),
-    openedAt: order.opened_at,
-    lastKotAt: opt2(order.last_kot_at),
-    billPrintedAt: opt2(order.bill_printed_at),
-    ...billRequestOf(db, order.id),
-    items: items2,
-    kots,
-    bills,
-    totals: { subtotalPaise: calc.subtotal, taxPaise: calc.totalTax, totalPaise: calc.total }
-  };
-}
-function billRequestOf(db, orderId) {
-  const r = db.prepare("SELECT r.requested_at, u.name FROM bill_request r LEFT JOIN app_user u ON u.id = r.requested_by WHERE r.order_id = ?").get(orderId);
-  return r ? { billRequest: { at: r.requested_at, ...r.name ? { byName: r.name } : {} } } : {};
-}
-
 // src/core/execute-command.ts
 function executeCommand(deps, body2, actor) {
   const envelope = parseOrThrow(commandEnvelopeSchema, body2, "Invalid command envelope.");
@@ -84684,8 +85224,8 @@ function forbidden(right) {
 }
 
 // src/auth/authenticate.ts
-var header = (req, name4) => {
-  const v = req.headers[name4];
+var header = (req, name5) => {
+  const v = req.headers[name5];
   return typeof v === "string" && v.length > 0 ? v : void 0;
 };
 function sessionAuth(db, now = () => /* @__PURE__ */ new Date()) {
@@ -84794,163 +85334,6 @@ function consumeForKot(ctx, kotId, orderItemIds) {
   return touched;
 }
 
-// src/queries/kitchen-status.ts
-function screenStations(db, now) {
-  const since = new Date(now.getTime() - 7 * 864e5).toISOString();
-  return new Set(
-    db.prepare(`SELECT id FROM station WHERE has_kds = 1 UNION SELECT DISTINCT station_id FROM kot WHERE ready_at >= @since OR served_at >= @since`).pluck().all({ since })
-  );
-}
-function kitchenCounts(db, orderId, stations) {
-  const kots = db.prepare(
-    `SELECT station_id, fired_at, ready_at, served_at FROM kot
-       WHERE kind = 'new' AND id IN (SELECT kot_id FROM order_item WHERE order_id = ? AND status = 'fired' AND kot_id IS NOT NULL)`
-  ).all(orderId);
-  if (kots.length === 0) return null;
-  const c = { cooking: 0, ready: 0, served: 0, unknown: 0, cookingSince: null };
-  for (const k of kots) {
-    if (!stations.has(k.station_id)) c.unknown++;
-    else if (k.served_at) c.served++;
-    else if (k.ready_at) c.ready++;
-    else {
-      c.cooking++;
-      if (!c.cookingSince || k.fired_at < c.cookingSince) c.cookingSince = k.fired_at;
-    }
-  }
-  return c;
-}
-function tableKitchen(c, now, limits) {
-  if (!c || c.cooking === 0 && c.ready === 0) return null;
-  const waitingMin = c.cookingSince ? Math.max(0, Math.floor((now.getTime() - Date.parse(c.cookingSince)) / 6e4)) : null;
-  return { cooking: c.cooking, ready: c.ready, cookingSince: c.cookingSince, waitingMin, level: kitchenLevel(waitingMin, limits), ...limits };
-}
-
-// src/commands/order-support.ts
-function requireEditable(order) {
-  if (order.state !== "open" && order.state !== "billed") {
-    throw new PosError("INVALID_STATE", `This order is ${order.state}; it can no longer be changed.`, { state: order.state });
-  }
-}
-function reopenIfBilled(ctx, order) {
-  if (order.state !== "billed") return;
-  if (ctx.db.prepare(`SELECT 1 FROM bill WHERE order_id = ? AND state = 'settled'`).get(order.id)) {
-    throw new PosError("INVALID_STATE", "Part of this bill is already paid. Settle the other parts first; changes go on a new order.", { orderId: order.id });
-  }
-  ctx.db.prepare(`UPDATE "order" SET state = 'open', bill_printed_at = NULL WHERE id = ?`).run(order.id);
-  const bills = ctx.db.prepare(`SELECT id FROM bill WHERE order_id = ? AND state = 'printed'`).pluck().all(order.id);
-  ctx.db.prepare(`UPDATE bill SET state = 'superseded' WHERE order_id = ? AND state = 'printed'`).run(order.id);
-  ctx.audit({ entity: "order", entityId: order.id, action: "order.reopen", before: { state: "billed" }, after: { state: "open", supersededBills: bills } });
-}
-function orderItemContext(db, order) {
-  if (!order.table_id) return { areaId: null, priceListId: null };
-  const row = db.prepare("SELECT a.id AS area_id, a.price_list_id FROM dining_table t JOIN area a ON a.id = t.area_id WHERE t.id = ?").get(order.table_id);
-  return { areaId: row?.area_id ?? null, priceListId: row?.price_list_id ?? null };
-}
-function priceItem(db, ictx, itemId, variantId) {
-  const item = db.prepare("SELECT * FROM menu_item WHERE id = ?").get(itemId);
-  if (!item || item.active !== 1) throw new PosError("NOT_FOUND", "Menu item not found.", { itemId });
-  if (item.available !== 1) throw new PosError("INVALID_STATE", `${item.name} is not available right now.`, { itemId });
-  if (!ictx.online && db.prepare("SELECT 1 FROM menu_item_channel_off WHERE item_id = ? AND channel = 'pos'").get(itemId))
-    throw new PosError("INVALID_STATE", `${item.name} is switched off at the POS right now.`, { itemId });
-  const override = (vId) => ictx.priceListId ? db.prepare("SELECT price_paise FROM price_list_entry WHERE price_list_id = ? AND item_id = ? AND variant_id IS ?").pluck().get(ictx.priceListId, itemId, vId) : void 0;
-  if (variantId) {
-    const v = db.prepare("SELECT name, price_paise FROM variant WHERE id = ? AND item_id = ?").get(variantId, itemId);
-    if (!v) throw new PosError("NOT_FOUND", `That option does not exist for ${item.name}.`, { itemId, variantId });
-    return {
-      itemId,
-      variantId,
-      nameSnapshot: `${item.name} (${v.name})`,
-      unitPricePaise: override(variantId) ?? v.price_paise,
-      taxRateBp: item.tax_rate_bp
-    };
-  }
-  const hasVariants = db.prepare("SELECT 1 FROM variant WHERE item_id = ? LIMIT 1").get(itemId);
-  if (hasVariants) throw new PosError("VALIDATION", `Choose an option for ${item.name}.`, { itemId, field: "variantId" });
-  return { itemId, variantId: null, nameSnapshot: item.name, unitPricePaise: override(null) ?? item.base_price_paise, taxRateBp: item.tax_rate_bp };
-}
-function priceAddons(db, itemId, addons) {
-  const ids = addons.map((a) => a.addonId);
-  if (new Set(ids).size !== ids.length) throw new PosError("VALIDATION", "An addon is listed twice.", { itemId });
-  const groups = db.prepare(
-    `SELECT g.id, g.name, g.min_select, g.max_select FROM item_addon_group l JOIN addon_group g ON g.id = l.group_id
-       WHERE l.item_id = ?`
-  ).all(itemId);
-  const byGroup = new Map(groups.map((g) => [g.id, 0]));
-  const addonRow = db.prepare("SELECT id, group_id, name, price_paise FROM addon WHERE id = ?");
-  const priced = addons.map((a) => {
-    const row = addonRow.get(a.addonId);
-    if (!row || !byGroup.has(row.group_id)) {
-      throw new PosError("VALIDATION", "That addon is not offered for this item.", { itemId, addonId: a.addonId });
-    }
-    byGroup.set(row.group_id, byGroup.get(row.group_id) + 1);
-    return { addonId: row.id, nameSnapshot: row.name, qty: a.qty, pricePaise: row.price_paise };
-  });
-  for (const g of groups) {
-    const n2 = byGroup.get(g.id) ?? 0;
-    const min = g.min_select ?? 0;
-    const max = g.max_select ?? 1;
-    if (n2 < min || n2 > max) {
-      throw new PosError("VALIDATION", `${g.name}: choose ${min === max ? min : `${min} to ${max}`}.`, { itemId, groupId: g.id, min, max, chosen: n2 });
-    }
-  }
-  return priced;
-}
-function writeAddons(db, orderItemId, addons) {
-  db.prepare("DELETE FROM order_item_addon WHERE order_item_id = ?").run(orderItemId);
-  const ins = db.prepare("INSERT INTO order_item_addon (order_item_id, addon_id, name_snapshot, qty, price_paise) VALUES (?, ?, ?, ?, ?)");
-  for (const a of addons) ins.run(orderItemId, a.addonId, a.nameSnapshot, a.qty, a.pricePaise);
-}
-function resolveStation(db, areaId, itemId) {
-  const item = db.prepare("SELECT category_id, station_id FROM menu_item WHERE id = ?").get(itemId);
-  if (!item) return null;
-  const parentOf = db.prepare("SELECT parent_id, station_id FROM category WHERE id = ?");
-  const override = db.prepare("SELECT station_id FROM area_station_override WHERE area_id = ? AND category_id = ?").pluck();
-  if (areaId) {
-    const seen2 = /* @__PURE__ */ new Set();
-    for (let c = item.category_id; c && !seen2.has(c); ) {
-      seen2.add(c);
-      const s = override.get(areaId, c);
-      if (s) return s;
-      c = parentOf.get(c)?.parent_id ?? null;
-    }
-  }
-  if (item.station_id) return item.station_id;
-  const seen = /* @__PURE__ */ new Set();
-  for (let c = item.category_id; c && !seen.has(c); ) {
-    seen.add(c);
-    const row = parentOf.get(c);
-    if (row?.station_id) return row.station_id;
-    c = row?.parent_id ?? null;
-  }
-  return getConfig(db)["kot.default_station_id"];
-}
-function nextCounter(db, name4) {
-  db.prepare("INSERT INTO counter (name, value) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET value = value + 1").run(name4);
-  return db.prepare("SELECT value FROM counter WHERE name = ?").pluck().get(name4);
-}
-function emitTableState(ctx, tableId) {
-  if (!tableId) return emitCounterOrders(ctx, null);
-  const t = ctx.db.prepare("SELECT status, open_order_id FROM dining_table WHERE id = ?").get(tableId);
-  if (!t) return;
-  const order = t.open_order_id ? ctx.db.prepare('SELECT * FROM "order" WHERE id = ?').get(t.open_order_id) : void 0;
-  const hasKot = order ? ctx.db.prepare(`SELECT 1 FROM kot WHERE order_id = @id UNION ALL SELECT 1 FROM order_item WHERE order_id = @id AND (kot_id IS NOT NULL OR status = 'fired') LIMIT 1`).get({ id: order.id }) !== void 0 : false;
-  const kitchen2 = order && hasKot ? kitchenCounts(ctx.db, order.id, screenStations(ctx.db, ctx.now)) : null;
-  const state = deriveTableState(
-    { status: t.status },
-    order ? { hasFiredKot: hasKot, lastKotAt: order.last_kot_at, billPrintedAt: order.bill_printed_at, kitchen: kitchen2 } : null
-  );
-  ctx.emit("floor", "table.state", {
-    tableId,
-    state,
-    since: order?.opened_at ?? null,
-    amountPaise: order ? getOrderSnapshot(ctx.db, order.id)?.totals.totalPaise ?? 0 : 0,
-    captainId: order?.captain_id ?? null
-  });
-}
-function emitCounterOrders(ctx, orderId) {
-  ctx.emit("floor", "counter.changed", { orderId });
-}
-
 // src/commands/kot-support.ts
 function counterRef(order) {
   return [order.ticket_no ? `#${order.ticket_no}` : null, order.customer_name ?? null].filter(Boolean).join(" - ") || (order.type === "delivery" ? "Delivery" : "Takeaway");
@@ -85048,6 +85431,21 @@ var fireKot = defineCommand({
       toFire = held;
     }
     if (toFire.length === 0) throw new PosError("INVALID_STATE", "Nothing to send to the kitchen.");
+    {
+      const heldById = new Map(held.map((h) => [h.id, h]));
+      const pick2 = new Set(toFire.map((t) => t.id));
+      for (const t of [...toFire]) {
+        const parent = comboParentOf(db, t.id) ?? t.id;
+        for (const id of [parent, ...componentsOf(db, parent).map((c) => c.id)]) {
+          if (!pick2.has(id) && heldById.has(id)) {
+            pick2.add(id);
+            toFire.push(heldById.get(id));
+          }
+        }
+      }
+    }
+    const comboLines = toFire.filter((t) => isComboLine(db, t.id));
+    toFire = toFire.filter((t) => !comboLines.includes(t));
     const { areaId } = orderItemContext(db, o);
     const kdsOn = getConfig(db)["kds.enabled"];
     const byStation = /* @__PURE__ */ new Map();
@@ -85077,6 +85475,10 @@ var fireKot = defineCommand({
       ctx.audit({ entity: "kot", entityId: kot.id, action: "kot.fire", after: { kotNo: kot.kotNo, stationId: station.id, orderItemIds: items2.map((i) => i.id) } });
       return { id: kot.id, kotNo: kot.kotNo, stationId: station.id, orderItemIds: items2.map((i) => i.id) };
     });
+    if (comboLines.length) {
+      const markCombo = db.prepare(`UPDATE order_item SET status = 'fired', kot_id = NULL, station_id = NULL WHERE id = ?`);
+      for (const c of comboLines) markCombo.run(c.id);
+    }
     const placed = noStation.map((i) => i.id);
     if (placed.length) {
       const markPlaced = db.prepare(`UPDATE order_item SET status = 'fired', kot_id = NULL, station_id = NULL WHERE id = ?`);
@@ -85088,7 +85490,7 @@ var fireKot = defineCommand({
     db.prepare('UPDATE "order" SET last_kot_at = ? WHERE id = ?').run(ctx.nowIso, o.id);
     reopenIfBilled(ctx, o);
     emitTableState(ctx, o.table_id);
-    return { result: { kots, placed } };
+    return { result: { kots, placed, ...comboLines.length ? { combos: comboLines.map((c) => c.id) } : {} } };
   }
 });
 
@@ -85104,15 +85506,20 @@ function billPrinter(db, cfg) {
 function billableItems(db, orderId) {
   const rows = db.prepare(`SELECT id, name_snapshot, qty, unit_price_paise, tax_rate_bp, status FROM order_item WHERE order_id = ? ORDER BY added_at, rowid`).all(orderId);
   const addonsOf = db.prepare("SELECT name_snapshot AS name, qty, price_paise AS pricePaise FROM order_item_addon WHERE order_item_id = ? ORDER BY rowid");
+  const links = db.prepare(`SELECT c.order_item_id AS id, c.parent_id AS parent, i.name_snapshot AS name, i.qty, i.status FROM order_item_combo c JOIN order_item i ON i.id = c.order_item_id WHERE i.order_id = ? ORDER BY i.rowid`).all(orderId);
+  const inCombo = new Set(links.map((l) => l.id));
+  const dishes = /* @__PURE__ */ new Map();
+  for (const l of links) if (l.status === "fired") dishes.set(l.parent, [...dishes.get(l.parent) ?? [], comboLine(l.qty, l.name)]);
   return {
     heldCount: rows.filter((r) => r.status === "held").length,
-    items: rows.filter((r) => r.status === "fired").map((r) => ({
+    items: rows.filter((r) => r.status === "fired" && !inCombo.has(r.id)).map((r) => ({
       id: r.id,
       name: r.name_snapshot,
       qty: r.qty,
       unitPricePaise: r.unit_price_paise,
       taxRateBp: r.tax_rate_bp,
-      addons: addonsOf.all(r.id)
+      addons: addonsOf.all(r.id),
+      ...dishes.has(r.id) ? { includes: dishes.get(r.id) } : {}
     }))
   };
 }
@@ -85252,11 +85659,11 @@ function salesFacts(db, o, items2, breakup, deviceId) {
 // src/commands/print-bill.ts
 function billCustomer(o, typed) {
   if (o.type !== "takeaway" && o.type !== "delivery") return typed ?? null;
-  const name4 = typed?.name ?? o.customer_name ?? null;
+  const name5 = typed?.name ?? o.customer_name ?? null;
   const phone2 = typed?.phone ?? o.customer_phone ?? null;
   const address = o.type === "delivery" ? o.delivery_address ?? null : null;
-  if (!name4 && !phone2 && !address && !typed?.gstin) return null;
-  return { name: name4, phone: phone2, gstin: typed?.gstin ?? null, ...address ? { address } : {} };
+  if (!name5 && !phone2 && !address && !typed?.gstin) return null;
+  return { name: name5, phone: phone2, gstin: typed?.gstin ?? null, ...address ? { address } : {} };
 }
 var printBill = defineCommand({
   type: "PrintBill",
@@ -85370,7 +85777,8 @@ var printBill = defineCommand({
         qty: i.qty,
         unitPricePaise: i.unitPricePaise,
         amountPaise: i.unitPricePaise * i.qty,
-        addons: i.addons.map((a) => ({ name: a.name, qty: a.qty, amountPaise: a.pricePaise * a.qty }))
+        addons: i.addons.map((a) => ({ name: a.name, qty: a.qty, amountPaise: a.pricePaise * a.qty })),
+        ...i.includes ? { includes: i.includes } : {}
       })),
       breakup,
       discountReason,
@@ -85531,14 +85939,16 @@ var acceptOnlineOrder = defineCommand({
       const item = priceItem(db, ictx, l.itemId, l.variantId);
       insert.run(id, orderId, item.itemId, item.variantId, item.nameSnapshot, l.qty, l.unitPricePaise, item.taxRateBp, l.note, 1, "held", ctx.actor.userId, ctx.nowIso);
       writeAddons(db, id, priceAddons(db, l.itemId, l.addons.map((a) => ({ addonId: a.addonId, qty: a.qty }))));
+      const combo = resolveCombo(db, l.itemId, l.combo);
+      if (combo) insertComponents(ctx, ictx, orderId, { id, qty: l.qty, taxRateBp: item.taxRateBp, course: 1, note: l.note }, combo.components);
     }
     fireKot.apply(withoutPrint(ctx, settings.printOnAccept.kot ? null : "kot"), fireKotSchema.parse({ all: true }), reload(db, orderId));
     for (const f of priced.fees) insert.run(newId(), orderId, `fee:${f.kind}`, null, f.name, 1, f.pricePaise, f.taxRateBp, null, 1, "fired", ctx.actor.userId, ctx.nowIso);
     const billed = printBill.apply(withoutPrint(ctx, settings.printOnAccept.bill ? null : "bill"), printBillSchema.parse({ customer: { name: order.customer.name?.slice(0, 60) ?? null, phone: order.customer.mobile } }), reload(db, orderId));
     const { billId, billNo, totalPaise } = billed.result;
     if (isPlatformOrder(order) && !cashAtDoor(order)) {
-      const name4 = order.channel === "swiggy" ? "Swiggy" : "Zomato";
-      settleBill(ctx, reload(db, orderId), billId, [{ mode: "other", amountPaise: totalPaise, ref: `${name4} ${order.external?.orderId ?? oo.number}`.slice(0, 60) }]);
+      const name5 = order.channel === "swiggy" ? "Swiggy" : "Zomato";
+      settleBill(ctx, reload(db, orderId), billId, [{ mode: "other", amountPaise: totalPaise, ref: `${name5} ${order.external?.orderId ?? oo.number}`.slice(0, 60) }]);
     } else if (order.payment === "ONLINE" && order.paid) {
       const ref = `${oo.number}${totalPaise !== order.total ? ` (customer paid ${formatINR(order.total)})` : ""}`.slice(0, 60);
       settleBill(ctx, reload(db, orderId), billId, [{ mode: "online", amountPaise: totalPaise, ref }]);
@@ -85859,7 +86269,7 @@ var addItems = defineCommand({
     const o = order;
     requireEditable(o);
     const { db } = ctx;
-    const ictx = orderItemContext(db, o);
+    const ictx = { ...orderItemContext(db, o), at: { now: ctx.now, timeZone: ctx.timeZone } };
     const exists = db.prepare("SELECT 1 FROM order_item WHERE id = ?");
     const insert = db.prepare(
       `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp,
@@ -85870,9 +86280,12 @@ var addItems = defineCommand({
       if (exists.get(line.id)) throw new PosError("VALIDATION", "That order line id is already in use.", { orderItemId: line.id });
       const priced = priceItem(db, ictx, line.itemId, line.variantId);
       const addons = priceAddons(db, line.itemId, line.addons);
-      insert.run(line.id, o.id, priced.itemId, priced.variantId, priced.nameSnapshot, line.qty, priced.unitPricePaise, priced.taxRateBp, line.note, line.course, ctx.actor.userId, ctx.nowIso);
+      const combo = resolveCombo(db, line.itemId, line.combo);
+      const unitPricePaise = priced.unitPricePaise + (combo?.extraPaise ?? 0);
+      insert.run(line.id, o.id, priced.itemId, priced.variantId, priced.nameSnapshot, line.qty, unitPricePaise, priced.taxRateBp, line.note, line.course, ctx.actor.userId, ctx.nowIso);
       writeAddons(db, line.id, addons);
-      return { id: line.id, name: priced.nameSnapshot, qty: line.qty, unitPricePaise: priced.unitPricePaise, taxRateBp: priced.taxRateBp, addons };
+      const comboLineIds = combo ? insertComponents(ctx, ictx, o.id, { id: line.id, qty: line.qty, taxRateBp: priced.taxRateBp, course: line.course, note: line.note }, combo.components) : [];
+      return { id: line.id, name: priced.nameSnapshot, qty: line.qty, unitPricePaise, taxRateBp: priced.taxRateBp, addons, ...combo ? { combo: line.combo, comboLineIds } : {} };
     });
     reopenIfBilled(ctx, o);
     ctx.audit({ entity: "order", entityId: o.id, action: "order.items.add", after: { items: added } });
@@ -86198,6 +86611,21 @@ function sendChangeSlip(ctx, order, line, change) {
 }
 
 // src/commands/cancel-fired-item.ts
+function cancelLine(ctx, o, line, reason3, returnToStock3) {
+  const stock = returnToStock3 ? useLinesOf(ctx.db, [line.id])[0] ?? null : null;
+  ctx.db.prepare(`UPDATE order_item SET status = 'cancelled' WHERE id = ?`).run(line.id);
+  const slip = sendChangeSlip(ctx, o, line, { kind: "cancel", removedQty: line.qty, nowQty: null, reason: reason3, stock });
+  ctx.audit({
+    entity: "order_item",
+    entityId: line.id,
+    action: "item.cancel_fired",
+    before: { qty: line.qty, status: "fired", kotNo: line.kot_no },
+    after: { status: "cancelled", slipKotNo: slip?.kotNo ?? null, returnToStock: returnToStock3 },
+    reason: reason3,
+    leakage: true
+  });
+  return slip;
+}
 var cancelFiredItem = defineCommand({
   type: "CancelFiredItem",
   schema: cancelFiredItemSchema,
@@ -86207,18 +86635,9 @@ var cancelFiredItem = defineCommand({
     const o = order;
     requireEditable(o);
     const line = loadFiredLine(ctx, o, p.orderItemId);
-    const stock = p.returnToStock ? useLinesOf(ctx.db, [line.id])[0] ?? null : null;
-    ctx.db.prepare(`UPDATE order_item SET status = 'cancelled' WHERE id = ?`).run(line.id);
-    const slip = sendChangeSlip(ctx, o, line, { kind: "cancel", removedQty: line.qty, nowQty: null, reason: p.reason, stock });
-    ctx.audit({
-      entity: "order_item",
-      entityId: line.id,
-      action: "item.cancel_fired",
-      before: { qty: line.qty, status: "fired", kotNo: line.kot_no },
-      after: { status: "cancelled", slipKotNo: slip?.kotNo ?? null, returnToStock: p.returnToStock },
-      reason: p.reason,
-      leakage: true
-    });
+    refuseComponent(ctx.db, line.id, "cancel");
+    const slips = componentsOf(ctx.db, line.id).filter((c) => c.status === "fired").map((c) => cancelLine(ctx, o, loadFiredLine(ctx, o, c.id), p.reason, p.returnToStock));
+    const slip = cancelLine(ctx, o, line, p.reason, p.returnToStock) ?? slips.find((s) => s !== null) ?? null;
     reopenIfBilled(ctx, o);
     emitTableState(ctx, o.table_id);
     return { result: { orderItemId: line.id, kotId: slip?.id ?? null, kotNo: slip?.kotNo ?? null } };
@@ -86278,31 +86697,183 @@ var createReservation = defineCommand({
   }
 });
 
+// src/queries/day.ts
+function dayStatus(db) {
+  const businessDate = currentBusinessDate(db);
+  const row = businessDate ? db.prepare("SELECT amount_paise, at FROM cash_movement WHERE business_date = ? AND kind = 'opening' ORDER BY at LIMIT 1").get(businessDate) : void 0;
+  return { businessDate, started: !!row, openingCashPaise: row?.amount_paise ?? null, startedAt: row?.at ?? null };
+}
+function zReportPreview(db, cashCountedPaise, timeZone, now) {
+  const businessDate = currentBusinessDate(db) ?? "";
+  const cfg = getConfig(db);
+  const when = printedDateTime(now, timeZone);
+  const z2 = buildZReport(db, businessDate, cashCountedPaise, cfg["outlet.name"], `${when.date} ${when.time} (open)`, timeZone);
+  return renderZReport(z2, { paper: billPrinter(db, cfg)?.paper ?? 80 }).preview;
+}
+function salesReportFor(db, from, to, timeZone, now) {
+  const cfg = getConfig(db);
+  const when = printedDateTime(now, timeZone);
+  const days = db.prepare("SELECT closed_at, z_report_json FROM business_day WHERE date BETWEEN ? AND ?").all(from, to);
+  let counted = 0;
+  for (const d of days) {
+    try {
+      counted += d.z_report_json ? JSON.parse(d.z_report_json).cashCountedPaise ?? 0 : 0;
+    } catch {
+    }
+  }
+  const z2 = buildSalesReport(db, from, to, counted, cfg["outlet.name"], "", timeZone, { allItems: true });
+  return { ...z2, asOf: `${when.date} ${when.time}`, ...days.some((d) => !d.closed_at) ? { cashNotCounted: true } : {} };
+}
+function closedZReportText(db, businessDate) {
+  const json3 = db.prepare("SELECT z_report_json FROM business_day WHERE date = ? AND closed_at IS NOT NULL").pluck().get(businessDate);
+  if (!json3) return null;
+  return renderZReport(JSON.parse(json3), { paper: billPrinter(db, getConfig(db))?.paper ?? 80 }).preview;
+}
+
+// src/commands/zreport-support.ts
+var ORDER_TYPE2 = {
+  dine_in: "Dine-in",
+  takeaway: "Takeaway",
+  delivery: "Delivery",
+  online: "Online",
+  website: "Website",
+  app: "App",
+  swiggy: "Swiggy",
+  zomato: "Zomato"
+};
+var SETTLED = `FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled'`;
+var DISH = `oi.id NOT IN (SELECT order_item_id FROM order_item_combo) AND oi.item_id NOT LIKE 'fee:%'`;
+function zReportDetail(db, from, to, timeZone, opts = {}) {
+  const all2 = (sql, ...args2) => db.prepare(sql).all(...args2);
+  const numbers = all2(
+    `SELECT (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS no
+     FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.bill_no IS NOT NULL AND b.state IN ('settled', 'void')
+     ORDER BY b.fy, b.bill_no`,
+    from,
+    to
+  ).filter((r) => r.no);
+  const billRange = numbers.length ? { first: numbers[0].no, last: numbers[numbers.length - 1].no } : null;
+  const types = all2(
+    `SELECT CASE WHEN o.type = 'online' THEN coalesce(json_extract(oo.order_json, '$.channel'), 'online') ELSE o.type END AS t,
+            count(*) AS bills, sum(b.total_paise) AS amountPaise
+     FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN online_order oo ON oo.local_order_id = o.id
+     WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' GROUP BY 1 ORDER BY 3 DESC`,
+    from,
+    to
+  );
+  const byOrderType = types.map((r) => ({ name: ORDER_TYPE2[r.t] ?? r.t, bills: r.bills, amountPaise: r.amountPaise }));
+  const rates = /* @__PURE__ */ new Map();
+  for (const r of all2(`SELECT (SELECT d.doc_json FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS doc ${SETTLED}`, from, to)) {
+    if (!r.doc) continue;
+    let groups;
+    try {
+      groups = JSON.parse(r.doc).breakup?.taxGroups ?? [];
+    } catch {
+      continue;
+    }
+    for (const g of groups) {
+      const t = rates.get(g.rateBp) ?? { rateBp: g.rateBp, taxablePaise: 0, cgstPaise: 0, sgstPaise: 0, igstPaise: 0 };
+      rates.set(g.rateBp, { rateBp: g.rateBp, taxablePaise: t.taxablePaise + g.taxable, cgstPaise: t.cgstPaise + g.cgst, sgstPaise: t.sgstPaise + g.sgst, igstPaise: t.igstPaise + g.igst });
+    }
+  }
+  const byTaxRate = [...rates.values()].sort((a, b) => a.rateBp - b.rateBp);
+  const charges = all2(
+    `SELECT oi.name_snapshot AS name, sum(oi.qty * oi.unit_price_paise) AS amountPaise FROM order_item oi JOIN "order" o ON o.id = oi.order_id
+     WHERE o.business_date BETWEEN ? AND ? AND o.state = 'settled' AND oi.status = 'fired' AND oi.item_id LIKE 'fee:%' GROUP BY 1 ORDER BY 1`,
+    from,
+    to
+  );
+  const byReason = all2(
+    `SELECT coalesce(nullif(trim(b.discount_reason), ''), 'No reason given') AS reason, count(*) AS bills, sum(b.discount_paise) AS amountPaise
+     ${SETTLED} AND b.discount_paise > 0 GROUP BY 1 ORDER BY 3 DESC`,
+    from,
+    to
+  );
+  const coupons = all2(
+    `SELECT cu.code, count(*) AS uses, sum(cu.discount_paise) AS amountPaise FROM coupon_use cu JOIN bill b ON b.id = cu.bill_id JOIN "order" o ON o.id = b.order_id
+     WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' GROUP BY 1 ORDER BY 3 DESC`,
+    from,
+    to
+  );
+  const discounts2 = { bills: byReason.reduce((s, r) => s + r.bills, 0), byReason, coupons };
+  const hours = /* @__PURE__ */ new Map();
+  for (const r of all2(`SELECT b.printed_at AS at, b.total_paise AS amountPaise ${SETTLED}`, from, to)) {
+    if (!r.at) continue;
+    const hour = Math.floor(localWeekMinute(new Date(r.at), timeZone).minute / 60);
+    const h = hours.get(hour) ?? { hour, bills: 0, amountPaise: 0 };
+    hours.set(hour, { hour, bills: h.bills + 1, amountPaise: h.amountPaise + r.amountPaise });
+  }
+  const byHour = [...hours.values()].sort((a, b) => a.hour - b.hour);
+  const topItems = all2(
+    `SELECT oi.name_snapshot AS name, sum(oi.qty) AS qty,
+            sum(oi.qty * oi.unit_price_paise + coalesce((SELECT sum(a.qty * a.price_paise) FROM order_item_addon a WHERE a.order_item_id = oi.id), 0)) AS amountPaise
+     FROM order_item oi JOIN "order" o ON o.id = oi.order_id
+     WHERE o.business_date BETWEEN ? AND ? AND o.state = 'settled' AND oi.status = 'fired' AND ${DISH}
+     GROUP BY oi.item_id, oi.variant_id, oi.name_snapshot ORDER BY amountPaise DESC, qty DESC ${opts.allItems ? "" : "LIMIT 10"}`,
+    from,
+    to
+  );
+  const byCaptain = all2(
+    `SELECT coalesce(u.name, 'No captain') AS name, count(*) AS bills, sum(b.total_paise) AS amountPaise
+     FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN app_user u ON u.id = o.captain_id
+     WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' AND o.captain_id IS NOT NULL GROUP BY o.captain_id ORDER BY 3 DESC`,
+    from,
+    to
+  );
+  const cancelledItems = all2(
+    `SELECT oi.name_snapshot AS name, oi.qty, oi.qty * oi.unit_price_paise AS amountPaise,
+            coalesce(
+              (SELECT a.reason FROM audit_event a WHERE a.entity_id = oi.id AND a.action = 'item.cancel_fired' ORDER BY a.seq DESC LIMIT 1),
+              (SELECT a.reason FROM audit_event a WHERE a.action = 'item.modify_fired' AND json_extract(a.after_json, '$.cancelledLineId') = oi.id LIMIT 1)
+            ) AS reason
+     FROM order_item oi JOIN "order" o ON o.id = oi.order_id
+     WHERE o.business_date BETWEEN ? AND ? AND oi.status = 'cancelled' AND oi.id NOT IN (SELECT order_item_id FROM order_item_combo)
+     ORDER BY oi.rowid`,
+    from,
+    to
+  );
+  const one = (sql) => db.prepare(sql).pluck().get(from, to) ?? 0;
+  return {
+    billRange,
+    byOrderType,
+    byTaxRate,
+    charges,
+    discounts: discounts2,
+    byHour,
+    topItems,
+    byCaptain,
+    cancelledItems,
+    openingCashPaise: one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date BETWEEN ? AND ? AND kind = 'opening'`),
+    // bills printed again: before settling (print count) and after (ReprintBill, kept in the audit log)
+    reprints: one(`SELECT sum(max(b.print_count - 1, 0)) FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.bill_no IS NOT NULL`) + one(`SELECT count(*) FROM audit_event a JOIN bill b ON b.id = a.entity_id JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND a.action = 'bill.reprint'`)
+  };
+}
+
 // src/commands/day-end.ts
 var KEEP_PROCESSED_DAYS = 7;
 var KEEP_EVENTS = 1e4;
 var KEEP_PRINT_BYTES_DAYS = 30;
-function buildZReport(db, businessDate, cashCountedPaise, outletName, closedAt) {
+function buildSalesReport(db, from, to, cashCountedPaise, outletName, closedAt, timeZone = "Asia/Kolkata", opts = {}) {
   const totals = db.prepare(
     `SELECT count(*) AS bills, COALESCE(sum(b.subtotal_paise), 0) AS gross, COALESCE(sum(b.discount_paise), 0) AS discount,
               COALESCE(sum(b.service_charge_paise), 0) AS sc, COALESCE(sum(b.cgst_paise), 0) AS cgst, COALESCE(sum(b.sgst_paise), 0) AS sgst,
               COALESCE(sum(b.igst_paise), 0) AS igst, COALESCE(sum(b.round_off_paise), 0) AS ro, COALESCE(sum(b.total_paise), 0) AS net
-       FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date = ? AND b.state = 'settled'`
-  ).get(businessDate);
+       FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled'`
+  ).get(from, to);
   const byMode = db.prepare(
-    `SELECT p.mode, sum(p.amount_paise) AS amountPaise FROM payment p JOIN bill b ON b.id = p.bill_id JOIN "order" o ON o.id = b.order_id
-       WHERE o.business_date = ? AND b.state = 'settled' GROUP BY p.mode ORDER BY p.mode`
-  ).all(businessDate);
+    `SELECT p.mode, sum(p.amount_paise) AS amountPaise, count(DISTINCT b.id) AS count FROM payment p JOIN bill b ON b.id = p.bill_id JOIN "order" o ON o.id = b.order_id
+       WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' GROUP BY p.mode ORDER BY p.mode`
+  ).all(from, to);
   const byArea = db.prepare(
     `SELECT COALESCE(a.name, 'Takeaway') AS name, count(*) AS bills, sum(b.total_paise) AS amountPaise
        FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN dining_table t ON t.id = o.table_id LEFT JOIN area a ON a.id = t.area_id
-       WHERE o.business_date = ? AND b.state = 'settled' GROUP BY 1 ORDER BY 1`
-  ).all(businessDate);
+       WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' GROUP BY 1 ORDER BY 1`
+  ).all(from, to);
   const lines = db.prepare(
     `SELECT oi.id, oi.qty, oi.unit_price_paise, oi.tax_rate_bp, COALESCE(c.name, 'Other') AS category
        FROM order_item oi JOIN "order" o ON o.id = oi.order_id LEFT JOIN menu_item mi ON mi.id = oi.item_id LEFT JOIN category c ON c.id = mi.category_id
-       WHERE o.business_date = ? AND o.state = 'settled' AND oi.status = 'fired'`
-  ).all(businessDate);
+       WHERE o.business_date BETWEEN ? AND ? AND o.state = 'settled' AND oi.status = 'fired' AND oi.id NOT IN (SELECT order_item_id FROM order_item_combo)`
+  ).all(from, to);
   const addonsOf = db.prepare("SELECT qty, price_paise AS pricePaise FROM order_item_addon WHERE order_item_id = ?");
   const cats = /* @__PURE__ */ new Map();
   for (const l of lines) {
@@ -86310,17 +86881,19 @@ function buildZReport(db, businessDate, cashCountedPaise, outletName, closedAt) 
     const c = cats.get(l.category) ?? { qty: 0, amountPaise: 0 };
     cats.set(l.category, { qty: c.qty + l.qty, amountPaise: c.amountPaise + amount });
   }
-  const one = (sql) => db.prepare(sql).pluck().get(businessDate) ?? 0;
+  const one = (sql) => db.prepare(sql).pluck().get(from, to) ?? 0;
   const cashPayments = byMode.find((m) => m.mode === "cash")?.amountPaise ?? 0;
-  const payIn2 = one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date = ? AND kind IN ('opening', 'pay_in')`);
-  const payOut2 = one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date = ? AND kind = 'pay_out'`);
+  const payIn2 = one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date BETWEEN ? AND ? AND kind IN ('opening', 'pay_in')`);
+  const payOut2 = one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date BETWEEN ? AND ? AND kind = 'pay_out'`);
   return {
     outletName,
-    businessDate,
+    businessDate: from,
+    ...to !== from ? { toDate: to } : {},
+    ...opts.allItems ? { allItems: true } : {},
     closedAt,
     bills: totals.bills,
-    covers: one(`SELECT sum(covers) FROM "order" WHERE business_date = ? AND state = 'settled'`),
-    kots: one(`SELECT count(*) FROM kot WHERE business_date = ?`),
+    covers: one(`SELECT sum(covers) FROM "order" WHERE business_date BETWEEN ? AND ? AND state = 'settled'`),
+    kots: one(`SELECT count(*) FROM kot WHERE business_date BETWEEN ? AND ?`),
     grossSalesPaise: totals.gross,
     discountPaise: totals.discount,
     serviceChargePaise: totals.sc,
@@ -86331,18 +86904,22 @@ function buildZReport(db, businessDate, cashCountedPaise, outletName, closedAt) 
     netSalesPaise: totals.net,
     byMode,
     byArea,
-    byCategory: [...cats.entries()].map(([name4, c]) => ({ name: name4, ...c })).sort((a, b) => b.amountPaise - a.amountPaise),
-    cancelledAfterFire: one(`SELECT count(*) FROM order_item oi JOIN "order" o ON o.id = oi.order_id WHERE o.business_date = ? AND oi.status = 'cancelled'`),
+    byCategory: [...cats.entries()].map(([name5, c]) => ({ name: name5, ...c })).sort((a, b) => b.amountPaise - a.amountPaise),
+    cancelledAfterFire: one(`SELECT count(*) FROM order_item oi JOIN "order" o ON o.id = oi.order_id WHERE o.business_date BETWEEN ? AND ? AND oi.status = 'cancelled' AND oi.id NOT IN (SELECT order_item_id FROM order_item_combo)`),
     cashExpectedPaise: cashPayments + payIn2 - payOut2,
     cashCountedPaise,
     voids: db.prepare(
       `SELECT (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS billNo, b.total_paise AS amountPaise,
                 (SELECT a.reason FROM audit_event a WHERE a.entity_id = b.id AND a.action = 'bill.void' ORDER BY a.seq DESC LIMIT 1) AS reason
-         FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date = ? AND b.state = 'void' AND b.bill_no IS NOT NULL ORDER BY b.fy, b.bill_no`
-    ).all(businessDate),
-    payInPaise: one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date = ? AND kind = 'pay_in'`),
-    payOutPaise: payOut2
+         FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.state = 'void' AND b.bill_no IS NOT NULL ORDER BY b.fy, b.bill_no`
+    ).all(from, to),
+    payInPaise: one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date BETWEEN ? AND ? AND kind = 'pay_in'`),
+    payOutPaise: payOut2,
+    ...zReportDetail(db, from, to, timeZone, opts)
   };
+}
+function buildZReport(db, businessDate, cashCountedPaise, outletName, closedAt, timeZone = "Asia/Kolkata") {
+  return buildSalesReport(db, businessDate, businessDate, cashCountedPaise, outletName, closedAt, timeZone);
 }
 var dayEnd = defineCommand({
   type: "DayEnd",
@@ -86360,7 +86937,7 @@ var dayEnd = defineCommand({
     }
     const cfg = getConfig(db);
     const when = printedDateTime(ctx.now, ctx.timeZone);
-    const z2 = buildZReport(db, ctx.businessDate, p.cashCountedPaise, cfg["outlet.name"], `${when.date} ${when.time}`);
+    const z2 = buildZReport(db, ctx.businessDate, p.cashCountedPaise, cfg["outlet.name"], `${when.date} ${when.time}`, ctx.timeZone);
     db.prepare("UPDATE business_day SET closed_at = ?, closed_by = ?, z_report_json = ? WHERE date = ? AND closed_at IS NULL").run(
       ctx.nowIso,
       ctx.actor.userId,
@@ -86413,6 +86990,22 @@ var startDay = defineCommand({
     return { result: { businessDate: ctx.businessDate, openingCashPaise: p.openingCashPaise } };
   }
 });
+var printSalesReport = defineCommand({
+  type: "PrintSalesReport",
+  schema: printSalesReportSchema,
+  right: "reports.view",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const printer = billPrinter(ctx.db, getConfig(ctx.db));
+    if (!printer) throw new PosError("INVALID_STATE", "No bill printer is set up (Settings \u203A Printers).");
+    const z2 = salesReportFor(ctx.db, p.from, p.to, ctx.timeZone, ctx.now);
+    const { bytes, preview } = renderZReport(z2, { paper: printer.paper });
+    ctx.print({ printerId: printer.id, docKind: "zreport", refId: p.from === p.to ? p.from : `${p.from}..${p.to}`, bytes, previewText: preview });
+    ctx.audit({ entity: "business_day", entityId: p.from, action: "report.dsr_print", after: { from: p.from, to: p.to } });
+    return { result: { from: p.from, to: p.to, printerId: printer.id } };
+  }
+});
 var printZReport = defineCommand({
   type: "PrintZReport",
   schema: printZReportSchema,
@@ -86420,14 +87013,22 @@ var printZReport = defineCommand({
   needsOrder: false,
   allowWhenDayClosed: true,
   apply(ctx, p) {
-    const json3 = ctx.db.prepare("SELECT z_report_json FROM business_day WHERE date = ? AND closed_at IS NOT NULL").pluck().get(p.businessDate);
-    if (!json3) throw new PosError("NOT_FOUND", `The day ${p.businessDate} is not closed, so it has no sales report yet.`);
-    const printer = billPrinter(ctx.db, getConfig(ctx.db));
+    const cfg = getConfig(ctx.db);
+    let z2;
+    if (p.businessDate) {
+      const json3 = ctx.db.prepare("SELECT z_report_json FROM business_day WHERE date = ? AND closed_at IS NOT NULL").pluck().get(p.businessDate);
+      if (!json3) throw new PosError("NOT_FOUND", `The day ${p.businessDate} is not closed, so it has no sales report yet.`);
+      z2 = JSON.parse(json3);
+    } else {
+      const when = printedDateTime(ctx.now, ctx.timeZone);
+      z2 = buildZReport(ctx.db, ctx.businessDate, p.cashCountedPaise ?? 0, cfg["outlet.name"], `${when.date} ${when.time} (open)`, ctx.timeZone);
+    }
+    const printer = billPrinter(ctx.db, cfg);
     if (!printer) throw new PosError("INVALID_STATE", "No bill printer is set up (Settings \u203A Printers).");
-    const { bytes, preview } = renderZReport(JSON.parse(json3), { paper: printer.paper });
-    ctx.print({ printerId: printer.id, docKind: "zreport", refId: p.businessDate, bytes, previewText: preview });
-    ctx.audit({ entity: "business_day", entityId: p.businessDate, action: "day.zreport_print" });
-    return { result: { businessDate: p.businessDate, printerId: printer.id } };
+    const { bytes, preview } = renderZReport(z2, { paper: printer.paper });
+    ctx.print({ printerId: printer.id, docKind: "zreport", refId: z2.businessDate, bytes, previewText: preview });
+    ctx.audit({ entity: "business_day", entityId: z2.businessDate, action: "day.zreport_print", after: { closed: !!p.businessDate } });
+    return { result: { businessDate: z2.businessDate, printerId: printer.id } };
   }
 });
 
@@ -86536,10 +87137,10 @@ var importRecipes = defineCommand({
   apply(ctx, p) {
     const { db } = ctx;
     const names = p.recipes.map((r) => {
-      const name4 = db.prepare(`SELECT name FROM ${OWNER_TABLE[r.ownerKind]} WHERE id = ?`).pluck().get(r.ownerId);
-      if (name4 === void 0) throw new PosError("NOT_FOUND", `A ${r.ownerKind} in the file is no longer on the menu. Download the recipes again and retry.`, { ownerKind: r.ownerKind, ownerId: r.ownerId });
+      const name5 = db.prepare(`SELECT name FROM ${OWNER_TABLE[r.ownerKind]} WHERE id = ?`).pluck().get(r.ownerId);
+      if (name5 === void 0) throw new PosError("NOT_FOUND", `A ${r.ownerKind} in the file is no longer on the menu. Download the recipes again and retry.`, { ownerKind: r.ownerKind, ownerId: r.ownerId });
       for (const l of r.lines) loadActiveStockItem(db, l.stockItemId);
-      return name4;
+      return name5;
     });
     const readLines = db.prepare("SELECT stock_item_id AS stockItemId, qty_milli AS qtyMilli FROM recipe_line WHERE owner_kind = ? AND owner_id = ? ORDER BY stock_item_id");
     const clear = db.prepare("DELETE FROM recipe_line WHERE owner_kind = ? AND owner_id = ?");
@@ -86575,20 +87176,20 @@ function storePhoto(db, dataBase64, nowIso) {
   if (bytes.length > MENU_PHOTO_MAX_BYTES) throw new PosError("VALIDATION", "That photo is too large. Use one under 600 KB.", { field: "photo" });
   const kind = sniffPhoto(bytes);
   if (!kind) throw new PosError("VALIDATION", "Use a JPG, PNG or WebP photo.", { field: "photo" });
-  const name4 = `${createHash7("sha256").update(bytes).digest("hex")}.${kind}`;
-  db.prepare("INSERT OR IGNORE INTO menu_image (name, content_type, bytes, created_at) VALUES (?, ?, ?, ?)").run(name4, TYPES[kind], bytes, nowIso);
-  return name4;
+  const name5 = `${createHash7("sha256").update(bytes).digest("hex")}.${kind}`;
+  db.prepare("INSERT OR IGNORE INTO menu_image (name, content_type, bytes, created_at) VALUES (?, ?, ?, ?)").run(name5, TYPES[kind], bytes, nowIso);
+  return name5;
 }
-function dropUnusedPhoto(db, name4) {
-  if (name4) db.prepare("DELETE FROM menu_image WHERE name = ? AND NOT EXISTS (SELECT 1 FROM menu_item_image WHERE image_name = ?)").run(name4, name4);
+function dropUnusedPhoto(db, name5) {
+  if (name5) db.prepare("DELETE FROM menu_image WHERE name = ? AND NOT EXISTS (SELECT 1 FROM menu_item_image WHERE image_name = ?)").run(name5, name5);
 }
 function photoOf(db, itemId) {
   return db.prepare("SELECT image_name FROM menu_item_image WHERE item_id = ?").pluck().get(itemId) ?? null;
 }
 function requireItem(db, itemId) {
-  const name4 = db.prepare("SELECT name FROM menu_item WHERE id = ?").pluck().get(itemId);
-  if (name4 === void 0) throw new PosError("NOT_FOUND", "That dish does not exist.", { itemId });
-  return name4;
+  const name5 = db.prepare("SELECT name FROM menu_item WHERE id = ?").pluck().get(itemId);
+  if (name5 === void 0) throw new PosError("NOT_FOUND", "That dish does not exist.", { itemId });
+  return name5;
 }
 
 // src/commands/remove-item-image.ts
@@ -86621,16 +87222,16 @@ var setItemImage = defineCommand({
   apply(ctx, p) {
     const { db } = ctx;
     const dish = requireItem(db, p.itemId);
-    const name4 = storePhoto(db, p.dataBase64, ctx.nowIso);
+    const name5 = storePhoto(db, p.dataBase64, ctx.nowIso);
     const before = photoOf(db, p.itemId);
-    if (before === name4) return { result: { itemId: p.itemId, image: name4 } };
+    if (before === name5) return { result: { itemId: p.itemId, image: name5 } };
     db.prepare(
       "INSERT INTO menu_item_image (item_id, image_name, set_at, set_by) VALUES (?, ?, ?, ?) ON CONFLICT (item_id) DO UPDATE SET image_name = excluded.image_name, set_at = excluded.set_at, set_by = excluded.set_by"
-    ).run(p.itemId, name4, ctx.nowIso, ctx.actor.userId);
+    ).run(p.itemId, name5, ctx.nowIso, ctx.actor.userId);
     dropUnusedPhoto(db, before);
-    ctx.audit({ entity: "menu_item", entityId: p.itemId, action: "item.photo", before: { image: before }, after: { name: dish, image: name4 } });
+    ctx.audit({ entity: "menu_item", entityId: p.itemId, action: "item.photo", before: { image: before }, after: { name: dish, image: name5 } });
     menuChanged(ctx, [p.itemId]);
-    return { result: { itemId: p.itemId, image: name4 } };
+    return { result: { itemId: p.itemId, image: name5 } };
   }
 });
 
@@ -86867,6 +87468,50 @@ var mergeTables = defineCommand({
 });
 
 // src/commands/modify-fired-item.ts
+function reduceLine(ctx, o, line, newQty, reason3, returnToStock3) {
+  const removed = line.qty - newQty;
+  const { db } = ctx;
+  db.prepare("UPDATE order_item SET qty = ? WHERE id = ?").run(newQty, line.id);
+  const cancelledId = newId();
+  db.prepare(
+    `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp, note, course, station_id, kot_id, status, added_by, added_at, original_order_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cancelled', ?, ?, ?)`
+  ).run(
+    cancelledId,
+    o.id,
+    line.item_id,
+    line.variant_id,
+    line.name_snapshot,
+    removed,
+    line.unit_price_paise,
+    line.tax_rate_bp,
+    line.note,
+    line.course,
+    line.station_id,
+    line.kot_id,
+    line.added_by,
+    line.added_at,
+    line.original_order_id
+  );
+  db.prepare("INSERT INTO order_item_combo (order_item_id, parent_id, option_id, qty_per) SELECT ?, parent_id, option_id, qty_per FROM order_item_combo WHERE order_item_id = ?").run(cancelledId, line.id);
+  const slip = sendChangeSlip(ctx, o, line, {
+    kind: "modify",
+    removedQty: removed,
+    nowQty: newQty,
+    reason: reason3,
+    stock: returnToStock3 ? { itemId: line.item_id, variantId: line.variant_id, qty: removed, addons: [] } : null
+  });
+  ctx.audit({
+    entity: "order_item",
+    entityId: line.id,
+    action: "item.modify_fired",
+    before: { qty: line.qty, kotNo: line.kot_no },
+    after: { qty: newQty, cancelledLineId: cancelledId, slipKotNo: slip?.kotNo ?? null, returnToStock: returnToStock3 },
+    reason: reason3,
+    leakage: true
+  });
+  return slip;
+}
 var modifyFiredItem = defineCommand({
   type: "ModifyFiredItem",
   schema: modifyFiredItemSchema,
@@ -86876,49 +87521,12 @@ var modifyFiredItem = defineCommand({
     const o = order;
     requireEditable(o);
     const line = loadFiredLine(ctx, o, p.orderItemId);
+    refuseComponent(ctx.db, line.id, "change");
     if (p.newQty >= line.qty) {
       throw new PosError("INVALID_STATE", `Only a reduction is possible here (now ${line.qty}). To add more, add the item again and send it.`, { qty: line.qty });
     }
-    const removed = line.qty - p.newQty;
-    const { db } = ctx;
-    db.prepare("UPDATE order_item SET qty = ? WHERE id = ?").run(p.newQty, line.id);
-    const cancelledId = newId();
-    db.prepare(
-      `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp, note, course, station_id, kot_id, status, added_by, added_at, original_order_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cancelled', ?, ?, ?)`
-    ).run(
-      cancelledId,
-      o.id,
-      line.item_id,
-      line.variant_id,
-      line.name_snapshot,
-      removed,
-      line.unit_price_paise,
-      line.tax_rate_bp,
-      line.note,
-      line.course,
-      line.station_id,
-      line.kot_id,
-      line.added_by,
-      line.added_at,
-      line.original_order_id
-    );
-    const slip = sendChangeSlip(ctx, o, line, {
-      kind: "modify",
-      removedQty: removed,
-      nowQty: p.newQty,
-      reason: p.reason,
-      stock: p.returnToStock ? { itemId: line.item_id, variantId: line.variant_id, qty: removed, addons: [] } : null
-    });
-    ctx.audit({
-      entity: "order_item",
-      entityId: line.id,
-      action: "item.modify_fired",
-      before: { qty: line.qty, kotNo: line.kot_no },
-      after: { qty: p.newQty, cancelledLineId: cancelledId, slipKotNo: slip?.kotNo ?? null, returnToStock: p.returnToStock },
-      reason: p.reason,
-      leakage: true
-    });
+    for (const c of componentsOf(ctx.db, line.id).filter((x) => x.status === "fired")) reduceLine(ctx, o, loadFiredLine(ctx, o, c.id), p.newQty * c.qtyPer, p.reason, p.returnToStock);
+    const slip = reduceLine(ctx, o, line, p.newQty, p.reason, p.returnToStock);
     reopenIfBilled(ctx, o);
     emitTableState(ctx, o.table_id);
     return { result: { orderItemId: line.id, qty: p.newQty, kotId: slip?.id ?? null, kotNo: slip?.kotNo ?? null } };
@@ -87009,7 +87617,7 @@ var openCounterOrder = defineCommand({
       });
     }
     const blank = (v) => v && v.trim() ? v.trim() : null;
-    const name4 = blank(p.customerName);
+    const name5 = blank(p.customerName);
     const phone2 = blank(p.customerPhone);
     const address = p.type === "delivery" ? blank(p.address) : null;
     const ticketNo = nextCounter(db, `ticket:${ctx.businessDate}`);
@@ -87017,7 +87625,7 @@ var openCounterOrder = defineCommand({
       `INSERT INTO "order" (id, business_date, table_id, type, covers, captain_id, customer_name, customer_phone, delivery_address, ticket_no,
                             state, version, opened_at, opened_by)
        VALUES (?, ?, NULL, ?, NULL, NULL, ?, ?, ?, ?, 'open', 1, ?, ?)`
-    ).run(orderId, ctx.businessDate, p.type, name4, phone2, address, ticketNo, ctx.nowIso, ctx.actor.userId);
+    ).run(orderId, ctx.businessDate, p.type, name5, phone2, address, ticketNo, ctx.nowIso, ctx.actor.userId);
     ctx.audit({
       entity: "order",
       entityId: orderId,
@@ -87025,7 +87633,7 @@ var openCounterOrder = defineCommand({
       after: {
         type: p.type,
         ticketNo,
-        customerName: name4,
+        customerName: name5,
         customerPhone: phone2,
         address
       }
@@ -87140,8 +87748,8 @@ function pollPairingRequest(db, requestId, secret, now) {
     const token = randomBytes4(32).toString("base64url");
     db.prepare("UPDATE device SET token_hash = ? WHERE id = ?").run(deviceTokenHash(token), r.device_id);
     db.prepare(`UPDATE pairing_request SET status = 'delivered' WHERE id = ?`).run(requestId);
-    const name4 = db.prepare("SELECT name FROM device WHERE id = ?").pluck().get(r.device_id);
-    return { status: "paired", deviceId: r.device_id, deviceName: name4, deviceToken: token };
+    const name5 = db.prepare("SELECT name FROM device WHERE id = ?").pluck().get(r.device_id);
+    return { status: "paired", deviceId: r.device_id, deviceName: name5, deviceToken: token };
   }).immediate();
 }
 function touchDevice(db, deviceId, now) {
@@ -87197,12 +87805,12 @@ var pairDevice = defineCommand({
     refuseOverSeats(ctx, req.kind);
     const approver = ctx.approve({ right: "admin" }, "Pairing a device needs a manager PIN.");
     const deviceId = newId();
-    const name4 = p.name ?? req.device_name;
-    db.prepare("INSERT INTO device (id, name, kind, paired_at) VALUES (?, ?, ?, ?)").run(deviceId, name4, req.kind, ctx.nowIso);
+    const name5 = p.name ?? req.device_name;
+    db.prepare("INSERT INTO device (id, name, kind, paired_at) VALUES (?, ?, ?, ?)").run(deviceId, name5, req.kind, ctx.nowIso);
     db.prepare(`UPDATE pairing_request SET status = 'approved', approved_by = ?, approved_at = ?, device_id = ? WHERE id = ?`).run(approver, ctx.nowIso, deviceId, req.id);
-    ctx.audit({ entity: "device", entityId: deviceId, action: "device.pair", after: { name: name4, kind: req.kind, remoteAddr: req.remote_addr } });
-    ctx.emit("system", "device.paired", { deviceId, name: name4 });
-    return { result: { deviceId, name: name4, kind: req.kind } };
+    ctx.audit({ entity: "device", entityId: deviceId, action: "device.pair", after: { name: name5, kind: req.kind, remoteAddr: req.remote_addr } });
+    ctx.emit("system", "device.paired", { deviceId, name: name5 });
+    return { result: { deviceId, name: name5, kind: req.kind } };
   }
 });
 
@@ -87474,12 +88082,15 @@ var updateHeldItem = defineCommand({
     const o = order;
     requireEditable(o);
     const before = requireHeldItem(ctx, o.id, p.orderItemId);
+    refuseComponent(ctx.db, p.orderItemId, "change");
     const beforeAddons = ctx.db.prepare("SELECT addon_id, qty FROM order_item_addon WHERE order_item_id = ?").all(p.orderItemId);
     const qty3 = p.qty ?? before.qty;
     const note3 = p.note === void 0 ? before.note : p.note;
     const course2 = p.course ?? before.course;
     ctx.db.prepare("UPDATE order_item SET qty = ?, note = ?, course = ? WHERE id = ?").run(qty3, note3, course2, p.orderItemId);
     if (p.addons) writeAddons(ctx.db, p.orderItemId, priceAddons(ctx.db, before.item_id, p.addons));
+    const scale = ctx.db.prepare("UPDATE order_item SET qty = ?, course = ?, note = ? WHERE id = ?");
+    for (const c of componentsOf(ctx.db, p.orderItemId)) scale.run(qty3 * c.qtyPer, course2, note3, c.id);
     ctx.audit({
       entity: "order_item",
       entityId: p.orderItemId,
@@ -87502,6 +88113,11 @@ var removeHeldItem = defineCommand({
     const o = order;
     requireEditable(o);
     const item = requireHeldItem(ctx, o.id, p.orderItemId);
+    refuseComponent(ctx.db, p.orderItemId, "remove");
+    for (const c of componentsOf(ctx.db, p.orderItemId)) {
+      ctx.db.prepare("DELETE FROM order_item_combo WHERE order_item_id = ?").run(c.id);
+      ctx.db.prepare("DELETE FROM order_item WHERE id = ?").run(c.id);
+    }
     const addons = ctx.db.prepare("SELECT addon_id, name_snapshot, qty, price_paise FROM order_item_addon WHERE order_item_id = ?").all(p.orderItemId);
     ctx.db.prepare("DELETE FROM order_item_addon WHERE order_item_id = ?").run(p.orderItemId);
     ctx.db.prepare("DELETE FROM order_item WHERE id = ?").run(p.orderItemId);
@@ -87609,6 +88225,7 @@ var setConfig = defineCommand({
     }
     if (changed["kds.enabled"] === true && ensureDefaultKitchen(ctx)) changed["kot.default_station_id"] = getConfig(ctx.db)["kot.default_station_id"];
     if (Object.keys(changed).length > 0) ctx.emit("system", "config.changed", { keys: Object.keys(changed) });
+    if ("reservation.holdMin" in changed || "reservation.graceMin" in changed) bookingsChanged(ctx, { config: true });
     return { result: { changed: Object.keys(changed) } };
   }
 });
@@ -87717,9 +88334,16 @@ var transferItems = defineCommand({
     const to = loadOrder(ctx, p.toOrderId);
     requireLive(to, `The order on ${tableLabel(ctx, to.table_id)}`);
     const { db } = ctx;
-    const rows = db.prepare(`SELECT id, status, station_id, qty, name_snapshot AS name, course, note FROM order_item WHERE order_id = ? AND id IN (SELECT value FROM json_each(?))`).all(from.id, JSON.stringify(p.itemIds));
-    if (rows.length !== p.itemIds.length) {
-      const missing = p.itemIds.filter((id) => !rows.some((r) => r.id === id));
+    const ids = /* @__PURE__ */ new Set();
+    for (const id of p.itemIds) {
+      const parent = comboParentOf(db, id) ?? id;
+      ids.add(parent);
+      for (const c of componentsOf(db, parent)) if (c.status !== "cancelled") ids.add(c.id);
+    }
+    const itemIds = [...ids];
+    const rows = db.prepare(`SELECT id, status, station_id, qty, name_snapshot AS name, course, note FROM order_item WHERE order_id = ? AND id IN (SELECT value FROM json_each(?))`).all(from.id, JSON.stringify(itemIds));
+    if (rows.length !== itemIds.length) {
+      const missing = itemIds.filter((id) => !rows.some((r) => r.id === id));
       throw new PosError("NOT_FOUND", "Some items are not on this order.", { orderItemIds: missing });
     }
     const cancelled = rows.filter((r) => r.status === "cancelled");
@@ -87849,7 +88473,8 @@ var splitBill = defineCommand({
             qty: it.qty,
             unitPricePaise: it.unitPricePaise,
             amountPaise: it.unitPricePaise * it.qty,
-            addons: it.addons.map((a) => ({ name: a.name, qty: a.qty, amountPaise: a.pricePaise * a.qty }))
+            addons: it.addons.map((a) => ({ name: a.name, qty: a.qty, amountPaise: a.pricePaise * a.qty })),
+            ...it.includes ? { includes: it.includes } : {}
           }
         );
       });
@@ -87994,6 +88619,7 @@ var upsertCategory = defineCommand({
     const after = { id: p.id, name: p.name, parent_id: p.parentId, station_id: p.stationId, sort: p.sort };
     const before = upsertById(ctx.db, "category", after);
     auditUpsert(ctx, "category", p.id, before, after);
+    saveTimes(ctx, "category", p.id, p.times);
     menuChanged(ctx);
     return { result: { id: p.id, created: !before } };
   }
@@ -88043,6 +88669,12 @@ var upsertMenuItem = defineCommand({
     const link = db.prepare("INSERT INTO item_addon_group (item_id, group_id) VALUES (?, ?)");
     for (const id of groupIds) link.run(p.id, id);
     auditUpsert(ctx, "menu_item", p.id, before, { ...row, variants: p.variants, addonGroupIds: groupIds });
+    saveTimes(ctx, "item", p.id, p.times);
+    const hasVariants = db.prepare("SELECT 1 FROM variant WHERE item_id = ? LIMIT 1").get(p.id) !== void 0;
+    saveCombo(ctx, p.id, p.combo, { variants: hasVariants, addonGroups: groupIds.length > 0 });
+    if (p.combo === void 0 && (hasVariants || groupIds.length) && db.prepare("SELECT 1 FROM combo_group WHERE combo_item_id = ? LIMIT 1").get(p.id)) {
+      throw new PosError("VALIDATION", hasVariants ? "A combo has one price: it cannot have options (sizes)." : "A combo cannot have add-on groups.", { itemId: p.id });
+    }
     menuChanged(ctx, [p.id]);
     return { result: { id: p.id, created: !before } };
   }
@@ -88154,6 +88786,52 @@ var upsertStation = defineCommand({
     auditUpsert(ctx, "station", p.id, before && { ...before, printer_ids: JSON.stringify(beforeLinks) }, { ...row, printerIds });
     menuChanged(ctx);
     return { result: { id: p.id, created: !before } };
+  }
+});
+
+// src/commands/set-item-stations.ts
+var setItemStations = defineCommand({
+  type: "SetItemStations",
+  schema: setItemStationsSchema,
+  right: "admin",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const { db } = ctx;
+    requireRef(db, "station", p.stationId, "stationId");
+    const ids = [...new Set(p.itemIds)];
+    const get = db.prepare("SELECT station_id FROM menu_item WHERE id = ?").pluck();
+    const before = {};
+    for (const id of ids) {
+      const row = get.get(id);
+      if (row === void 0) throw new PosError("NOT_FOUND", "One of the dishes does not exist.", { field: "itemIds", id });
+      if (row !== p.stationId) before[id] = row;
+    }
+    const changed = Object.keys(before);
+    const set2 = db.prepare("UPDATE menu_item SET station_id = ? WHERE id = ?");
+    for (const id of changed) set2.run(p.stationId, id);
+    if (changed.length) {
+      ctx.audit({ entity: "menu_item", entityId: changed[0], action: "menu_item.stations", before, after: { stationId: p.stationId, itemIds: changed } });
+      menuChanged(ctx, changed);
+    }
+    return { result: { changed: changed.length } };
+  }
+});
+
+// src/commands/set-channel-selling.ts
+var setChannelSelling = defineCommand({
+  type: "SetChannelSelling",
+  schema: setChannelSellingSchema,
+  right: "menu.stock",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const settings = getConfig(ctx.db)["online.settings"];
+    if (settings.channels[p.channel] === p.on) return { result: { channel: p.channel, on: p.on, changed: false } };
+    setConfigValue(ctx.db, "online.settings", { ...settings, channels: { ...settings.channels, [p.channel]: p.on } });
+    ctx.audit({ entity: "config", entityId: "online.settings", action: "online.channel", before: { channel: p.channel, on: !p.on }, after: { channel: p.channel, on: p.on } });
+    ctx.emit("system", "config.changed", { keys: ["online.settings"] });
+    return { result: { channel: p.channel, on: p.on, changed: true } };
   }
 });
 
@@ -88272,6 +88950,8 @@ var coreHandlers = [
   upsertTable,
   upsertPrinter,
   upsertStation,
+  setItemStations,
+  setChannelSelling,
   upsertCategory,
   upsertAddonGroup,
   upsertMenuItem,
@@ -88358,7 +89038,8 @@ var coreHandlers = [
   openDrawer,
   dayEnd,
   startDay,
-  printZReport
+  printZReport,
+  printSalesReport
 ];
 var commandRegistry = createRegistry(coreHandlers);
 
@@ -88403,19 +89084,19 @@ function checkPackage(dir, posVersion, trustKeys = ADDON_TRUST_KEYS) {
   }
   const files = /* @__PURE__ */ new Map();
   let total = 0;
-  for (const [name4, expected] of Object.entries(manifest.files)) {
-    const file2 = path6.join(dir, ...name4.split("/"));
+  for (const [name5, expected] of Object.entries(manifest.files)) {
+    const file2 = path6.join(dir, ...name5.split("/"));
     let bytes;
     try {
-      if (statSync2(file2).size > MAX_FILE) throw new Error(`${name4} is too large.`);
+      if (statSync2(file2).size > MAX_FILE) throw new Error(`${name5} is too large.`);
       bytes = readFileSync4(file2);
     } catch (e) {
-      throw new Error(e instanceof Error && e.message.endsWith("too large.") ? e.message : `${name4} is missing.`, { cause: e });
+      throw new Error(e instanceof Error && e.message.endsWith("too large.") ? e.message : `${name5} is missing.`, { cause: e });
     }
     total += bytes.length;
     if (total > MAX_TOTAL) throw new Error("The add-on is too large.");
-    if (sha256(bytes) !== expected) throw new Error(`${name4} was changed after it was signed.`);
-    files.set(name4, bytes);
+    if (sha256(bytes) !== expected) throw new Error(`${name5} was changed after it was signed.`);
+    files.set(name5, bytes);
   }
   return { manifest, files };
 }
@@ -88449,9 +89130,9 @@ function statements(sql) {
   if (cur.trim()) out.push(cur.trim());
   return out;
 }
-var name3 = (s) => s.replace(/^["`[]|["`\]]$/g, "").toLowerCase();
+var name4 = (s) => s.replace(/^["`[]|["`\]]$/g, "").toLowerCase();
 function sqlProblem(id, sql) {
-  const own2 = (t) => name3(t).startsWith(`${id}_`);
+  const own2 = (t) => name4(t).startsWith(`${id}_`);
   const list = statements(sql);
   if (list.length === 0) return "The database step is empty.";
   for (const st of list) {
@@ -88638,9 +89319,9 @@ function register(a, set2, o) {
   const steps = [];
   const dataDir = path7.join(o.dataDir, "addons-data", m.id);
   const nodeRequire = createRequire2(import.meta.url);
-  const safeRequire = (name4) => {
-    const bare = name4.startsWith("node:") ? name4.slice(5) : name4;
-    if (!builtinModules.includes(bare)) throw new Error(`An add-on may use Node built-in modules only (it asked for "${name4}").`);
+  const safeRequire = (name5) => {
+    const bare = name5.startsWith("node:") ? name5.slice(5) : name5;
+    if (!builtinModules.includes(bare)) throw new Error(`An add-on may use Node built-in modules only (it asked for "${name5}").`);
     return nodeRequire(`node:${bare}`);
   };
   const execute = (type, payload, opts) => set2.rt().execute(
@@ -88864,8 +89545,8 @@ function addonRoutes(app, deps) {
   };
   app.get("/a/:id/_pkg/manifest.json", (req, reply) => {
     const a = byId(req.params.id);
-    const { id, name: name4, version: version2, minPosVersion, commandPrefix, description, rights, keyId, files, signature } = a.manifest;
-    void reply.header("cache-control", "no-cache").send({ id, name: name4, version: version2, minPosVersion, commandPrefix, description, rights, keyId, files, signature });
+    const { id, name: name5, version: version2, minPosVersion, commandPrefix, description, rights, keyId, files, signature } = a.manifest;
+    void reply.header("cache-control", "no-cache").send({ id, name: name5, version: version2, minPosVersion, commandPrefix, description, rights, keyId, files, signature });
     return reply;
   });
   app.get("/a/:id/_pkg/ui/:file", (req, reply) => {
@@ -89229,7 +89910,7 @@ var AgentBroker = class {
     for (const id of [...this.pending.keys(), ...this.waiters.keys()]) this.drop(id, "The server is stopping.");
   }
 };
-var offline = (name4) => `The print agent "${name4}" is offline. Check that its PC is on and connected.`;
+var offline = (name5) => `The print agent "${name5}" is offline. Check that its PC is on and connected.`;
 
 // src/routes/print-agent.ts
 import { createHash as createHash10 } from "node:crypto";
@@ -89285,14 +89966,14 @@ function usbDevices(db, usb, windows) {
   const out = [];
   for (const u of usb) {
     const generic = /^usb (printing support|printer)$/i.test(u.name);
-    const name4 = generic ? u.vendor ? `${u.vendor.split(" (")[0]} USB printer` : "USB receipt printer" : u.name;
+    const name5 = generic ? u.vendor ? `${u.vendor.split(" (")[0]} USB printer` : "USB receipt printer" : u.name;
     const p = find("usbdirect", u.id);
     out.push({
       key: `usbdirect:${u.id}`,
       transport: "usbdirect",
       device: u.id,
       windowsName: null,
-      name: name4.slice(0, 80),
+      name: name5.slice(0, 80),
       detail: usbDetail(u),
       widthMm: guessWidth(u.name),
       printerId: p?.id ?? null,
@@ -89368,10 +90049,10 @@ function parseNominatim(body2) {
   for (const r of body2) {
     const lat = Number(r?.lat);
     const lng = Number(r?.lon);
-    const name4 = typeof r?.display_name === "string" ? r.display_name.replace(/, India$/, "").slice(0, 200) : "";
-    if (!name4 || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < 6 || lat > 38 || lng < 68 || lng > 98) continue;
-    if (out.some((p) => p.name === name4)) continue;
-    out.push({ name: name4, lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 });
+    const name5 = typeof r?.display_name === "string" ? r.display_name.replace(/, India$/, "").slice(0, 200) : "";
+    if (!name5 || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < 6 || lat > 38 || lng < 68 || lng > 98) continue;
+    if (out.some((p) => p.name === name5)) continue;
+    out.push({ name: name5, lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 });
   }
   return out;
 }
@@ -90299,6 +90980,9 @@ var group = (rows, key) => {
   return m;
 };
 function getAdminCatalog(db) {
+  const catTimes = timesByRef(db, "category");
+  const itemTimes2 = timesByRef(db, "item");
+  const combos = combosByItem(db);
   const links = group(db.prepare("SELECT station_id, printer_id FROM station_printer ORDER BY printer_id").all(), (r) => r.station_id);
   const addons = group(
     db.prepare("SELECT id, group_id, name, price_paise FROM addon ORDER BY rowid").all(),
@@ -90339,7 +91023,7 @@ function getAdminCatalog(db) {
       printerIds: (links.get(s.id) ?? []).map((l) => l.printer_id)
     })),
     categories: db.prepare("SELECT * FROM category ORDER BY sort, name COLLATE NOCASE").all().map(
-      (c) => ({ id: c.id, name: c.name, parentId: c.parent_id, stationId: c.station_id, sort: c.sort ?? 0 })
+      (c) => ({ id: c.id, name: c.name, parentId: c.parent_id, stationId: c.station_id, sort: c.sort ?? 0, times: catTimes.get(c.id) ?? null })
     ),
     addonGroups: db.prepare("SELECT * FROM addon_group ORDER BY name COLLATE NOCASE").all().map(
       (g) => ({
@@ -90361,6 +91045,8 @@ function getAdminCatalog(db) {
       hsnSac: i.hsn_sac,
       stationId: i.station_id,
       available: i.available === 1,
+      times: itemTimes2.get(i.id) ?? null,
+      combo: combos.get(i.id) ?? null,
       active: i.active === 1,
       sort: i.sort ?? 0,
       variants: (variants.get(i.id) ?? []).map((v) => ({ id: v.id, name: v.name, pricePaise: v.price_paise, sort: v.sort ?? 0 })),
@@ -90619,25 +91305,6 @@ function couponRoutes(app, deps) {
   });
 }
 
-// src/queries/day.ts
-function dayStatus(db) {
-  const businessDate = currentBusinessDate(db);
-  const row = businessDate ? db.prepare("SELECT amount_paise, at FROM cash_movement WHERE business_date = ? AND kind = 'opening' ORDER BY at LIMIT 1").get(businessDate) : void 0;
-  return { businessDate, started: !!row, openingCashPaise: row?.amount_paise ?? null, startedAt: row?.at ?? null };
-}
-function zReportPreview(db, cashCountedPaise, timeZone, now) {
-  const businessDate = currentBusinessDate(db) ?? "";
-  const cfg = getConfig(db);
-  const when = printedDateTime(now, timeZone);
-  const z2 = buildZReport(db, businessDate, cashCountedPaise, cfg["outlet.name"], `${when.date} ${when.time}`);
-  return renderZReport(z2, { paper: billPrinter(db, cfg)?.paper ?? 80 }).preview;
-}
-function closedZReportText(db, businessDate) {
-  const json3 = db.prepare("SELECT z_report_json FROM business_day WHERE date = ? AND closed_at IS NOT NULL").pluck().get(businessDate);
-  if (!json3) return null;
-  return renderZReport(JSON.parse(json3), { paper: billPrinter(db, getConfig(db))?.paper ?? 80 }).preview;
-}
-
 // src/routes/cashier.ts
 var dateQuery = external_exports.object({ date: external_exports.iso.date().optional() }).strict();
 function cashierRoutes(app, deps) {
@@ -90745,7 +91412,7 @@ var params = (c) => ({ from: c.from, to: c.to });
 var BILL_NO = `(SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1)`;
 var TABLE = `COALESCE((SELECT t.label FROM dining_table t WHERE t.id = o.table_id), CASE o.type WHEN 'delivery' THEN 'Delivery' ELSE 'Takeaway' END || COALESCE(' #' || o.ticket_no, ''))`;
 var rate = (bp) => `${Math.trunc(bp / 100)}${bp % 100 ? `.${String(bp % 100).padStart(2, "0").replace(/0$/, "")}` : ""}%`;
-var avg = (total, count) => count > 0 ? roundHalfUp(total, count) : 0;
+var avg2 = (total, count) => count > 0 ? roundHalfUp(total, count) : 0;
 var local = (c, iso) => {
   if (!iso) return "";
   const s = isoInZone(new Date(iso), c.timeZone);
@@ -90804,8 +91471,8 @@ var daily = {
       summary: [
         { label: "Net sales", value: n(totals.net), type: "money" },
         { label: "Bills", value: n(totals.bills), type: "int" },
-        { label: "Average bill", value: avg(n(totals.net), n(totals.bills)), type: "money" },
-        { label: "Per cover", value: avg(n(totals.net), n(totals.covers)), type: "money" }
+        { label: "Average bill", value: avg2(n(totals.net), n(totals.bills)), type: "money" },
+        { label: "Per cover", value: avg2(n(totals.net), n(totals.covers)), type: "money" }
       ]
     };
   }
@@ -90813,7 +91480,7 @@ var daily = {
 var ITEM_LINES = `SELECT oi.item_id, oi.name_snapshot AS name, COALESCE(c.name, 'Other') AS category, oi.qty,
          oi.qty * oi.unit_price_paise + COALESCE((SELECT sum(a.qty * a.price_paise) FROM order_item_addon a WHERE a.order_item_id = oi.id), 0) AS amount
        FROM order_item oi JOIN "order" o ON o.id = oi.order_id LEFT JOIN menu_item mi ON mi.id = oi.item_id LEFT JOIN category c ON c.id = mi.category_id
-       WHERE ${IN_RANGE} AND o.state = 'settled' AND oi.status = 'fired'`;
+       WHERE ${IN_RANGE} AND o.state = 'settled' AND oi.status = 'fired' AND oi.id NOT IN (SELECT order_item_id FROM order_item_combo)`;
 var items = {
   key: "items",
   title: "Item-wise sales",
@@ -90851,10 +91518,10 @@ var areas = {
        FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN dining_table t ON t.id = o.table_id LEFT JOIN area a ON a.id = t.area_id
        WHERE ${IN_RANGE} AND b.state = 'settled' GROUP BY a.id ORDER BY net DESC`,
       params(c)
-    ).map((r) => ({ ...r, perCover: avg(n(r.net), n(r.covers)) }));
+    ).map((r) => ({ ...r, perCover: avg2(n(r.net), n(r.covers)) }));
     const columns = [col("area", "Area"), col("bills", "Bills", "int"), col("covers", "Covers", "int"), col("net", "Net sales", "money"), col("perCover", "Per cover", "money")];
     const totals = totalsOf(columns, rows);
-    totals.perCover = avg(n(totals.net), n(totals.covers));
+    totals.perCover = avg2(n(totals.net), n(totals.covers));
     return { columns, rows, totals, summary: [] };
   }
 };
@@ -90919,7 +91586,7 @@ var gst = {
     };
   }
 };
-var MODE2 = { cash: "Cash", card: "Card", upi: "UPI", due: "Due (pay later)", complimentary: "Complimentary", other: "Other", online: "Online (website / app)" };
+var MODE3 = { cash: "Cash", card: "Card", upi: "UPI", due: "Due (pay later)", complimentary: "Complimentary", other: "Other", online: "Online (website / app)" };
 var payments = {
   key: "payments",
   title: "Payment modes",
@@ -90931,7 +91598,7 @@ var payments = {
       `SELECT p.mode, count(*) AS payments, sum(p.amount_paise) AS amount FROM payment p JOIN bill b ON b.id = p.bill_id JOIN "order" o ON o.id = b.order_id
        WHERE ${IN_RANGE} AND b.state = 'settled' GROUP BY p.mode ORDER BY amount DESC`,
       params(c)
-    ).map((r) => ({ ...r, mode: MODE2[String(r.mode)] ?? String(r.mode) }));
+    ).map((r) => ({ ...r, mode: MODE3[String(r.mode)] ?? String(r.mode) }));
     const columns = [col("mode", "Mode"), col("payments", "Payments", "int"), col("amount", "Amount", "money")];
     return { columns, rows, totals: totalsOf(columns, rows), summary: [] };
   }
@@ -91112,7 +91779,7 @@ var captains = {
       `SELECT COALESCE(u.name, 'No captain') AS captain, count(*) AS orders, coalesce(sum(o.covers), 0) AS covers,
               sum((SELECT coalesce(sum(b.total_paise), 0) FROM bill b WHERE b.order_id = o.id AND b.state = 'settled')) AS net,
               sum((SELECT count(*) FROM bill b WHERE b.order_id = o.id AND b.state = 'settled')) AS bills,
-              sum((SELECT coalesce(sum(oi.qty), 0) FROM order_item oi WHERE oi.order_id = o.id AND oi.status = 'fired')) AS dishes,
+              sum((SELECT coalesce(sum(oi.qty), 0) FROM order_item oi WHERE oi.order_id = o.id AND oi.status = 'fired' AND oi.id NOT IN (SELECT parent_id FROM order_item_combo))) AS dishes,
               CAST(round(avg((julianday(o.closed_at) - julianday(o.opened_at)) * 1440)) AS INTEGER) AS minutes,
               sum((SELECT count(*) FROM kot k WHERE k.order_id = o.id AND k.kind IN ('modify', 'cancel'))) AS changes
        FROM "order" o LEFT JOIN app_user u ON u.id = o.captain_id
@@ -91121,8 +91788,8 @@ var captains = {
       params(c)
     ).map(({ bills, ...r }) => ({
       ...r,
-      perCover: avg(n(r.net), n(r.covers)),
-      avgBill: avg(n(r.net), n(bills)),
+      perCover: avg2(n(r.net), n(r.covers)),
+      avgBill: avg2(n(r.net), n(bills)),
       bills: n(bills),
       minutes: r.minutes === null ? "" : `${n(r.minutes)} min`
     }));
@@ -91138,8 +91805,8 @@ var captains = {
       col("changes", "Changes after KOT", "int")
     ];
     const totals = totalsOf(columns, rows);
-    totals.perCover = avg(n(totals.net), n(totals.covers));
-    totals.avgBill = avg(n(totals.net), rows.reduce((s, r) => s + n(r.bills), 0));
+    totals.perCover = avg2(n(totals.net), n(totals.covers));
+    totals.avgBill = avg2(n(totals.net), rows.reduce((s, r) => s + n(r.bills), 0));
     const named = rows.filter((r) => r.captain !== "No captain");
     const top = named[0];
     return {
@@ -91425,6 +92092,17 @@ function reportRoutes(app, deps) {
     requireRight(db, req, "reports.view", now());
     return reply.headers(noStore).send({ reports: REPORTS, businessDate: currentBusinessDate(db) });
   });
+  app.get("/v1/reports/dsr", (req, reply) => {
+    requireRight(db, req, "reports.view", now());
+    const q = rangeQuery.safeParse(req.query);
+    if (!q.success) throw new PosError("VALIDATION", "Use from and to (YYYY-MM-DD).");
+    const today = currentBusinessDate(db) ?? "";
+    const from = q.data.from ?? today;
+    const to = q.data.to ?? from;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) throw new PosError("VALIDATION", "Use from and to (YYYY-MM-DD), from not after to.");
+    const z2 = salesReportFor(db, from, to, timeZone, now());
+    return reply.headers(noStore).send({ from, to, report: z2, text: renderZReport(z2, { paper: 80 }).preview });
+  });
   app.get("/v1/reports/:key", (req, reply) => {
     requireRight(db, req, "reports.view", now());
     const q = rangeQuery.safeParse(req.query);
@@ -91471,23 +92149,23 @@ var TYPES3 = {
   ".map": "application/json; charset=utf-8"
 };
 var CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; font-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'";
-function defaultWebDir(name4) {
+function defaultWebDir(name5) {
   const here = path9.dirname(fileURLToPath2(import.meta.url));
-  if (IS_BUNDLED) return path9.join(here, "web", name4);
-  return name4 === "pos" ? path9.resolve(here, "..", "..", "..", "desktop", "dist-renderer") : path9.resolve(here, "..", "..", "..", name4, "dist");
+  if (IS_BUNDLED) return path9.join(here, "web", name5);
+  return name5 === "pos" ? path9.resolve(here, "..", "..", "..", "desktop", "dist-renderer") : path9.resolve(here, "..", "..", "..", name5, "dist");
 }
 var isWebAppPath = (url2) => ["captain", "kds", "pos"].some((n2) => url2 === `/${n2}` || url2.startsWith(`/${n2}/`));
-function webAppRoutes(app, name4, dir) {
-  const prefix = `/${name4}`;
+function webAppRoutes(app, name5, dir) {
+  const prefix = `/${name5}`;
   const send = (reply, file2, cache) => reply.header("content-type", TYPES3[path9.extname(file2).toLowerCase()] ?? "application/octet-stream").header("cache-control", cache).header("content-security-policy", CSP).header("x-content-type-options", "nosniff").header("referrer-policy", "no-referrer").send(readFileSync6(file2));
   app.get(prefix, (_req, reply) => reply.redirect(`${prefix}/`));
   app.get(`${prefix}/*`, (req, reply) => {
     const index = path9.join(dir, "index.html");
     if (!existsSync3(index)) {
-      return reply.status(404).type("text/plain; charset=utf-8").send(`The ${name4} app is not built on this server (npm run build -w @dinepos/${name4 === "pos" ? "desktop" : name4}).`);
+      return reply.status(404).type("text/plain; charset=utf-8").send(`The ${name5} app is not built on this server (npm run build -w @dinepos/${name5 === "pos" ? "desktop" : name5}).`);
     }
     const rel = decodeURIComponent(req.params["*"] || "index.html");
-    if (name4 === "pos" && rel.startsWith("server.")) return reply.status(404).send();
+    if (name5 === "pos" && rel.startsWith("server.")) return reply.status(404).send();
     const file2 = path9.resolve(dir, rel);
     if (file2 !== dir && !file2.startsWith(dir + path9.sep)) return reply.status(404).send();
     if (existsSync3(file2) && statSync4(file2).isFile()) {
