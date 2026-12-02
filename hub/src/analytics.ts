@@ -59,7 +59,7 @@ const DAY_MS = 86_400_000;
 export const MAX_RANGE_DAYS = 366;
 const CACHE_MS = 30_000;
 const ORDER_TYPES = new Set(['dine_in', 'takeaway', 'delivery', 'counter']); // counter: a QSR counter sale
-const CHANNELS = new Set(['pos', 'website', 'app', 'swiggy', 'zomato']);
+const CHANNELS = new Set(['pos', 'website', 'app', 'swiggy', 'zomato', 'ownly']);
 
 const int = (v: unknown) => (typeof v === 'number' && Number.isSafeInteger(v) ? v : 0);
 const intOrNull = (v: unknown) => (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : null);

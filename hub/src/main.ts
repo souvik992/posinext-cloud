@@ -32,6 +32,7 @@ import { Hub } from './hub.ts';
 import { createHubServer } from './http.ts';
 import { smsFromEnv } from './sms.ts';
 import { UrbanPiper } from './urbanpiper.ts';
+import { Ownly } from './ownly.ts';
 import { HostedOutlets } from './hosted.ts';
 import { Monitor } from './monitor.ts';
 import { mailerFromEnv } from './mailer.ts';
@@ -55,6 +56,7 @@ if (process.env.HUB_SKIP_EMAIL_VERIFY === '1') log.warn('HUB_SKIP_EMAIL_VERIFY=1
 if (!process.env.HUB_ADMIN_KEY) log.warn('HUB_ADMIN_KEY is not set: store admin is disabled (use scripts/admin.ts on this machine)');
 else log.info('hub admin page: /admin');
 const urbanpiper = new UrbanPiper(hub, { log }); // Swiggy / Zomato (set up per store on the admin page)
+const ownly = new Ownly(hub, { apiBase: process.env.OWNLY_API_BASE_URL, publicBase: process.env.OWNLY_API_BASE_URL ? process.env.HUB_PUBLIC_URL : undefined, defaultImage: process.env.OWNLY_DEFAULT_IMAGE_URL });
 // P6-04: outlets with no main PC: their DinePOS server runs here, one per outlet, data in <HUB_DATA_DIR>/outlets
 const hosted = new HostedOutlets(hub, {
   serverEntry: process.env.HUB_OUTLET_SERVER ?? join(import.meta.dirname, '..', '..', 'outlet-server', 'server.mjs'),
@@ -74,11 +76,15 @@ const downloads = new Downloads(hub.db, { dir: join(dir, 'downloads'), githubTok
 const browserDemo = process.env.HUB_BROWSER_DEMO === '1' ? { seed: process.env.HUB_DEMO_SEED ?? join(outletServerDir, 'demo-seed.json'), max: Number(process.env.HUB_MAX_DEMOS ?? 10) || 10 } : undefined;
 // P8-09: the customer portal on its own address (HUB_PORTAL_DOMAIN; else any portal.<host>)
 const portal = process.env.HUB_PORTAL_DIR ? new Portal({ dir: process.env.HUB_PORTAL_DIR, hosts: (process.env.HUB_PORTAL_DOMAIN ?? '').split(',') }) : undefined;
-const server = createHubServer(hub, { downloads, ...(portal ? { portal } : {}), ...(browserDemo ? { demo: browserDemo } : {}), hosted, monitor, adminKey: process.env.HUB_ADMIN_KEY, publicUrl: process.env.HUB_PUBLIC_URL || undefined, deviceDomain: process.env.HUB_DEVICE_DOMAIN || undefined, extraDeviceDomains: (process.env.HUB_EXTRA_DOMAINS ?? '').split(',').filter((d) => d.trim()), urbanpiper, demoRequestTo: process.env.HUB_DEMO_REQUEST_TO || undefined, supportNotifyTo: process.env.HUB_SUPPORT_NOTIFY_TO || undefined,
+const server = createHubServer(hub, { downloads, ...(portal ? { portal } : {}), ...(browserDemo ? { demo: browserDemo } : {}), hosted, monitor, adminKey: process.env.HUB_ADMIN_KEY, publicUrl: process.env.HUB_PUBLIC_URL || undefined, deviceDomain: process.env.HUB_DEVICE_DOMAIN || undefined, extraDeviceDomains: (process.env.HUB_EXTRA_DOMAINS ?? '').split(',').filter((d) => d.trim()), urbanpiper, ownly, demoRequestTo: process.env.HUB_DEMO_REQUEST_TO || undefined, supportNotifyTo: process.env.HUB_SUPPORT_NOTIFY_TO || undefined,
   ...(process.env.HUB_IMAP_HOST && process.env.HUB_IMAP_USER && process.env.HUB_IMAP_PASS
     ? { supportMailbox: { host: process.env.HUB_IMAP_HOST, port: Number(process.env.HUB_IMAP_PORT) || 993, user: process.env.HUB_IMAP_USER, pass: process.env.HUB_IMAP_PASS } } : {}),
   log });
-const sweeper = setInterval(() => { try { hub.sweep(); } catch (e) { log.warn('sweep failed', String(e)); } void urbanpiper.pump().catch((e) => log.warn('urbanpiper outbox failed', String(e))); }, 5000);
+const sweeper = setInterval(() => {
+  try { hub.sweep(); } catch (e) { log.warn('sweep failed', String(e)); }
+  void urbanpiper.pump().catch((e) => log.warn('urbanpiper outbox failed', String(e)));
+  void ownly.pump().catch((e) => log.warn('ownly sync failed', String(e)));
+}, 5000);
 // P7-04: browser demos past their 72 hours are stopped and deleted
 const demoSweeper = setInterval(() => void server.demos?.sweep().catch((e) => log.warn('demo sweep failed', String(e))), 60_000);
 demoSweeper.unref();

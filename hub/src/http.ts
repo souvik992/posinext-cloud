@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { Hub, HubError, RESERVED_SLUGS } from './hub.ts';
 import { UrbanPiper } from './urbanpiper.ts';
+import { Ownly } from './ownly.ts';
 import { Brands } from './brands.ts';
 import { GuestRelay, GUEST_CSP } from './relay.ts';
 import { REQUEST_HEADERS, Tunnels } from './tunnel.ts';
@@ -40,6 +41,7 @@ export interface HttpOptions {
   publicUrl?: string;
   /** Swiggy / Zomato through UrbanPiper. Not given: one is made here (it listens to the hub; make only one per hub). */
   urbanpiper?: UrbanPiper;
+  ownly?: Ownly;
   /** DinePOS add-on guest pages relayed to the store's POS (P5-03). Not given: one is made here. */
   relay?: GuestRelay;
   /**
@@ -142,6 +144,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   const heartbeat = o.heartbeatMs ?? 15_000;
 
   const up = o.urbanpiper ?? new UrbanPiper(hub);
+  const ownly = o.ownly ?? new Ownly(hub);
   const relay = o.relay ?? new GuestRelay(hub);
   const tunnels = o.tunnels ?? new Tunnels();
   const deviceDomain = (o.deviceDomain ?? (o.publicUrl ? new URL(o.publicUrl).hostname : '')).toLowerCase();
@@ -536,12 +539,27 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('POST', '/v1/admin/stores/:slug/urbanpiper/store', (c) => { admin(c); return up.pushStore(c.params.slug!); });
   add('POST', '/v1/admin/stores/:slug/urbanpiper/menu', (c) => { admin(c); return up.pushMenu(c.params.slug!, base(c)); });
   add('POST', '/v1/urbanpiper/:bizId', (c) => up.webhook(c.params.bizId!, c.req.headers, c.body), { maxBody: 2 * 1024 * 1024 });
+  add('GET', '/v1/admin/stores/:slug/ownly', (c) => { admin(c); return ownly.view(c.params.slug!); });
+  add('PUT', '/v1/admin/stores/:slug/ownly', (c) => { admin(c); return ownly.save(c.params.slug!, c.body); });
+  add('POST', '/v1/admin/stores/:slug/ownly/menu', (c) => { admin(c); return ownly.republish(c.params.slug!); });
+  add('POST', '/v1/ownly-menu-result/:token', (c) => ownly.callback(c.params.token!, c.body), { maxBody: 256 * 1024 });
+  for (const kind of ['order', 'order-status', 'rider-status'] as const) {
+    const receive = (c: Ctx) => ownly.webhook(c.params.slug!, kind, c.req.headers.key, c.body);
+    add('POST', `/v1/ownly/:slug/api/v1/${kind}`, receive, { maxBody: kind === 'order' ? 2 * 1024 * 1024 : 64 * 1024 });
+    if (kind === 'order') add('POST', '/v1/ownly/:slug/api/v1/order/', receive, { maxBody: 2 * 1024 * 1024 });
+  }
 
   // ---- POS
   add('POST', '/v1/pos/pair', (c) => { pairLimit(c.ip); const b = c.body as { code?: string; deviceName?: string }; return hub.pair(String(b?.code ?? ''), String(b?.deviceName ?? 'POS')); });
   add('PUT', '/v1/pos/menu', (c) => hub.publishMenu(device(c), c.body as PublishedMenu), { maxBody: 4 * 1024 * 1024 });
-  add('PUT', '/v1/pos/status', (c) => hub.setStatus(device(c), c.body as { accepting: boolean; reason?: string }));
+  add('PUT', '/v1/pos/status', (c) => {
+    const dev = device(c);
+    const result = hub.setStatus(dev, c.body as { accepting: boolean; reason?: string });
+    const ownlyStatus = ownly.posStatus(dev.storeId);
+    return ownlyStatus ? { ...result, ownly: ownlyStatus } : result;
+  });
   add('GET', '/v1/pos/orders', (c) => hub.openOrders(device(c)));
+  add('GET', '/v1/pos/orders/:id/ownly-contact', (c) => ownly.contact(device(c).storeId, c.params.id!, c.query.get('to')));
   add('POST', '/v1/pos/sync/batches', (c) => hub.sync.receive(device(c), c.body), { maxBody: 4 * 1024 * 1024 }); // DinePOS sales sync
   add('GET', '/v1/pos/licence', (c) => hub.sync.licence(device(c)));
   add('PUT', '/v1/pos/inventory', (c) => hub.inventory.putStock(device(c), c.body), { maxBody: 2 * 1024 * 1024 }); // the outlet's stock list as it is now
