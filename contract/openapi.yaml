@@ -255,6 +255,6 @@ components:
       properties:
         acceptMode: { enum: [manual, auto] }
         acceptTimeoutMin: { type: integer, minimum: 2, maximum: 15, default: 5 }
-        channels: { type: object, properties: { app: { type: boolean }, website: { type: boolean }, swiggy: { type: boolean }, zomato: { type: boolean } } }
+        channels: { type: object, properties: { app: { type: boolean }, website: { type: boolean }, swiggy: { type: boolean }, zomato: { type: boolean }, ownly: { type: boolean } } }
         fulfilment: { type: object, properties: { pickup: { type: boolean }, delivery: { type: boolean } } }
         payments: { type: object, properties: { online: { type: boolean }, cod: { type: boolean } } }

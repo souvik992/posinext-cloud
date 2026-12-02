@@ -781,11 +781,11 @@ export class Hub {
   }
   menu(s: StoreRow): PublishedMenu | null { return s.menu_json ? JSON.parse(s.menu_json) as PublishedMenu : null; }
   /** The menu as one channel sells it (menu sync): items listed for that channel only, sold out where the POS switched them off (menu on/off). */
-  forChannel(m: PublishedMenu, channel: 'app' | 'website' | 'swiggy' | 'zomato'): PublishedMenu {
+  forChannel(m: PublishedMenu, channel: Order['channel']): PublishedMenu {
     return {
       ...m,
       items: m.items
-        .filter((i) => !i.channels || i.channels.includes(channel))
+        .filter((i) => i.channels ? i.channels.includes(channel) : channel !== 'ownly')
         .map(({ soldOutOn, ...i }) => ({ ...i, price: i.prices?.[channel] ?? i.price, available: i.available && !(Array.isArray(soldOutOn) && soldOutOn.includes(channel)) })),
     };
   }
@@ -1058,9 +1058,9 @@ export class Hub {
     const res = tx(this.db, () => {
       const n = one<{ order_counter: number }>(this.db, 'UPDATE store SET order_counter = order_counter + 1 WHERE id = ? RETURNING order_counter', s.id)!.order_counter;
       const id = randomUUID();
-      const manual = m?.options.acceptMode !== 'auto';
+      const manual = f.external.platform === 'ownly' || m?.options.acceptMode !== 'auto';
       const order: Order = {
-        id, number: `${f.external.platform === 'swiggy' ? 'S' : 'Z'}-${n}`, storeId: s.id, channel: f.external.platform, state: 'SENT_TO_STORE',
+        id, number: `${{ swiggy: 'S', zomato: 'Z', ownly: 'O' }[f.external.platform]}-${n}`, storeId: s.id, channel: f.external.platform, state: 'SENT_TO_STORE',
         fulfilment: f.fulfilment, payment: f.payment, paid: f.paid, customer: f.customer, address: f.address, lines: f.lines, note: f.note,
         itemsTotal: f.itemsTotal, deliveryFee: f.deliveryFee, packagingFee: f.packagingFee, total: f.total, distanceKm: null, location: f.location,
         prepMinutes: null, etaAt: null, menuVersion: m?.version ?? 0, placedAt: now, acceptBy: manual ? now + (m?.options.acceptTimeoutMin ?? 5) * 60_000 : null,
@@ -1170,6 +1170,7 @@ export class Hub {
       const type = to === 'AUTO_REJECTED' ? 'order.auto_rejected' : (by === 'customer' || by === 'aggregator') && to === 'CANCELLED' ? 'order.cancelled' : 'order.updated';
       const data = type === 'order.cancelled' ? { orderId, by, reasonText: next.reasonText } : type === 'order.auto_rejected' ? { orderId } : { orderId, state: to, by: by === 'aggregator' ? 'aggregator' : 'pos' };
       const ev = this.addEvent(storeId, orderId, type, data);
+      if (next.external?.platform === 'ownly') this.bus.emit('moving', next, by);
       return { next, ev, from: r.state };
     });
     this.bus.emit('pos', storeId, res.ev);

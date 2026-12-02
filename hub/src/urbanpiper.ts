@@ -30,6 +30,8 @@ export const PLATFORMS = ['swiggy', 'zomato'] as const;
 /** up_link.store_on: one bit per platform that is on (taking orders there). */
 const PLATFORM_BIT: Record<(typeof PLATFORMS)[number], number> = { swiggy: 1, zomato: 2 };
 export type Platform = typeof PLATFORMS[number];
+const isUrbanPiperOrder = (o: Order): o is Order & { external: ExternalOrder & { platform: Platform } } =>
+  o.external?.platform === 'swiggy' || o.external?.platform === 'zomato';
 const NAME: Record<Platform, string> = { swiggy: 'Swiggy', zomato: 'Zomato' };
 /** The webhooks we register (one per event; all to the same address). */
 export const EVENTS = ['order_placed', 'order_status_update', 'rider_status_update', 'store_creation', 'store_action', 'item_state_toggle', 'option_state_toggle', 'inventory_update', 'hub_menu_publish'];
@@ -374,7 +376,7 @@ export class UrbanPiper {
   // ---------------------------------------------------------------- what the POS does, passed on
 
   private onMoved(storeId: string, o: Order, by: string) {
-    if (!o.external || by === 'aggregator') return;
+    if (!isUrbanPiperOrder(o) || by === 'aggregator') return;
     const up = one<{ up_id: string; can_reject: number }>(this.hub.db, 'SELECT up_id, can_reject FROM up_order WHERE order_id = ?', o.id);
     if (!up || !this.link(storeId) || !this.account()) return;
     const name = NAME[o.external.platform];
@@ -503,7 +505,7 @@ export class UrbanPiper {
     const o = this.hub.order(orderId);
     if (!o || o.storeId !== dev.storeId) throw new HubError('NOT_FOUND', 'Order not found.', 404);
     const up = one<{ up_id: string }>(this.hub.db, 'SELECT up_id FROM up_order WHERE order_id = ?', orderId);
-    if (!o.external || !up) throw new HubError('NOT_PLATFORM_ORDER', 'This is not a Swiggy or Zomato order.', 409);
+    if (!isUrbanPiperOrder(o) || !up) throw new HubError('NOT_PLATFORM_ORDER', 'This is not a Swiggy or Zomato order.', 409);
     if (!this.link(dev.storeId) || !this.account()) throw new HubError('NOT_SET_UP', 'UrbanPiper is not set up for this store on the hub.', 409);
     if (TERMINAL.includes(o.state)) throw new HubError('ORDER_CLOSED', 'This order is already finished.', 409);
     const b = obj(input) as Partial<PlatformAction> & Record<string, unknown>;
@@ -633,7 +635,7 @@ export class UrbanPiper {
   private orderFor(upId: string) {
     const m = one<{ store_id: string; order_id: string }>(this.hub.db, 'SELECT store_id, order_id FROM up_order WHERE up_id = ?', upId);
     const o = m ? this.hub.order(m.order_id) : null;
-    return m && o ? { storeId: m.store_id, o } : null;
+    return m && o && isUrbanPiperOrder(o) ? { storeId: m.store_id, o } : null;
   }
 
   private newOrder(links: LinkRow[], b: Record<string, any>) {

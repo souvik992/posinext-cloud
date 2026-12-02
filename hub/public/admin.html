@@ -66,6 +66,7 @@
   .ch svg { width: 13px; height: 13px; }
   .ch.swiggy { background: #FC8019; color: #fff; font-weight: 800; letter-spacing: -.2px; }
   .ch.zomato { background: #E23744; color: #fff; font-weight: 800; font-style: italic; letter-spacing: -.2px; }
+  .ch.ownly { background: #0f766e; color: #fff; font-weight: 700; }
   .ch.website, .ch.app { background: #ffedd5; color: var(--primary); }
   .chip.st-placed { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
   .chip.st-accepted, .chip.st-preparing { color: var(--ok); border-color: #bbe5c8; background: #f0fdf4; }
@@ -289,6 +290,7 @@
   function channelBadge(c) {
     if (c === 'swiggy') return h('span', { class: 'ch swiggy', title: 'Swiggy' }, 'Swiggy');
     if (c === 'zomato') return h('span', { class: 'ch zomato', title: 'Zomato' }, 'zomato');
+    if (c === 'ownly') return h('span', { class: 'ch ownly', title: 'Ownly' }, 'Ownly');
     if (c === 'app') return h('span', { class: 'ch app', title: "The store's app" }, svg(['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01']), 'App');
     if (c === 'website') return h('span', { class: 'ch website', title: "The store's website" }, svg(['M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z', 'M2 12h20', 'M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20z']), 'Website');
     return h('span', { class: 'chip plain' }, c || '-');
@@ -642,6 +644,8 @@
     catch (e) { box.replaceChildren(h('p', {}, h('a', { href: '#stores' }, '← All stores')), h('div', { class: 'card err' }, e.message)); return; }
     const p = s.published, link = ui.links.get(slug);
     const upState = await loadUp(slug).catch((e) => ({ error: e.message }));
+    const ownlyPath = `/v1/admin/stores/${encodeURIComponent(slug)}/ownly`;
+    const ownly = await api('GET', ownlyPath).catch((e) => ({ error: e.message }));
     const sales = await api('GET', `/v1/admin/stores/${encodeURIComponent(slug)}/sales`).catch((e) => ({ error: e.message }));
     const lic = await api('GET', `/v1/admin/stores/${encodeURIComponent(slug)}/licence`).catch((e) => ({ error: e.message }));
     const hosted = await api('GET', `/v1/admin/stores/${encodeURIComponent(slug)}/hosted`).catch((e) => ({ error: e.message }));
@@ -691,6 +695,7 @@
 
       h('h2', {}, 'Swiggy & Zomato (UrbanPiper)'),
       upState.error ? h('div', { class: 'card err' }, upState.error) : upCard(slug, upState, Boolean(p)),
+      ownlyCard(slug, ownlyPath, ownly),
 
       h('h2', {}, 'Store settings'),
       p ? storeSettings(p) : h('div', { class: 'card muted' }, 'Nothing published yet. The settings appear here once the shop’s POS connects and turns on online orders.'),
@@ -951,7 +956,7 @@
 
   function storeSettings(p) {
     const o = p.options, sv = p.serviceability;
-    const channels = Object.entries(o.channels).filter(([, on]) => on).map(([c]) => ({ app: 'App', website: 'Website', swiggy: 'Swiggy', zomato: 'Zomato' })[c] || c);
+    const channels = Object.entries(o.channels).filter(([, on]) => on).map(([c]) => ({ app: 'App', website: 'Website', swiggy: 'Swiggy', zomato: 'Zomato', ownly: 'Ownly' })[c] || c);
     let from = 0;
     return h('div', { class: 'cols' },
       h('div', { class: 'card' }, h('h3', {}, 'Orders'),
@@ -980,6 +985,44 @@
   // ------------------------------------------------------------ Swiggy & Zomato through UrbanPiper
   // One account for the hub (Hub settings) and each store's own details (store page). Forms keep what was typed
   // (st.draft) across the page's 15-second refresh; the API key is never shown back.
+  function ownlyCard(slug, path, view) {
+    if (view.error) return h('div', { class: 'card err' }, view.error);
+    if (!view.ready) return h('div', { class: 'card' }, h('h3', {}, 'Ownly'),
+      h('p', { class: 'muted' }, 'Set OWNLY_API_BASE_URL and HUB_PUBLIC_URL on the hub to connect an Ownly restaurant.'));
+    const notice = h('p', { class: 'err', role: 'alert' });
+    const field = (label, attrs) => {
+      const input = h('input', attrs);
+      return { input, row: h('label', {}, label, input) };
+    };
+    const restaurant = field('Ownly restaurant ID', { value: view.restaurantId, readonly: view.linked, required: true });
+    const secret = (label) => field(label, { type: 'password', autocomplete: 'new-password', placeholder: view.linked ? 'Keep current value' : '', required: !view.linked });
+    const key = secret('Ownly API key'), inventory = secret('Inventory Authorization (Basic …)'), hook = secret('Inbound webhook key');
+    const enabled = h('input', { type: 'checkbox', checked: view.enabled });
+    const saveButton = h('button', { type: 'submit', class: 'primary' }, 'Save Ownly settings');
+    const publishButton = h('button', { type: 'button', disabled: !view.enabled || view.menuPending }, 'Republish Ownly menu');
+    const run = async (method, url, body) => {
+      saveButton.disabled = true;
+      publishButton.disabled = true;
+      notice.textContent = '';
+      try { await api(method, url, body); await renderStore(slug); }
+      catch (e) { notice.textContent = e.message; saveButton.disabled = false; publishButton.disabled = !view.enabled || view.menuPending; }
+    };
+    publishButton.onclick = () => run('POST', `${path}/menu`);
+    return h('div', { class: 'card' }, h('h3', {}, 'Ownly'),
+      h('p', { class: 'muted' }, 'Enable Ownly in the POS Channels settings to send its menu and take orders.'),
+      view.linked ? h('p', {}, view.menuPending ? 'Ownly is processing the menu.' : view.menuPublished ? 'Ownly confirmed the menu.' : 'Waiting for a confirmed menu.',
+        view.ordering === null ? '' : view.ordering ? ' Ordering is on.' : ' Ordering is off.',
+        ` Pending order updates: ${view.pendingUpdates}. Failed order updates: ${view.failedUpdates}.`) : null,
+      view.lastError ? h('p', { class: 'err' }, view.lastError) : null,
+      h('form', { onsubmit: (e) => { e.preventDefault(); void run('PUT', path, { restaurantId: restaurant.input.value,
+        apiKey: key.input.value, inventoryAuth: inventory.input.value, webhookKey: hook.input.value, enabled: enabled.checked }); } },
+        h('div', { class: 'grid2' }, restaurant.row, key.row, inventory.row, hook.row),
+        h('label', { class: 'row' }, enabled, 'Enable Ownly for this store'),
+        h('div', { class: 'actions' }, saveButton, publishButton), notice),
+      view.webhooks ? h('div', { class: 'box' }, h('b', {}, 'Webhook URLs to register with Ownly'),
+        ...Object.entries(view.webhooks).map(([kind, url]) => h('p', {}, `${kind} `, h('code', {}, url)))) : null);
+  }
+
   const UP_PATH = (slug) => `/v1/admin/stores/${encodeURIComponent(slug)}/urbanpiper`;
   const DIR = { out: '→ UrbanPiper', in: '← UrbanPiper' };
   const acctDraft = (v) => ({ env: v.env, baseUrl: v.env === 'production' ? v.baseUrl : '', username: v.username, apiKey: '', bizId: v.bizId });
