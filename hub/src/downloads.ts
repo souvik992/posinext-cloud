@@ -206,6 +206,13 @@ export class Downloads {
     return createReadStream(t.path);
   }
 
+  uploaded(itemId: string, version: string): Extract<DownloadTarget, { kind: 'file' }> | null {
+    if (!this.o.dir) return null;
+    const file = one<{ file_name: string; size: number; sha256: string }>(this.db,
+      'SELECT file_name, size, sha256 FROM download_file WHERE item = ? AND version = ?', itemId, version);
+    return file ? { kind: 'file', path: join(this.o.dir, itemId, file.file_name), fileName: file.file_name, size: file.size, sha256: file.sha256 } : null;
+  }
+
   // ---- uploads (the vendor's release script)
 
   /** The uploaded installers, newest first. */

@@ -6,6 +6,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { Hub, HubError, RESERVED_SLUGS } from './hub.ts';
 import { UrbanPiper } from './urbanpiper.ts';
 import { Ownly } from './ownly.ts';
+import { DesktopUpdates, UPDATE_PATH } from './desktop-updates.ts';
 import { Brands } from './brands.ts';
 import { GuestRelay, GUEST_CSP } from './relay.ts';
 import { REQUEST_HEADERS, Tunnels } from './tunnel.ts';
@@ -325,6 +326,27 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
 
   // ---- P8-04: Windows downloads (src/downloads.ts). The list is public; a download needs a signed-in account (recorded).
   const downloads = o.downloads ?? new Downloads(hub.db, { log: console, now: () => hub.now(), ...(o.githubFetch ? { fetch: o.githubFetch } : {}), ...(o.downloadsDir ? { dir: o.downloadsDir } : {}) });
+  const desktopUpdates = new DesktopUpdates(hub.db, downloads);
+  add('GET', UPDATE_PATH, (c) => {
+    const release = desktopUpdates.latest();
+    if (release) return release;
+    c.res.writeHead(204, { 'Cache-Control': 'no-store' });
+    c.res.end();
+    return Symbol.for('handled');
+  });
+  add('GET', `${UPDATE_PATH}/:version/installer`, (c) => {
+    const { target, stream } = desktopUpdates.download(c.params.version!);
+    c.res.writeHead(200, {
+      'Content-Type': 'application/vnd.microsoft.portable-executable', 'Content-Length': target.size,
+      'Content-Disposition': `attachment; filename="${target.fileName}"`, 'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    stream.on('error', () => c.res.destroy());
+    stream.pipe(c.res);
+    c.res.on('close', () => stream.destroy());
+    return Symbol.for('handled');
+  });
+  add('PUT', '/v1/admin/desktop-updates/windows-x64', (c) => { admin(c); return desktopUpdates.publish(c.body, hub.now()); }, { maxBody: 16 * 1024 });
   add('GET', '/v1/downloads', async () => ({ downloads: await downloads.list() }));
   add('GET', '/v1/account/downloads/:id', async (c) => {
     const user = hub.accounts.session(accountToken(c));

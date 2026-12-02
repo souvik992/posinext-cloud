@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { Downloads } from '../src/downloads.ts';
+import { DesktopUpdates, UPDATE_PATH } from '../src/desktop-updates.ts';
 import { cleanup, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 
@@ -42,6 +45,36 @@ async function signedIn(h: TestHub) {
   const res = await fetch(`${h.base}/v1/account/verify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, code }) });
   return String(res.headers.get('set-cookie')).split(';')[0]!;
 }
+
+test('desktop updates only publish signed manifests for matching uploaded installers', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'desktop-updates-test-'));
+  const h = await startHub(dir, undefined, undefined, { downloadsDir: join(dir, 'downloads') });
+  try {
+    assert.equal((await fetch(h.base + UPDATE_PATH)).status, 204);
+    const adminPath = '/v1/admin/desktop-updates/windows-x64';
+    assert.equal((await h.call('PUT', adminPath, { body: {} })).status, 403);
+    assert.equal((await h.call('PUT', adminPath, { admin: true, body: {} })).status, 400);
+    const downloads = new Downloads(h.hub.db, { dir: join(dir, 'downloads'), now: () => h.clock.t });
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const updates = new DesktopUpdates(h.hub.db, downloads, publicKey.export({ type: 'spki', format: 'der' }).toString('base64'));
+    const bytes = Buffer.from('example installer');
+    const version = '1.0.2', size = bytes.length, notes = 'Updated billing.';
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const payload = JSON.stringify(['dinepos-desktop-update-v1', 'windows-x64', version, size, sha256, notes]);
+    const release = { version, size, sha256, notes, signature: sign(null, Buffer.from(payload), privateKey).toString('base64') };
+    assert.throws(() => updates.publish(release, h.clock.t), /Upload the matching/);
+    await downloads.upload('dinepos', `DinePOS-Setup-${version}.exe`, Readable.from([bytes]), sha256, size);
+    assert.throws(() => updates.publish({ ...release, notes: 'Tampered release' }, h.clock.t), /signed release/);
+    assert.deepEqual(updates.publish(release, h.clock.t), release);
+    assert.deepEqual(updates.latest(), release);
+    assert.throws(() => updates.download('1.0.1'), /not published/);
+    const chunks: Buffer[] = [];
+    for await (const chunk of updates.download(version).stream) chunks.push(Buffer.from(chunk as Uint8Array));
+    assert.deepEqual(Buffer.concat(chunks), bytes);
+    downloads.remove('dinepos', version);
+    assert.equal(updates.latest(), null);
+  } finally { await h.close(); cleanup(dir); }
+});
 
 test('downloads: the newest build of each app and add-on, per product; an add-on missing from the newest build comes from the one before', async () => {
   const gh = fakeGitHub();
