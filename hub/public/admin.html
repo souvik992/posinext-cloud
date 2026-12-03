@@ -78,6 +78,44 @@
   .hidden { display: none !important; }
   .stack { display: grid; gap: 8px; }
   .sub { color: var(--muted); font-size: 12px; }
+
+  .wa-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:18px 0 12px; }
+  .wa-head h2 { margin:0; font-size:clamp(24px,4vw,32px); letter-spacing:-.04em; }
+  .wa-tools input,.wa-tools select { width:auto; max-width:100%; }
+  .wa-tabs { display:flex; overflow-x:auto; flex-wrap:nowrap; border-bottom:1px solid var(--line); padding-bottom:9px; }
+  .wa-tabs a { text-decoration:none; color:var(--text); padding:8px 11px; border-radius:8px; white-space:nowrap; font-size:14px; }
+  .wa-tabs a[aria-current] { color:#8e330a; background:#f9e5d5; font-weight:650; }
+  .wa-kpis,.wa-skeleton { display:grid; grid-template-columns:repeat(auto-fit,minmax(147px,1fr)); gap:10px; margin-bottom:14px; }
+  .wa-kpi { margin:0; display:grid; gap:5px; }
+  .wa-kpi span { font-size:13px; color:#69594c; }
+  .wa-kpi strong { font-size:25px; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .wa-card { min-width:0; padding:clamp(12px,2.2vw,22px); }
+  .wa-card h3 { font-size:17px; margin-bottom:12px; }
+  .wa-card canvas { display:block; width:100%; height:auto; background:#fffaf5; border-radius:10px; }
+  .wa-card details { margin-top:12px; }
+  .wa-card summary { color:#8e330a; cursor:pointer; width:max-content; }
+  .wa-legend { margin-top:10px; color:#69594c; font-size:13px; }
+  .wa-legend i { width:8px; height:8px; display:inline-block; margin-right:5px; border-radius:50%; }
+  .wa-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+  .wa-table-tools,.wa-table-foot { justify-content:space-between; margin:8px 0; }
+  .wa-table-foot { justify-content:flex-end; }
+  .wa-table-tools input { width:min(280px,100%); }
+  .wa-table-scroll { overflow:auto; }
+  .wa-table-scroll th button { font-weight:650; color:#75513a; }
+  .wa-table-scroll td { white-space:normal; overflow-wrap:anywhere; min-width:76px; }
+  .wa-table-scroll td:first-child { min-width:120px; }
+  .wa-bars { display:grid; gap:10px; }
+  .wa-bar { display:grid; align-items:center; grid-template-columns:minmax(100px,1fr) minmax(55px,4fr) minmax(25px,auto); gap:10px; font-size:13px; }
+  .wa-bar strong { text-align:right; }
+  .wa-bar meter { width:100%; height:22px; }
+  .wa-bar meter::-webkit-meter-optimum-value { background:#bf541e; }
+  .wa-bar meter::-moz-meter-bar { background:#bf541e; }
+  .wa-providers { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; }
+  .wa-provider { display:grid; justify-items:start; align-content:start; gap:6px; border-radius:8px; background:var(--soft); padding:10px; }
+  .wa-skeleton .card { height:92px; margin:0; background:linear-gradient(100deg,#f8eee4,#fff,#f8eee4); background-size:200% 100%; animation:wa-loading 1.4s linear infinite; }
+  @keyframes wa-loading { to { background-position:-200% 0; } }
+  @media(max-width:660px) { .wa-pair { grid-template-columns:1fr; } .wa-head { align-items:flex-start; flex-direction:column; } }
+  @media(prefers-reduced-motion:reduce) { .wa-skeleton .card { animation:none; } }
 </style>
 </head>
 <body>
@@ -89,6 +127,7 @@
     <a href="#brands" data-tab="brands">Brands</a>
     <a href="#accounts" data-tab="accounts">Accounts</a>
     <a href="#support" data-tab="support">Support</a>
+    <a href="#website-analytics" data-tab="website-analytics">Website Analytics</a>
     <a href="#settings" data-tab="settings">Hub settings</a>
     <a href="#" id="signout">Sign out</a>
   </nav>
@@ -239,7 +278,9 @@
     <h2>Swiggy & Zomato (UrbanPiper account)</h2>
     <div id="upAccount"></div>
   </section>
+  <section id="website-analytics" class="hidden" aria-label="Website Analytics"></section>
 </main>
+<script src="/v1/admin-assets/website-analytics.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -305,11 +346,13 @@
     return j;
   }
 
+  const websiteAnalytics = typeof createWebsiteAnalytics === 'function' ? createWebsiteAnalytics({ root: $('website-analytics'), api, h }) : null;
+
   // ------------------------------------------------------------ routing (#orders, #stores, #stores/<slug>, #settings)
   function route() {
     const [tab, slug] = location.hash.replace(/^#/, '').split('/');
-    return { tab: ['orders', 'stores', 'brands', 'accounts', 'support', 'settings'].includes(tab) ? tab : 'orders', slug: tab === 'stores' && slug ? decodeURIComponent(slug) : null,
-      accountId: tab === 'accounts' && slug ? decodeURIComponent(slug) : null };
+    return { tab: ['orders', 'stores', 'brands', 'accounts', 'support', 'settings', 'website-analytics'].includes(tab) ? tab : 'orders', slug: tab === 'stores' && slug ? decodeURIComponent(slug) : null,
+      accountId: tab === 'accounts' && slug ? decodeURIComponent(slug) : null, analytics: tab === 'website-analytics' ? slug || 'overview' : null };
   }
   function show() {
     const signedIn = Boolean(key), r = route();
@@ -324,6 +367,8 @@
     $('accounts').classList.toggle('hidden', !signedIn || r.tab !== 'accounts' || Boolean(r.accountId));
     $('account').classList.toggle('hidden', !signedIn || !r.accountId);
     $('support').classList.toggle('hidden', !signedIn || r.tab !== 'support');
+    $('website-analytics').classList.toggle('hidden', !signedIn || !r.analytics);
+    websiteAnalytics?.activate(signedIn ? r.analytics : null);
     for (const a of document.querySelectorAll('nav [data-tab]')) a.classList.toggle('on', a.dataset.tab === r.tab);
   }
   window.addEventListener('hashchange', () => { ui.pausing = false; ui.acctEdit = null; ui.acctStore = ''; show(); refresh(); });

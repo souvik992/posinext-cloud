@@ -65,24 +65,25 @@ export class DemoRequests {
     const message = String(b.message ?? '').replace(/\r\n/g, '\n').trim();
     if (message.length > 1000) throw bad('message', 'At most 1000 characters.');
 
+    const kind = source === 'Website contact' ? 'Contact enquiry' : 'Demo request';
     const id = randomUUID(), at = this.hub.now();
     exec(this.db, 'INSERT INTO demo_request (id, name, phone, email, restaurant, city, outlets, message, source, ip, at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
       id, name, phone, email, restaurant, city, outlets, message, source, ip, at);
     let ticket: number | undefined;
     if (this.support) {
-      const body = [`Demo request from posinext.com (${source || 'Book a Demo'})`, '', `Restaurant: ${restaurant}`, `City: ${city || '-'}`, `Outlets: ${outlets || '-'}`, `Phone: ${phone}`, '', message || '-'].join('\n');
-      ticket = (await this.support.fromWebsite({ name, email, phone, subject: `Demo request: ${restaurant}`, body })).number;
+      const body = [`${kind} from posinext.com (${source || 'Book a Demo'})`, '', `Restaurant: ${restaurant}`, `City: ${city || '-'}`, `Outlets: ${outlets || '-'}`, `Phone: ${phone}`, '', message || '-'].join('\n');
+      ticket = (await this.support.fromWebsite({ name, email, phone, subject: `${kind}: ${restaurant}`, body })).number;
     }
     if (this.to) {
       const when = new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
       const text = [
-        `New demo request from posinext.com (${when} IST)`, '',
+        `New ${kind.toLowerCase()} from posinext.com (${when} IST)`, '',
         `Name:        ${name}`, `Phone:       ${phone}`, `Email:       ${email || '-'}`, `Restaurant:  ${restaurant}`,
         `City:        ${city || '-'}`, `Outlets:     ${outlets || '-'}`, `Button:      ${source || '-'}`, '',
         'What they are looking for:', message || '-',
       ].join('\n');
       try {
-        await this.hub.mailer.send({ to: this.to, subject: `${ticket ? `[Ticket #${ticket}] ` : ''}Demo request: ${restaurant} (${name})`, text: ticket ? `Ticket #${ticket}\n\n${text}` : text, ...(email ? { replyTo: email } : {}) });
+        await this.hub.mailer.send({ to: this.to, subject: `${ticket ? `[Ticket #${ticket}] ` : ''}${kind}: ${restaurant} (${name})`, text: ticket ? `Ticket #${ticket}\n\n${text}` : text, ...(email ? { replyTo: email } : {}) });
         exec(this.db, 'UPDATE demo_request SET mailed = 1 WHERE id = ?', id);
       } catch (e) {
         this.log.warn(`demo request ${id} saved but not emailed: ${e instanceof Error ? e.message : String(e)}`);

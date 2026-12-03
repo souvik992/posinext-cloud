@@ -24,7 +24,7 @@ export interface PortalOptions {
 }
 
 /**
- * The portal's pages: only its own scripts, styles, fonts and API (no inline scripts, nothing from other sites), never
+ * The portal's pages: local assets and the Hub API (no inline scripts), never
  * inside another site's frame, no camera / microphone / location.
  */
 const PAGE_SECURITY = {
@@ -33,6 +33,11 @@ const PAGE_SECURITY = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
 };
+
+const ANALYTICS_POLICY = PAGE_SECURITY['Content-Security-Policy']
+  .replace("script-src 'self'", "script-src 'self' https://www.googletagmanager.com")
+  .replace("img-src 'self' data:", "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com")
+  .replace("connect-src 'self'", "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com");
 
 export class Portal {
   private dir: string;
@@ -69,6 +74,8 @@ export class Portal {
     const isIndex = file === null;
     const target = file ?? join(this.dir, 'index.html');
     const body = readFileSync(target);
+    const analyticsAllowed = /^portal\.posinext\.com(?::\d+)?$/i.test(req.headers.host ?? '')
+      && (req.headers.cookie ?? '').split(';').some((cookie) => cookie.trim() === 'posinext_analytics=yes');
     res.writeHead(200, {
       'Content-Type': TYPES[extname(target).toLowerCase()] ?? 'application/octet-stream',
       'Content-Length': body.length,
@@ -76,7 +83,9 @@ export class Portal {
       'Cache-Control': !isIndex && path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      ...(isIndex || target.endsWith('.html') ? PAGE_SECURITY : {}),
+      ...(isIndex || target.endsWith('.html') ? {
+        ...PAGE_SECURITY, ...(analyticsAllowed ? { 'Content-Security-Policy': ANALYTICS_POLICY } : {}), Vary: 'Cookie',
+      } : {}),
       // over https: browsers use https only for this host for a year (no downgrade to http)
       ...(String(req.headers['x-forwarded-proto'] ?? '').split(',')[0]!.trim() === 'https' ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
     });
