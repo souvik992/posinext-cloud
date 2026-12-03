@@ -89,6 +89,8 @@ Put it behind HTTPS: a reverse proxy such as Caddy or nginx, with response buffe
 
 ### Admin page
 
+[Website Analytics setup and deployment](WEBSITE-ANALYTICS.md)
+
 Open `https://<hub address>/admin` and enter the admin key (kept only in that browser tab; ten wrong keys a minute
 from one address are refused for the rest of the minute).
 

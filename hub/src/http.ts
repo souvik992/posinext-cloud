@@ -22,6 +22,7 @@ import { productOf } from './products.ts';
 import { orderingChannel } from './settings.ts';
 import { Downloads } from './downloads.ts';
 import { DemoRequests } from './demo-requests.ts';
+import { WebsiteAnalytics, WEBSITE_REPORTS } from './website-analytics.ts';
 import { Support, type MailboxConfig } from './support.ts';
 import type { Portal } from './portal.ts';
 import type { DemoHost, DemoSeed } from './demos.ts';
@@ -72,6 +73,7 @@ export interface HttpOptions {
   portal?: Portal;
   /** posinext.com "Book a Demo" requests are emailed here (HUB_DEMO_REQUEST_TO; never shown anywhere). Not set: only saved. */
   demoRequestTo?: string;
+  websiteAnalytics?: WebsiteAnalytics;
   /** New support tickets and customer replies are emailed here (HUB_SUPPORT_NOTIFY_TO, e.g. support@posinext.com). Not set: none. */
   supportNotifyTo?: string;
   /** The support mailbox read for tickets (HUB_IMAP_*): each email to it gets a ticket number. Not set: the admin page's, if any. */
@@ -375,6 +377,15 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return { file: await downloads.upload(c.params.item!, decodeURIComponent(c.params.file!), c.req, String(c.req.headers['x-content-sha256'] ?? '').toLowerCase(), declared) };
   }, { raw: true });
   add('DELETE', '/v1/admin/downloads/:item/:version', (c) => { admin(c); downloads.remove(c.params.item!, decodeURIComponent(c.params.version!)); return { ok: true }; });
+
+  const websiteAnalytics = o.websiteAnalytics ?? new WebsiteAnalytics(hub, o.log);
+  add('GET', '/v1/website/tracking', () => websiteAnalytics.publicConfig(), { cors: true });
+  const webAnalyticsPath = '/v1/admin/website-analytics';
+  add('GET', webAnalyticsPath + '/integrations', (c) => { admin(c); return websiteAnalytics.integrations(); });
+  add('PUT', webAnalyticsPath + '/integrations', (c) => { admin(c); return { settings: websiteAnalytics.save(c.body) }; }, { maxBody: 4096 });
+  for (const report of WEBSITE_REPORTS) {
+    add('GET', webAnalyticsPath + '/' + report, (c) => { admin(c); return websiteAnalytics.report(report, c.query); });
+  }
 
   // ---- posinext.com "Book a Demo" form (src/demo-requests.ts): open to the website (CORS), rate limited
   const support = new Support(hub, o.supportNotifyTo, o.log, o.supportMailbox);
@@ -842,9 +853,28 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
 
   const pub = o.publicDir ?? join(import.meta.dirname, '..', 'public');
 
+  add('GET', '/v1/admin-assets/:name', (c) => {
+    const name = c.params.name!;
+    const types: Record<string, string> = {
+      'website-analytics.js': 'text/javascript; charset=utf-8',
+      'world-countries.json': 'application/json; charset=utf-8',
+    };
+    if (!Object.hasOwn(types, name)) throw new HubError('NOT_FOUND', 'Not found.', 404);
+    c.res.writeHead(200, { 'Content-Type': types[name]!, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' });
+    c.res.end(readFileSync(join(pub, name)));
+    return Symbol.for('handled');
+  });
+
+  add('GET', '/v1/website/tracker\\.js', (c) => {
+    c.res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-site' });
+    c.res.end(readFileSync(join(pub, 'website-tracker.js')));
+    return Symbol.for('handled');
+  });
+
   // ---- admin page (no secrets inside: it asks for the admin key and sends it with each call)
   add('GET', '/admin', (c) => {
-    c.res.writeHead(200, { ...PAGE_HEADERS, 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'" });
+    c.res.writeHead(200, { ...PAGE_HEADERS, 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'" });
     c.res.end(readFileSync(join(pub, 'admin.html')));
     return Symbol.for('handled');
   });
