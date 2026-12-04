@@ -301,6 +301,40 @@ test('urbanpiper: cancelled on the platform, rejected by the store, cash and sel
   } finally { await h.close(); cleanup(h.dir); }
 });
 
+test('menu on/off: an item off on one channel is sold out there only (Swiggy / Zomato item actions per platform, the website menu, prices)', async () => {
+  const up = fakeUrbanPiper();
+  const h = await startHub(undefined, undefined, up.fetch);
+  try {
+    const { key } = await setup(h);
+    await h.call('POST', '/v1/admin/stores/demo-burger/urbanpiper/menu', { admin: true });
+    up.calls.length = 0;
+    const off = (on: Record<string, Array<'app' | 'website' | 'swiggy' | 'zomato'>>) => ONLINE_MENU().items.map((i) => (on[i.id] ? { ...i, soldOutOn: on[i.id] } : i));
+    // cola off on Swiggy only: switched off there, Zomato keeps it; no new menu
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 3, items: off({ cola: ['swiggy'] }) }) });
+    await h.up.pump();
+    assert.deepEqual(up.calls.map((c) => [c.path, c.body.action, c.body.platforms, c.body.item_ref_ids]), [['/hub/api/v1/items/', 'disable', ['swiggy'], ['cola']]]);
+    // and on Zomato too, while back on Swiggy: two calls
+    up.calls.length = 0;
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 4, items: off({ cola: ['zomato'] }) }) });
+    await h.up.pump();
+    assert.deepEqual(up.calls.map((c) => [c.body.action, c.body.platforms, c.body.item_ref_ids]).sort(), [['disable', ['zomato'], ['cola']], ['enable', ['swiggy'], ['cola']]]);
+    // a new menu (a price change) puts cola back on Zomato, so it is switched off there again after the menu
+    up.calls.length = 0;
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 5, items: off({ cola: ['zomato'] }).map((i) => (i.id === 'burger' ? { ...i, price: 13900 } : i)) }) });
+    h.clock.t += 6000;
+    await h.up.pump();
+    assert.deepEqual(up.calls.map((c) => c.path === '/hub/api/v1/items/' ? [c.body.action, c.body.platforms, c.body.item_ref_ids] : 'menu'), ['menu', ['disable', ['zomato'], ['cola']]]);
+    // the website: off there = not on its menu, and not orderable; the app still sells it
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 6, items: off({ cola: ['website'] }) }) });
+    const site = (await h.call('GET', '/v1/stores/demo-burger')).json;
+    assert.equal(site.menu.items.some((i: { id: string }) => i.id === 'cola'), false);
+    assert.equal(site.menu.items.some((i: { soldOutOn?: unknown }) => 'soldOutOn' in i), false);
+    const app = h.hub.forChannel(h.hub.menu(h.hub.store({ slug: 'demo-burger' }))!, 'app');
+    assert.equal(app.items.find((i) => i.id === 'cola')!.available, true);
+    assert.equal(h.hub.forChannel(h.hub.menu(h.hub.store({ slug: 'demo-burger' }))!, 'website').items.find((i) => i.id === 'cola')!.available, false);
+  } finally { await h.close(); cleanup(h.dir); }
+});
+
 test('urbanpiper: POS changes follow by themselves (sold out, menu changes, store paused); calls are retried when UrbanPiper is busy', async () => {
   const up = fakeUrbanPiper();
   const h = await startHub(undefined, undefined, up.fetch);
@@ -345,6 +379,41 @@ test('urbanpiper: POS changes follow by themselves (sold out, menu changes, stor
     const after = (await h.call('GET', '/v1/admin/stores/demo-burger/urbanpiper', { admin: true })).json;
     assert.match(after.log[0].text, /City is not serviceable/);
     assert.equal(after.log[0].ok, false);
+  } finally { await h.close(); cleanup(h.dir); }
+});
+
+test('urbanpiper: a sales channel switched off in the POS closes the store on that platform only; on again opens it', async () => {
+  const up = fakeUrbanPiper();
+  const h = await startHub(undefined, undefined, up.fetch);
+  try {
+    const { key } = await setup(h);
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 2 }) });
+    await h.call('POST', '/v1/admin/stores/demo-burger/urbanpiper/menu', { admin: true });
+    await h.call('PUT', '/v1/pos/status', { key, body: { accepting: true } });
+    await h.up.pump();
+    const location = () => up.calls.filter((c) => c.path === '/hub/api/v1/location/').map((c) => c.body);
+    up.calls.length = 0;
+    // ODS: Zomato off
+    const opts = (zomato: boolean) => ({ ...ONLINE_MENU().options, channels: { app: true, website: true, swiggy: true, zomato } });
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 3, options: opts(false) }) });
+    h.clock.t += 6000;
+    await h.up.pump();
+    assert.deepEqual(location(), [{ location_ref_id: 'DINE-KN-1', platforms: ['zomato'], action: 'disable', reason: 'Zomato is switched off in the POS' }]);
+    // the POS pauses and resumes: Swiggy follows; Zomato stays off
+    up.calls.length = 0;
+    await h.call('PUT', '/v1/pos/status', { key, body: { accepting: false, reason: 'Kitchen closed' } });
+    await h.up.pump();
+    assert.deepEqual(location(), [{ location_ref_id: 'DINE-KN-1', platforms: ['swiggy'], action: 'disable', reason: 'Kitchen closed' }]);
+    up.calls.length = 0;
+    await h.call('PUT', '/v1/pos/status', { key, body: { accepting: true } });
+    await h.up.pump();
+    assert.deepEqual(location(), [{ location_ref_id: 'DINE-KN-1', platforms: ['swiggy'], action: 'enable' }]);
+    // Zomato on again
+    up.calls.length = 0;
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 4, options: opts(true) }) });
+    h.clock.t += 6000;
+    await h.up.pump();
+    assert.deepEqual(location(), [{ location_ref_id: 'DINE-KN-1', platforms: ['zomato'], action: 'enable' }]);
   } finally { await h.close(); cleanup(h.dir); }
 });
 

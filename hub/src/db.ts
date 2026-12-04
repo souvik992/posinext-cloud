@@ -66,6 +66,24 @@ CREATE TABLE IF NOT EXISTS up_outbox (
 CREATE INDEX IF NOT EXISTS up_outbox_due ON up_outbox(done_at, next_at);
 CREATE TABLE IF NOT EXISTS up_log (id INTEGER PRIMARY KEY AUTOINCREMENT, store_id TEXT, at INTEGER NOT NULL, dir TEXT NOT NULL, kind TEXT NOT NULL, ok INTEGER NOT NULL, text TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS up_log_store ON up_log(store_id, id);
+
+CREATE TABLE IF NOT EXISTS ownly_link (
+  store_id TEXT PRIMARY KEY REFERENCES store(id), restaurant_id TEXT NOT NULL UNIQUE,
+  api_key TEXT NOT NULL, inventory_auth TEXT NOT NULL, webhook_key_hash TEXT NOT NULL,
+  enabled INTEGER NOT NULL, menu_hash TEXT, stock_json TEXT, ordering INTEGER,
+  pending_token TEXT UNIQUE, pending_hash TEXT, pending_stock TEXT, pending_at INTEGER,
+  retry_at INTEGER NOT NULL DEFAULT 0, last_error TEXT
+);
+CREATE TABLE IF NOT EXISTS ownly_order (
+  store_id TEXT NOT NULL, external_id TEXT NOT NULL, order_id TEXT NOT NULL UNIQUE,
+  PRIMARY KEY (store_id, external_id)
+);
+CREATE TABLE IF NOT EXISTS ownly_outbox (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, store_id TEXT NOT NULL, order_id TEXT NOT NULL,
+  body_json TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_at INTEGER NOT NULL,
+  done_at INTEGER, last_error TEXT
+);
+CREATE INDEX IF NOT EXISTS ownly_outbox_due ON ownly_outbox(done_at, next_at, id);
 -- DinePOS sales sync and licence renewals (src/sync.ts). sync_stream: one per outlet database; ack_seq: the highest seq held.
 CREATE TABLE IF NOT EXISTS sync_stream (
   store_id TEXT NOT NULL REFERENCES store(id), stream_id TEXT NOT NULL, first_seq INTEGER NOT NULL, ack_seq INTEGER NOT NULL,
@@ -142,7 +160,9 @@ export function openHubDb(path: string): Db {
   if (!storeCols.has('paused_reason')) db.exec('ALTER TABLE store ADD COLUMN paused_reason TEXT'); // set: paused by the hub admin
   // the store's website design (src/site.ts): website_json is the published copy, site_draft_json what the builder saved
   if (!storeCols.has('website_json')) db.exec('ALTER TABLE store ADD COLUMN website_json TEXT');
-  for (const [col, type] of [['site_draft_json', 'TEXT'], ['site_published_at', 'INTEGER'], ['site_draft_at', 'INTEGER'], ['site_password_hash', 'TEXT'], ['menu_at', 'INTEGER']]) {
+  // deleted_at: deleted on the admin page while it had licence keys (append-only, so the row stays as an empty, hidden
+  // tombstone for them to point at; its slug is freed). Stores without keys are removed outright (Hub.deleteStore).
+  for (const [col, type] of [['site_draft_json', 'TEXT'], ['site_published_at', 'INTEGER'], ['site_draft_at', 'INTEGER'], ['site_password_hash', 'TEXT'], ['menu_at', 'INTEGER'], ['deleted_at', 'INTEGER']]) {
     if (!storeCols.has(col!)) db.exec(`ALTER TABLE store ADD COLUMN ${col} ${type}`);
   }
   // the store's POS type (a product code, src/products.ts). Stores made before: the product of their newest licence key;

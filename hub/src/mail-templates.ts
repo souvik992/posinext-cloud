@@ -71,6 +71,18 @@ export const MAIL_TEMPLATES = {
       '<p style="margin:0 0 6px;font-size:13px;color:#7a7f8a">Ticket #{{ticketNumber}} · {{ticketSubject}}</p>\n<div style="margin:0 0 16px">{{reply}}</div>\n<p style="margin:0 0 18px">— {{staffName}}</p>\n' +
       '<p style="margin:0 0 16px"><a href="https://portal.posinext.com/support" style="display:inline-block;background:' + BRAND + ';color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:8px">See the conversation and reply</a></p>'),
   },
+  ticketReceived: {
+    label: 'Support ticket received',
+    hint: 'Sent when an email to the support mailbox, or a request from posinext.com, opens a new ticket: it gives the ticket number.',
+    vars: { name: 'Asha', ticketNumber: '1042', ticketSubject: 'Printer not printing KOTs' },
+    required: ['ticketNumber'],
+    subject: '[Ticket #{{ticketNumber}}] {{ticketSubject}}',
+    body: 'Hello {{name}},\n\nThank you for writing to PosiNext. We have your message as ticket #{{ticketNumber}}, and our team will answer you soon.\n\nTo add anything, reply to this email and keep the ticket number in the subject.\n\n— PosiNext support',
+    html: layout('Your ticket number is #{{ticketNumber}}',
+      '<p style="margin:0 0 14px">Hello {{name}},</p>\n<p style="margin:0 0 14px">Thank you for writing to PosiNext. We have your message, and our team will answer you soon.</p>\n' +
+      '<div style="margin:18px 0;padding:14px 16px;background:#fff4ec;border:1px dashed ' + BRAND + ';border-radius:10px;font-size:15px"><span style="color:#7a7f8a">Your ticket number</span><br><b style="font-size:24px">#{{ticketNumber}}</b><br><span style="color:#7a7f8a">{{ticketSubject}}</span></div>\n' +
+      '<p style="margin:0 0 16px">To add anything, reply to this email and keep the ticket number in the subject.</p>\n<p style="margin:0 0 18px">— PosiNext support</p>'),
+  },
 } satisfies Record<string, TemplateInfo>;
 
 export type MailTemplateId = keyof typeof MAIL_TEMPLATES;

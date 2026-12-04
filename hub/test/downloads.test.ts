@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
+import { Downloads } from '../src/downloads.ts';
+import { DesktopUpdates, UPDATE_PATH } from '../src/desktop-updates.ts';
 import { cleanup, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 
@@ -43,6 +46,36 @@ async function signedIn(h: TestHub) {
   return String(res.headers.get('set-cookie')).split(';')[0]!;
 }
 
+test('desktop updates only publish signed manifests for matching uploaded installers', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'desktop-updates-test-'));
+  const h = await startHub(dir, undefined, undefined, { downloadsDir: join(dir, 'downloads') });
+  try {
+    assert.equal((await fetch(h.base + UPDATE_PATH)).status, 204);
+    const adminPath = '/v1/admin/desktop-updates/windows-x64';
+    assert.equal((await h.call('PUT', adminPath, { body: {} })).status, 403);
+    assert.equal((await h.call('PUT', adminPath, { admin: true, body: {} })).status, 400);
+    const downloads = new Downloads(h.hub.db, { dir: join(dir, 'downloads'), now: () => h.clock.t });
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const updates = new DesktopUpdates(h.hub.db, downloads, publicKey.export({ type: 'spki', format: 'der' }).toString('base64'));
+    const bytes = Buffer.from('example installer');
+    const version = '1.0.2', size = bytes.length, notes = 'Updated billing.';
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const payload = JSON.stringify(['dinepos-desktop-update-v1', 'windows-x64', version, size, sha256, notes]);
+    const release = { version, size, sha256, notes, signature: sign(null, Buffer.from(payload), privateKey).toString('base64') };
+    assert.throws(() => updates.publish(release, h.clock.t), /Upload the matching/);
+    await downloads.upload('dinepos', `DinePOS-Setup-${version}.exe`, Readable.from([bytes]), sha256, size);
+    assert.throws(() => updates.publish({ ...release, notes: 'Tampered release' }, h.clock.t), /signed release/);
+    assert.deepEqual(updates.publish(release, h.clock.t), release);
+    assert.deepEqual(updates.latest(), release);
+    assert.throws(() => updates.download('1.0.1'), /not published/);
+    const chunks: Buffer[] = [];
+    for await (const chunk of updates.download(version).stream) chunks.push(Buffer.from(chunk as Uint8Array));
+    assert.deepEqual(Buffer.concat(chunks), bytes);
+    downloads.remove('dinepos', version);
+    assert.equal(updates.latest(), null);
+  } finally { await h.close(); cleanup(dir); }
+});
+
 test('downloads: the newest build of each app and add-on, per product; an add-on missing from the newest build comes from the one before', async () => {
   const gh = fakeGitHub();
   const h = await startHub(undefined, undefined, undefined, { githubFetch: gh.f });
@@ -50,7 +83,7 @@ test('downloads: the newest build of each app and add-on, per product; an add-on
     const r = await h.call('GET', '/v1/downloads');
     assert.equal(r.status, 200);
     const by = Object.fromEntries((r.json.downloads as Array<{ id: string }>).map((d) => [d.id, d])) as Record<string, Record<string, unknown>>;
-    assert.deepEqual(Object.keys(by), ['dinepos', 'dinepos-tableqr', 'dinepos-kitchen', 'dinepos-captain', 'dinepos-mac', 'dinepos-mac-intel', 'dinepos-kitchen-mac', 'dinepos-kitchen-mac-intel', 'tiffin', 'tiffin-ods', 'tiffin-android', 'tiffin-android-32', 'tiffin-mac', 'tiffin-mac-intel', 'tiffin-ods-android', 'tiffin-edc-android', 'posinext-grocery', 'posinext-grocery-edc', 'posinext-apparel', 'posinext-apparel-edc', 'posinext-pharmacy', 'posinext-pharmacy-edc']);
+    assert.deepEqual(Object.keys(by), ['dinepos', 'dinepos-tableqr', 'dinepos-kitchen', 'dinepos-captain', 'dinepos-mac', 'dinepos-mac-intel', 'dinepos-kitchen-mac', 'dinepos-kitchen-mac-intel', 'dinepos-android', 'dinepos-android-32', 'tiffin', 'tiffin-ods', 'tiffin-android', 'tiffin-android-32', 'tiffin-mac', 'tiffin-mac-intel', 'tiffin-ods-android', 'tiffin-edc-android', 'posinext-grocery', 'posinext-grocery-edc', 'posinext-apparel', 'posinext-apparel-edc', 'posinext-pharmacy', 'posinext-pharmacy-edc']);
     assert.deepEqual([by['dinepos-kitchen']!.kind, by['dinepos-kitchen']!.product, by['dinepos-kitchen']!.available], ['addon', 'fine_dine', false], 'KDS: listed, not built yet');
     assert.deepEqual([by['dinepos-captain']!.kind, by['dinepos-captain']!.product, by['dinepos-captain']!.available], ['addon', 'fine_dine', false], 'Captain APK: listed, not built yet');
     assert.deepEqual([by.dinepos!.version, by.dinepos!.build, by.dinepos!.product, by.dinepos!.app], ['0.1.7', '12', 'fine_dine', 'DinePOS']);
@@ -98,7 +131,7 @@ test('downloads: GitHub down keeps the last list (also after a restart); nothing
   const e = await startHub(undefined, undefined, undefined, { githubFetch: empty.f });
   try {
     const r = await e.call('GET', '/v1/downloads');
-    assert.deepEqual((r.json.downloads as Array<{ available: boolean; version: unknown }>).map((d) => [d.available, d.version]), Array.from({ length: 22 }, () => [false, null]));
+    assert.deepEqual((r.json.downloads as Array<{ available: boolean; version: unknown }>).map((d) => [d.available, d.version]), Array.from({ length: 24 }, () => [false, null]));
   } finally { await e.close(); cleanup(e.dir); }
 });
 

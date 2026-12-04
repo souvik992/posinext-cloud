@@ -29,8 +29,10 @@ export interface PlaceOrderRequest {
 }
 
 /** A Swiggy or Zomato order (through UrbanPiper): what the platform says about it. Missing on the store's own app and website orders. */
+export type SalesChannel = 'app' | 'website' | 'swiggy' | 'zomato' | 'ownly';
+
 export interface ExternalOrder {
-  platform: 'swiggy' | 'zomato';
+  platform: Exclude<SalesChannel, 'app' | 'website'>;
   /** The platform's own order number (what its rider and the customer quote). */
   orderId: string;
   /** Who delivers: the platform's riders, or the store's own (self-delivery). */
@@ -45,6 +47,7 @@ export interface ExternalOrder {
   notes: string[];
   /** The platform rider's progress as the platform words it ("Assigned", "At store", ...); set by the POS from order.rider events. */
   riderStatus?: string | null;
+  prepTime?: { min: number; max: number; suggested: number };
   /** Zomato bulk order: the store may ask for an extra rider. */
   bulk?: boolean;
 }
@@ -69,7 +72,7 @@ export interface Order {
   /** Short number for people, e.g. "W-1042" (website), "A-77" (app). */
   number: string;
   storeId: string;
-  channel: 'app' | 'website' | 'swiggy' | 'zomato';
+  channel: SalesChannel;
   state: OrderState;
   fulfilment: Fulfilment;
   payment: PaymentMethod;
@@ -119,7 +122,7 @@ export interface StoreOnlineSettings {
   acceptMode: 'manual' | 'auto';
   /** Manual mode: minutes before an unanswered order is auto-rejected (2-15, default 5). */
   acceptTimeoutMin: number;
-  channels: { app: boolean; website: boolean; swiggy: boolean; zomato: boolean };
+  channels: { app: boolean; website: boolean; swiggy: boolean; zomato: boolean; ownly?: boolean };
   fulfilment: { pickup: boolean; delivery: boolean };
   payments: { online: boolean; cod: boolean };
 }

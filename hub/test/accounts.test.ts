@@ -359,3 +359,98 @@ test('accounts (P8-06): the products chosen at sign-up (QSR, Fine Dine or both) 
     assert.deepEqual([r.status, r.json.error.details.fields.products], [400, 'Choose at least one product.']);
   } finally { await h.close(); cleanup(h.dir); }
 });
+
+/** Makes the hub's mail fail (as when the SMTP server refuses), or work again. */
+function mailDown(h: TestHub, down: boolean) {
+  const base = (h.hub as unknown as { baseMailer: { send: (m: unknown) => Promise<void> } }).baseMailer;
+  const self = base as { send: (m: unknown) => Promise<void>; _send?: (m: unknown) => Promise<void> };
+  self._send ??= base.send;
+  base.send = down ? async () => { throw new Error('smtp down'); } : self._send;
+}
+
+test('accounts: when the code email cannot be sent, the sign-up is undone, so it can simply be tried again', async () => {
+  const h = await startHub();
+  try {
+    mailDown(h, true);
+    const r = await browser(h).call('POST', '/v1/account/signup', SIGNUP);
+    assert.deepEqual([r.status, r.json.error.code], [502, 'EMAIL_FAILED']);
+    assert.match(r.json.error.message, /asha@spicegarden\.in/);
+    assert.ok(r.json.error.details.fields.email);
+    for (const t of ['account', 'account_user', 'email_code']) assert.equal((h.hub.db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n, 0, t);
+    mailDown(h, false);
+    await signedUp(h); // the same email works now: no "already exists"
+  } finally { await h.close(); cleanup(h.dir); }
+});
+
+test('accounts: signing in before the email is confirmed says whether a new code went out', async () => {
+  const h = await startHub();
+  try {
+    await browser(h).call('POST', '/v1/account/signup', SIGNUP);
+    const login = () => browser(h).call('POST', '/v1/account/login', { email: SIGNUP.email, password: SIGNUP.password });
+    const ok = await login();
+    assert.deepEqual([ok.status, ok.json.error.code, ok.json.error.details.sent], [403, 'EMAIL_NOT_VERIFIED', true]);
+    // mail down: still the code screen (not a bare error), and it says no code was sent
+    mailDown(h, true);
+    const down = await login();
+    assert.deepEqual([down.status, down.json.error.code, down.json.error.details.sent, down.json.error.details.emailFailed], [403, 'EMAIL_NOT_VERIFIED', false, true]);
+    assert.match(down.json.error.message, /could not send/);
+    mailDown(h, false);
+    // the hourly limit: sign-up + 2 sign-ins = 3 sent; 2 resends make 5; then resend refuses, sign-in says so
+    for (let i = 0; i < 2; i++) assert.equal((await browser(h).call('POST', '/v1/account/resend', { email: SIGNUP.email })).status, 200);
+    const sent = h.mail.length;
+    const limited = await browser(h).call('POST', '/v1/account/resend', { email: SIGNUP.email });
+    assert.deepEqual([limited.status, limited.json.error.code], [429, 'TOO_MANY_REQUESTS'], 'resend no longer claims a code was sent');
+    const quiet = await login();
+    assert.deepEqual([quiet.json.error.code, quiet.json.error.details.sent], ['EMAIL_NOT_VERIFIED', false]);
+    assert.match(quiet.json.error.message, /last code/);
+    assert.equal(h.mail.length, sent);
+    // an unknown email still gets the same plain answer
+    assert.equal((await browser(h).call('POST', '/v1/account/resend', { email: 'nobody@example.com' })).status, 200);
+  } finally { await h.close(); cleanup(h.dir); }
+});
+
+test('accounts: before it is confirmed, the email can be changed with the password; the old code stops working', async () => {
+  const h = await startHub();
+  try {
+    // accounts made on the hub directly: the HTTP sign-up limit (5 a minute per address) is for the change requests
+    await h.hub.accounts.signup(SIGNUP);
+    const oldCode = lastCode(h);
+    await h.hub.accounts.signup({ ...SIGNUP, email: 'taken@example.com', phone: '9000000002' });
+    const change = (o: Record<string, unknown>) => browser(h).call('POST', '/v1/account/change-email', { email: SIGNUP.email, password: SIGNUP.password, newEmail: 'asha@spicegarden.com', ...o });
+    assert.deepEqual([(await change({ password: 'nope-nope' })).status], [401]);
+    const same = await change({ newEmail: 'ASHA@spicegarden.in' });
+    assert.deepEqual([same.status, Boolean(same.json.error.details.fields.newEmail)], [400, true]);
+    assert.equal((await change({ newEmail: 'not-an-email' })).status, 400);
+    const taken = await change({ newEmail: 'taken@example.com' });
+    assert.deepEqual([taken.status, taken.json.error.code], [409, 'EMAIL_TAKEN']);
+    const r = await change({});
+    assert.deepEqual([r.status, r.json], [200, { email: 'asha@spicegarden.com' }]);
+    assert.equal(h.mail.at(-1)!.to, 'asha@spicegarden.com');
+    const b = browser(h);
+    assert.equal((await b.call('POST', '/v1/account/verify', { email: 'asha@spicegarden.com', code: oldCode === lastCode(h) ? '000000' : oldCode })).status, 400, 'the code sent to the old address is void');
+    assert.equal((await b.call('POST', '/v1/account/verify', { email: 'asha@spicegarden.com', code: lastCode(h) })).status, 200);
+    assert.equal((await b.call('GET', '/v1/account/me')).json.user.email, 'asha@spicegarden.com');
+    assert.equal((await browser(h).call('POST', '/v1/account/login', { email: SIGNUP.email, password: SIGNUP.password })).status, 401, 'the old email is gone');
+    // once confirmed, it cannot be changed this way
+    await assert.rejects(h.hub.accounts.changeUnverifiedEmail('asha@spicegarden.com', SIGNUP.password, 'x@example.com'), { code: 'ALREADY_VERIFIED' });
+  } finally { await h.close(); cleanup(h.dir); }
+});
+
+test('accounts: the admin can send a new code or confirm an owner\'s email by hand', async () => {
+  const h = await startHub();
+  try {
+    await browser(h).call('POST', '/v1/account/signup', SIGNUP);
+    const id = (await h.call('GET', '/v1/admin/accounts', { admin: true })).json.accounts[0].id as string;
+    assert.equal((await h.call('POST', `/v1/admin/accounts/${id}/confirm-email`)).status, 403, 'admin only');
+    const sent = await h.call('POST', `/v1/admin/accounts/${id}/resend-code`, { admin: true });
+    assert.deepEqual([sent.status, sent.json], [200, { email: 'asha@spicegarden.in', sent: true }]);
+    assert.equal(h.mail.length, 2);
+    const ok = await h.call('POST', `/v1/admin/accounts/${id}/confirm-email`, { admin: true });
+    assert.deepEqual([ok.status, ok.json], [200, { email: 'asha@spicegarden.in', verified: true }]);
+    assert.equal((await browser(h).call('POST', '/v1/account/login', { email: SIGNUP.email, password: SIGNUP.password })).status, 200);
+    assert.equal((await h.call('GET', '/v1/admin/accounts', { admin: true })).json.accounts[0].owner.verified, true);
+    const again = await h.call('POST', `/v1/admin/accounts/${id}/confirm-email`, { admin: true });
+    assert.deepEqual([again.status, again.json.error.code], [409, 'ALREADY_VERIFIED']);
+    assert.equal((await h.call('POST', '/v1/admin/accounts/nope/resend-code', { admin: true })).status, 404);
+  } finally { await h.close(); cleanup(h.dir); }
+});

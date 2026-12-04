@@ -8,10 +8,10 @@ import { cleanup, startHub } from './helpers.ts';
 import { Portal } from '../src/portal.ts';
 
 // P8-09: the customer portal served by the hub on its own address, with the API on the same address.
-function get(base: string, path: string, host: string): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: string }> {
+function get(base: string, path: string, host: string, cookie?: string): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: string }> {
   const u = new URL(base);
   return new Promise((resolve, reject) => {
-    http.get({ host: u.hostname, port: u.port, path, headers: { host } }, (res) => {
+    http.get({ host: u.hostname, port: u.port, path, headers: { host, ...(cookie ? { cookie } : {}) } }, (res) => {
       let body = '';
       res.setEncoding('utf8').on('data', (d) => (body += d)).on('end', () => resolve({ status: res.statusCode!, headers: res.headers, body }));
     }).on('error', reject);
@@ -37,6 +37,11 @@ test('portal: pages and files on the portal address; the browser routes the rest
     assert.match(home.body, /posinext/);
     // only the portal's own code runs, never inside another site's frame
     assert.match(String(home.headers['content-security-policy']), /default-src 'self'; script-src 'self';.*frame-ancestors 'none'/);
+    const declined = await get(h.base, '/register', 'portal.posinext.com', 'posinext_analytics=no');
+    assert.doesNotMatch(String(declined.headers['content-security-policy']), /googletagmanager/);
+    const consented = await get(h.base, '/register', 'portal.posinext.com', 'posinext_analytics=yes');
+    assert.match(String(consented.headers['content-security-policy']), /script-src 'self' https:\/\/www\.googletagmanager\.com;/);
+    assert.equal(consented.headers.vary, 'Cookie');
     assert.equal(home.headers['permissions-policy'], 'camera=(), microphone=(), geolocation=(), payment=()');
     assert.equal(home.headers['strict-transport-security'], undefined, 'plain http: no HSTS');
     const js = await get(h.base, '/assets/index-abc123.js', 'portal.posinext.com');

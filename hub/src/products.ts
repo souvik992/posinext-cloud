@@ -14,16 +14,17 @@ export interface ProductInfo {
   /** Seats in a trial key. Every key carries all three kinds (the DinePOS app needs them; quickPOS reads terminals). */
   trialSeats: { terminals: number; captains: number; kds: number };
   /**
-   * The Free plan (2026-11-22): every feature on one billing PC, for as long as the shop uses it (a 1-year key the
-   * cloud renews by itself; src/licences.ts sweepFree). After the trial, and after a paid key ends, the PC gets it.
+   * The Free plan's seats (one billing PC; a 90-day key the cloud renews by itself, src/licences.ts sweepFree). Since
+   * 2026-11-30 a PC gets it only when the customer asks from the app and we approve the request (src/activation.ts).
    * Not set: no Free plan for that product.
    */
   freeSeats?: { terminals: number; captains: number; kds: number };
 }
 
 export const PRODUCTS: Record<ProductCode, ProductInfo> = {
-  fine_dine: { code: 'fine_dine', name: 'Fine Dine', app: 'DinePOS', trialSeats: { terminals: 1, captains: 1, kds: 1 }, freeSeats: { terminals: 1, captains: 1, kds: 1 } },
-  tiffin_qsr: { code: 'tiffin_qsr', name: 'QSR', app: 'quickPOS', trialSeats: { terminals: 1, captains: 0, kds: 1 }, freeSeats: { terminals: 1, captains: 0, kds: 1 } },
+  // Free (2026-11-29, like Zoho POS's Free): one billing PC, no captain (waiter) devices, no kitchen display (kitchen tickets print)
+  fine_dine: { code: 'fine_dine', name: 'Fine Dine', app: 'DinePOS', trialSeats: { terminals: 1, captains: 1, kds: 1 }, freeSeats: { terminals: 1, captains: 0, kds: 0 } },
+  tiffin_qsr: { code: 'tiffin_qsr', name: 'QSR', app: 'quickPOS', trialSeats: { terminals: 1, captains: 0, kds: 1 }, freeSeats: { terminals: 1, captains: 0, kds: 0 } },
   grocery: { code: 'grocery', name: 'Grocery', app: 'PosiNext Grocery', trialSeats: { terminals: 1, captains: 0, kds: 0 } },
   apparel: { code: 'apparel', name: 'Apparel', app: 'PosiNext Apparel', trialSeats: { terminals: 1, captains: 0, kds: 0 } },
   pharmacy: { code: 'pharmacy', name: 'Pharmacy', app: 'PosiNext Pharmacy', trialSeats: { terminals: 1, captains: 0, kds: 0 } },

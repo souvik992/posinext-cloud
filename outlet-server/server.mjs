@@ -27,8 +27,8 @@ var __commonJS = (cb, mod) => function __require2() {
   }
 };
 var __export = (target2, all2) => {
-  for (var name4 in all2)
-    __defProp(target2, name4, { get: all2[name4], enumerable: true });
+  for (var name5 in all2)
+    __defProp(target2, name5, { get: all2[name5], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -84,11 +84,11 @@ var require_toCamelCase = __commonJS({
     function upperFirst(_match, char) {
       return char.toUpperCase();
     }
-    module.exports = function toCamelCase(name4) {
-      if (name4[0] === "@") {
-        name4 = name4.slice(1).replace("/", "-");
+    module.exports = function toCamelCase(name5) {
+      if (name5[0] === "@") {
+        name5 = name5.slice(1).replace("/", "-");
       }
-      return name4.replace(KEBAB_REG, upperFirst);
+      return name5.replace(KEBAB_REG, upperFirst);
     };
   }
 });
@@ -1202,8 +1202,8 @@ var require_buffer_util = __commonJS({
       }
       return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length);
     }
-    function toBuffer(data) {
-      toBuffer.readOnly = true;
+    function toBuffer2(data) {
+      toBuffer2.readOnly = true;
       if (Buffer.isBuffer(data)) return data;
       let buf;
       if (data instanceof ArrayBuffer) {
@@ -1212,7 +1212,7 @@ var require_buffer_util = __commonJS({
         buf = new FastBuffer(data.buffer, data.byteOffset, data.byteLength);
       } else {
         buf = Buffer.from(data);
-        toBuffer.readOnly = false;
+        toBuffer2.readOnly = false;
       }
       return buf;
     }
@@ -1220,7 +1220,7 @@ var require_buffer_util = __commonJS({
       concat,
       mask: _mask,
       toArrayBuffer,
-      toBuffer,
+      toBuffer: toBuffer2,
       unmask: _unmask
     };
     if (websocketMask) {
@@ -2518,7 +2518,7 @@ var require_sender = __commonJS({
     var PerMessageDeflate = require_permessage_deflate();
     var { EMPTY_BUFFER, kWebSocket, NOOP } = require_constants();
     var { isBlob, isValidStatusCode } = require_validation();
-    var { mask: applyMask, toBuffer } = require_buffer_util();
+    var { mask: applyMask, toBuffer: toBuffer2 } = require_buffer_util();
     var kByteLength = /* @__PURE__ */ Symbol("kByteLength");
     var maskBuffer = Buffer.alloc(4);
     var RANDOM_POOL_SIZE = 8 * 1024;
@@ -2711,9 +2711,9 @@ var require_sender = __commonJS({
           byteLength = data.size;
           readOnly2 = false;
         } else {
-          data = toBuffer(data);
+          data = toBuffer2(data);
           byteLength = data.length;
-          readOnly2 = toBuffer.readOnly;
+          readOnly2 = toBuffer2.readOnly;
         }
         if (byteLength > 125) {
           throw new RangeError("The data size must not be greater than 125 bytes");
@@ -2758,9 +2758,9 @@ var require_sender = __commonJS({
           byteLength = data.size;
           readOnly2 = false;
         } else {
-          data = toBuffer(data);
+          data = toBuffer2(data);
           byteLength = data.length;
-          readOnly2 = toBuffer.readOnly;
+          readOnly2 = toBuffer2.readOnly;
         }
         if (byteLength > 125) {
           throw new RangeError("The data size must not be greater than 125 bytes");
@@ -2816,9 +2816,9 @@ var require_sender = __commonJS({
           byteLength = data.size;
           readOnly2 = false;
         } else {
-          data = toBuffer(data);
+          data = toBuffer2(data);
           byteLength = data.length;
-          readOnly2 = toBuffer.readOnly;
+          readOnly2 = toBuffer2.readOnly;
         }
         if (this._firstFragment) {
           this._firstFragment = false;
@@ -2888,7 +2888,7 @@ var require_sender = __commonJS({
             return;
           }
           this._bufferedBytes -= options[kByteLength];
-          const data = toBuffer(arrayBuffer);
+          const data = toBuffer2(arrayBuffer);
           if (!compress) {
             this._state = DEFAULT;
             this.sendFrame(_Sender.frame(data, options), cb);
@@ -3236,9 +3236,9 @@ var require_extension = __commonJS({
   "../../node_modules/ws/lib/extension.js"(exports, module) {
     "use strict";
     var { tokenChars } = require_validation();
-    function push(dest, name4, elem) {
-      if (dest[name4] === void 0) dest[name4] = [elem];
-      else dest[name4].push(elem);
+    function push(dest, name5, elem) {
+      if (dest[name5] === void 0) dest[name5] = [elem];
+      else dest[name5].push(elem);
     }
     function parse4(header2) {
       const offers = /* @__PURE__ */ Object.create(null);
@@ -3264,12 +3264,12 @@ var require_extension = __commonJS({
               throw new SyntaxError(`Unexpected character at index ${i}`);
             }
             if (end === -1) end = i;
-            const name4 = header2.slice(start, end);
+            const name5 = header2.slice(start, end);
             if (code === 44) {
-              push(offers, name4, params2);
+              push(offers, name5, params2);
               params2 = /* @__PURE__ */ Object.create(null);
             } else {
-              extensionName = name4;
+              extensionName = name5;
             }
             start = end = -1;
           } else {
@@ -3391,7 +3391,7 @@ var require_websocket = __commonJS({
     var EventEmitter2 = __require("events");
     var https = __require("https");
     var http = __require("http");
-    var net2 = __require("net");
+    var net4 = __require("net");
     var tls = __require("tls");
     var { randomBytes: randomBytes6, createHash: createHash13 } = __require("crypto");
     var { Duplex, Readable } = __require("stream");
@@ -3415,7 +3415,7 @@ var require_websocket = __commonJS({
       EventTarget: { addEventListener, removeEventListener }
     } = require_event_target();
     var { format, parse: parse4 } = require_extension();
-    var { toBuffer } = require_buffer_util();
+    var { toBuffer: toBuffer2 } = require_buffer_util();
     var kAborted = /* @__PURE__ */ Symbol("kAborted");
     var protocolVersions = [8, 13];
     var readyStates = ["CONNECTING", "OPEN", "CLOSING", "CLOSED"];
@@ -4153,12 +4153,12 @@ var require_websocket = __commonJS({
     }
     function netConnect(options) {
       options.path = options.socketPath;
-      return net2.connect(options);
+      return net4.connect(options);
     }
     function tlsConnect(options) {
       options.path = void 0;
       if (!options.servername && options.servername !== "") {
-        options.servername = net2.isIP(options.host) ? "" : options.host;
+        options.servername = net4.isIP(options.host) ? "" : options.host;
       }
       return tls.connect(options);
     }
@@ -4181,7 +4181,7 @@ var require_websocket = __commonJS({
     }
     function sendAfterClose(websocket, data, cb) {
       if (data) {
-        const length = isBlob(data) ? data.size : toBuffer(data).length;
+        const length = isBlob(data) ? data.size : toBuffer2(data).length;
         if (websocket._socket) websocket._sender._bufferedBytes += length;
         else websocket._bufferedAmount += length;
       }
@@ -5048,19 +5048,19 @@ var require_buffer_list = __commonJS({
           var ret = p.data;
           n2 -= ret.length;
           while (p = p.next) {
-            var str2 = p.data;
-            var nb = n2 > str2.length ? str2.length : n2;
-            if (nb === str2.length) ret += str2;
-            else ret += str2.slice(0, n2);
+            var str4 = p.data;
+            var nb = n2 > str4.length ? str4.length : n2;
+            if (nb === str4.length) ret += str4;
+            else ret += str4.slice(0, n2);
             n2 -= nb;
             if (n2 === 0) {
-              if (nb === str2.length) {
+              if (nb === str4.length) {
                 ++c;
                 if (p.next) this.head = p.next;
                 else this.head = this.tail = null;
               } else {
                 this.head = p;
-                p.data = str2.slice(nb);
+                p.data = str4.slice(nb);
               }
               break;
             }
@@ -5245,29 +5245,29 @@ var require_errors = __commonJS({
         return `of ${thing} ${String(expected)}`;
       }
     }
-    function startsWith(str2, search, pos) {
-      return str2.substr(!pos || pos < 0 ? 0 : +pos, search.length) === search;
+    function startsWith(str4, search, pos) {
+      return str4.substr(!pos || pos < 0 ? 0 : +pos, search.length) === search;
     }
-    function endsWith(str2, search, this_len) {
-      if (this_len === void 0 || this_len > str2.length) {
-        this_len = str2.length;
+    function endsWith(str4, search, this_len) {
+      if (this_len === void 0 || this_len > str4.length) {
+        this_len = str4.length;
       }
-      return str2.substring(this_len - search.length, this_len) === search;
+      return str4.substring(this_len - search.length, this_len) === search;
     }
-    function includes(str2, search, start) {
+    function includes(str4, search, start) {
       if (typeof start !== "number") {
         start = 0;
       }
-      if (start + search.length > str2.length) {
+      if (start + search.length > str4.length) {
         return false;
       } else {
-        return str2.indexOf(search, start) !== -1;
+        return str4.indexOf(search, start) !== -1;
       }
     }
-    createErrorType("ERR_INVALID_OPT_VALUE", function(name4, value) {
-      return 'The value "' + value + '" is invalid for option "' + name4 + '"';
+    createErrorType("ERR_INVALID_OPT_VALUE", function(name5, value) {
+      return 'The value "' + value + '" is invalid for option "' + name5 + '"';
     }, TypeError);
-    createErrorType("ERR_INVALID_ARG_TYPE", function(name4, expected, actual) {
+    createErrorType("ERR_INVALID_ARG_TYPE", function(name5, expected, actual) {
       let determiner;
       if (typeof expected === "string" && startsWith(expected, "not ")) {
         determiner = "must not be";
@@ -5276,22 +5276,22 @@ var require_errors = __commonJS({
         determiner = "must be";
       }
       let msg;
-      if (endsWith(name4, " argument")) {
-        msg = `The ${name4} ${determiner} ${oneOf(expected, "type")}`;
+      if (endsWith(name5, " argument")) {
+        msg = `The ${name5} ${determiner} ${oneOf(expected, "type")}`;
       } else {
-        const type = includes(name4, ".") ? "property" : "argument";
-        msg = `The "${name4}" ${type} ${determiner} ${oneOf(expected, "type")}`;
+        const type = includes(name5, ".") ? "property" : "argument";
+        msg = `The "${name5}" ${type} ${determiner} ${oneOf(expected, "type")}`;
       }
       msg += `. Received type ${typeof actual}`;
       return msg;
     }, TypeError);
     createErrorType("ERR_STREAM_PUSH_AFTER_EOF", "stream.push() after EOF");
-    createErrorType("ERR_METHOD_NOT_IMPLEMENTED", function(name4) {
-      return "The " + name4 + " method is not implemented";
+    createErrorType("ERR_METHOD_NOT_IMPLEMENTED", function(name5) {
+      return "The " + name5 + " method is not implemented";
     });
     createErrorType("ERR_STREAM_PREMATURE_CLOSE", "Premature close");
-    createErrorType("ERR_STREAM_DESTROYED", function(name4) {
-      return "Cannot call " + name4 + " after a stream was destroyed";
+    createErrorType("ERR_STREAM_DESTROYED", function(name5) {
+      return "Cannot call " + name5 + " after a stream was destroyed";
     });
     createErrorType("ERR_MULTIPLE_CALLBACK", "Callback called multiple times");
     createErrorType("ERR_STREAM_CANNOT_PIPE", "Cannot pipe, not readable");
@@ -5317,8 +5317,8 @@ var require_state = __commonJS({
       var hwm = highWaterMarkFrom(options, isDuplex, duplexKey);
       if (hwm != null) {
         if (!(isFinite(hwm) && Math.floor(hwm) === hwm) || hwm < 0) {
-          var name4 = isDuplex ? duplexKey : "highWaterMark";
-          throw new ERR_INVALID_OPT_VALUE(name4, hwm);
+          var name5 = isDuplex ? duplexKey : "highWaterMark";
+          throw new ERR_INVALID_OPT_VALUE(name5, hwm);
         }
         return Math.floor(hwm);
       }
@@ -6253,10 +6253,10 @@ var require_end_of_stream = __commonJS({
       return function() {
         if (called) return;
         called = true;
-        for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
-          args[_key] = arguments[_key];
+        for (var _len = arguments.length, args2 = new Array(_len), _key = 0; _key < _len; _key++) {
+          args2[_key] = arguments[_key];
         }
-        callback.apply(this, args);
+        callback.apply(this, args2);
       };
     }
     function noop() {
@@ -6535,9 +6535,9 @@ var require_from = __commonJS({
     }
     function _asyncToGenerator(fn) {
       return function() {
-        var self2 = this, args = arguments;
+        var self2 = this, args2 = arguments;
         return new Promise(function(resolve, reject) {
-          var gen = fn.apply(self2, args);
+          var gen = fn.apply(self2, args2);
           function _next(value) {
             asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value);
           }
@@ -7534,7 +7534,7 @@ var require_pipeline = __commonJS({
         callback(err || new ERR_STREAM_DESTROYED("pipe"));
       };
     }
-    function call(fn) {
+    function call2(fn) {
       fn();
     }
     function pipe2(from, to) {
@@ -7560,9 +7560,9 @@ var require_pipeline = __commonJS({
         var writing = i > 0;
         return destroyer(stream, reading, writing, function(err) {
           if (!error62) error62 = err;
-          if (err) destroys.forEach(call);
+          if (err) destroys.forEach(call2);
           if (reading) return;
-          destroys.forEach(call);
+          destroys.forEach(call2);
           callback(error62);
         });
       });
@@ -7607,12 +7607,12 @@ var require_wrappy = __commonJS({
       });
       return wrapper;
       function wrapper() {
-        var args = new Array(arguments.length);
-        for (var i = 0; i < args.length; i++) {
-          args[i] = arguments[i];
+        var args2 = new Array(arguments.length);
+        for (var i = 0; i < args2.length; i++) {
+          args2[i] = arguments[i];
         }
-        var ret = fn.apply(this, args);
-        var cb2 = args[args.length - 1];
+        var ret = fn.apply(this, args2);
+        var cb2 = args2[args2.length - 1];
         if (typeof ret === "function" && ret !== cb2) {
           Object.keys(cb2).forEach(function(k) {
             ret[k] = cb2[k];
@@ -7660,8 +7660,8 @@ var require_once = __commonJS({
         f.called = true;
         return f.value = fn.apply(this, arguments);
       };
-      var name4 = fn.name || "Function wrapped with `once`";
-      f.onceError = name4 + " shouldn't be called more than once";
+      var name5 = fn.name || "Function wrapped with `once`";
+      f.onceError = name5 + " shouldn't be called more than once";
       f.called = false;
       return f;
     }
@@ -8007,7 +8007,7 @@ var require_websocket2 = __commonJS({
       delete wssOptions.server;
       const wss = new WebSocket2.Server(wssOptions);
       fastify.decorate("websocketServer", wss);
-      async function injectWS(path13 = "/", upgradeContext = {}, options = {}) {
+      async function injectWS(path14 = "/", upgradeContext = {}, options = {}) {
         const server2Client = new PassThrough();
         const client2Server = new PassThrough();
         const serverStream = new Duplexify(server2Client, client2Server);
@@ -8047,7 +8047,7 @@ var require_websocket2 = __commonJS({
             "sec-websocket-key": randomBytes6(16).toString("base64")
           },
           httpVersion: "1.1",
-          url: path13,
+          url: path14,
           [kWs]: serverStream,
           [kWsHead]: head
         };
@@ -8515,18 +8515,18 @@ var require_error = __commonJS({
       code = code.toUpperCase();
       !statusCode && (statusCode = void 0);
       const FastifySpecificErrorSymbol = /* @__PURE__ */ Symbol.for(`fastify-error ${code}`);
-      function FastifyError(...args) {
+      function FastifyError(...args2) {
         if (!new.target) {
-          return new FastifyError(...args);
+          return new FastifyError(...args2);
         }
         this.code = code;
         this.name = "FastifyError";
         this.statusCode = statusCode;
-        const lastElement = args.length - 1;
-        if (lastElement !== -1 && args[lastElement] && typeof args[lastElement] === "object" && "cause" in args[lastElement]) {
-          this.cause = args.pop().cause;
+        const lastElement = args2.length - 1;
+        if (lastElement !== -1 && args2[lastElement] && typeof args2[lastElement] === "object" && "cause" in args2[lastElement]) {
+          this.cause = args2.pop().cause;
         }
-        this.message = format(message, ...args);
+        this.message = format(message, ...args2);
         Error.stackTraceLimit && captureStackTrace2 && Error.captureStackTrace(this, FastifyError);
       }
       FastifyError.prototype = Object.create(Base.prototype, {
@@ -8717,14 +8717,14 @@ var require_time_tree = __commonJS({
        * @param {number} start
        * @returns {TimeTreeNode["id"]}
        */
-      [kAddNode](parent, label, start) {
+      [kAddNode](parent, label2, start) {
         const parentNode = this[kGetParent](parent);
         const isRoot = parentNode === null;
         if (isRoot) {
           this.root = {
             parent: null,
             id: "root",
-            label,
+            label: label2,
             nodes: [],
             start,
             stop: null,
@@ -8733,11 +8733,11 @@ var require_time_tree = __commonJS({
           this[kTrackNode](this.root);
           return this.root.id;
         }
-        const nodeId = `${label}-${Math.random()}`;
+        const nodeId = `${label2}-${Math.random()}`;
         const childNode = {
           parent,
           id: nodeId,
-          label,
+          label: label2,
           nodes: [],
           start,
           stop: null,
@@ -8753,8 +8753,8 @@ var require_time_tree = __commonJS({
        * @param {number|undefined} start
        * @returns {TimeTreeNode["id"]}
        */
-      start(parent, label, start = Date.now()) {
-        return this[kAddNode](parent, label, start);
+      start(parent, label2, start = Date.now()) {
+        return this[kAddNode](parent, label2, start);
       }
       /**
        * @param {string} nodeId
@@ -8908,20 +8908,20 @@ var require_plugin = __commonJS({
       debug("exec", this.name);
       this.server = server;
       const func = this.func;
-      const name4 = this.name;
+      const name5 = this.name;
       let completed = false;
       this.options = typeof this.options === "function" ? this.options(this.server) : this.options;
       let timer = null;
       const done = (execErr) => {
         if (completed) {
-          debug("loading complete", name4);
+          debug("loading complete", name5);
           return;
         }
         this._error = execErr;
         if (execErr) {
-          debug("exec errored", name4);
+          debug("exec errored", name5);
         } else {
-          debug("exec completed", name4);
+          debug("exec completed", name5);
         }
         completed = true;
         if (timer) {
@@ -8930,11 +8930,11 @@ var require_plugin = __commonJS({
         callback(execErr);
       };
       if (this.timeout > 0) {
-        debug("setting up timeout", name4, this.timeout);
+        debug("setting up timeout", name5, this.timeout);
         timer = setTimeout(function() {
-          debug("timed out", name4);
+          debug("timed out", name5);
           timer = null;
-          const readyTimeoutErr = new AVV_ERR_PLUGIN_EXEC_TIMEOUT(name4);
+          const readyTimeoutErr = new AVV_ERR_PLUGIN_EXEC_TIMEOUT(name5);
           readyTimeoutErr.fn = func;
           done(readyTimeoutErr);
         }, this.timeout);
@@ -8944,7 +8944,7 @@ var require_plugin = __commonJS({
       this.emit("start", this.server ? this.server.name : null, this.name, Date.now());
       const maybePromiseLike = func(this.server, this.options, done);
       if (isPromiseLike(maybePromiseLike)) {
-        debug("exec: resolving promise", name4);
+        debug("exec: resolving promise", name5);
         maybePromiseLike.then(
           () => process.nextTick(done),
           (e) => process.nextTick(done, e)
@@ -9119,10 +9119,10 @@ var require_execute_with_thenable = __commonJS({
     "use strict";
     var { isPromiseLike } = require_is_promise_like();
     var { kAvvio } = require_symbols();
-    function executeWithThenable(func, args, callback) {
+    function executeWithThenable(func, args2, callback) {
       let result;
       try {
-        result = func.apply(func, args);
+        result = func.apply(func, args2);
       } catch (error62) {
         if (callback) {
           process.nextTick(callback, error62);
@@ -9519,12 +9519,12 @@ var require_avvio = __commonJS({
       }
     }
     function timeoutCall(func, rootErr, context, cb) {
-      const name4 = func.unwrappedName ?? func.name;
-      debug("setting up ready timeout", name4, this._opts.timeout);
+      const name5 = func.unwrappedName ?? func.name;
+      debug("setting up ready timeout", name5, this._opts.timeout);
       let timer = setTimeout(() => {
-        debug("timed out", name4);
+        debug("timed out", name5);
         timer = null;
-        const toutErr = new AVV_ERR_READY_TIMEOUT(name4);
+        const toutErr = new AVV_ERR_READY_TIMEOUT(name5);
         toutErr.fn = func;
         this._error = toutErr;
         cb(toutErr);
@@ -9729,16 +9729,16 @@ var require_process_warning = __commonJS({
       if (warning[kWarningSpyData] === null) {
         const warningFn = warning[kWarningFn];
         warning[kWarningFn] = function(a, b, c) {
-          const args = [];
+          const args2 = [];
           if (c) {
-            args.push(a, b, c);
+            args2.push(a, b, c);
           } else if (b) {
-            args.push(a, b);
+            args2.push(a, b);
           } else if (a) {
-            args.push(a);
+            args2.push(a);
           }
           warning[kWarningSpyData].calls.push({
-            arguments: args,
+            arguments: args2,
             result: warningFn(a, b, c)
           });
         };
@@ -9764,8 +9764,8 @@ var require_process_warning = __commonJS({
     function createDeprecation(params2) {
       return createWarning({ ...params2, name: "DeprecationWarning" });
     }
-    function createWarning({ name: name4, code, message, unlimited = false } = {}) {
-      if (!name4) throw new Error("Warning name must not be empty");
+    function createWarning({ name: name5, code, message, unlimited = false } = {}) {
+      if (!name5) throw new Error("Warning name must not be empty");
       if (!code) throw new Error("Warning code must not be empty");
       if (!message) throw new Error("Warning message must not be empty");
       if (typeof unlimited !== "boolean") throw new Error("Warning opts.unlimited must be a boolean");
@@ -9783,11 +9783,11 @@ var require_process_warning = __commonJS({
         return true;
       };
       const warningContainer = {
-        [name4]: function(a, b, c) {
+        [name5]: function(a, b, c) {
           return warning[kWarningFn](a, b, c);
         }
       };
-      const warning = warningContainer[name4];
+      const warning = warningContainer[name5];
       warning.emitted = false;
       warning.message = message;
       warning.unlimited = unlimited;
@@ -11321,7 +11321,7 @@ var require_validation2 = __commonJS({
             break;
           }
           case "required":
-            result.required = Array.isArray(value) ? value.map((name4) => name4.toLowerCase()) : value;
+            result.required = Array.isArray(value) ? value.map((name5) => name5.toLowerCase()) : value;
             break;
           case "dependencies": {
             if (value === null || typeof value !== "object") {
@@ -11332,7 +11332,7 @@ var require_validation2 = __commonJS({
             for (const dep of Object.keys(value)) {
               const depValue = value[dep];
               if (Array.isArray(depValue)) {
-                normalized[dep.toLowerCase()] = depValue.map((name4) => name4.toLowerCase());
+                normalized[dep.toLowerCase()] = depValue.map((name5) => name5.toLowerCase());
               } else {
                 normalized[dep.toLowerCase()] = lowerCaseHeadersSchema(depValue, insidePropertyNames);
               }
@@ -11359,7 +11359,7 @@ var require_validation2 = __commonJS({
             }
             const normalized = {};
             for (const dep of Object.keys(value)) {
-              normalized[dep.toLowerCase()] = value[dep].map((name4) => name4.toLowerCase());
+              normalized[dep.toLowerCase()] = value[dep].map((name5) => name5.toLowerCase());
             }
             result.dependentRequired = normalized;
             break;
@@ -13333,12 +13333,12 @@ var require_initial_config_validation = __commonJS({
     }
     function deepFreezeObject(object2) {
       const properties = Object.getOwnPropertyNames(object2);
-      for (const name4 of properties) {
-        const value = object2[name4];
+      for (const name5 of properties) {
+        const value = object2[name5];
         if (ArrayBuffer.isView(value) && !(value instanceof DataView)) {
           continue;
         }
-        object2[name4] = value && typeof value === "object" ? deepFreezeObject(value) : value;
+        object2[name5] = value && typeof value === "object" ? deepFreezeObject(value) : value;
       }
       return Object.freeze(object2);
     }
@@ -13794,8 +13794,8 @@ var require_req = __commonJS({
       if (req.originalUrl) {
         _req.url = req.originalUrl;
       } else {
-        const path13 = req.path;
-        _req.url = typeof path13 === "string" ? path13 : req.url ? req.url.path || req.url : void 0;
+        const path14 = req.path;
+        _req.url = typeof path14 === "string" ? path14 : req.url ? req.url.path || req.url : void 0;
       }
       if (req.query) {
         _req.query = req.query;
@@ -13965,14 +13965,14 @@ var require_redact = __commonJS({
       }
       return obj;
     }
-    function parsePath(path13) {
+    function parsePath(path14) {
       const parts = [];
       let current = "";
       let inBrackets = false;
       let inQuotes = false;
       let quoteChar = "";
-      for (let i = 0; i < path13.length; i++) {
-        const char = path13[i];
+      for (let i = 0; i < path14.length; i++) {
+        const char = path14[i];
         if (!inBrackets && char === ".") {
           if (current) {
             parts.push(current);
@@ -14103,10 +14103,10 @@ var require_redact = __commonJS({
       return current;
     }
     function redactPaths(obj, paths, censor, remove = false) {
-      for (const path13 of paths) {
-        const parts = parsePath(path13);
+      for (const path14 of paths) {
+        const parts = parsePath(path14);
         if (parts.includes("*")) {
-          redactWildcardPath(obj, parts, censor, path13, remove);
+          redactWildcardPath(obj, parts, censor, path14, remove);
         } else {
           if (remove) {
             removeKey(obj, parts);
@@ -14191,8 +14191,8 @@ var require_redact = __commonJS({
           }
         } else {
           if (afterWildcard.includes("*")) {
-            const wrappedCensor = typeof censor === "function" ? (value, path13) => {
-              const fullPath = [...pathArray.slice(0, pathLength), ...path13];
+            const wrappedCensor = typeof censor === "function" ? (value, path14) => {
+              const fullPath = [...pathArray.slice(0, pathLength), ...path14];
               return censor(value, fullPath);
             } : censor;
             redactWildcardPath(current, afterWildcard, wrappedCensor, originalPath, remove);
@@ -14227,8 +14227,8 @@ var require_redact = __commonJS({
         return null;
       }
       const pathStructure = /* @__PURE__ */ new Map();
-      for (const path13 of pathsToClone) {
-        const parts = parsePath(path13);
+      for (const path14 of pathsToClone) {
+        const parts = parsePath(path14);
         let current = pathStructure;
         for (let i = 0; i < parts.length; i++) {
           const part = parts[i];
@@ -14280,24 +14280,24 @@ var require_redact = __commonJS({
       }
       return cloneSelectively(obj, pathStructure);
     }
-    function validatePath(path13) {
-      if (typeof path13 !== "string") {
+    function validatePath(path14) {
+      if (typeof path14 !== "string") {
         throw new Error("Paths must be (non-empty) strings");
       }
-      if (path13 === "") {
+      if (path14 === "") {
         throw new Error("Invalid redaction path ()");
       }
-      if (path13.includes("..")) {
-        throw new Error(`Invalid redaction path (${path13})`);
+      if (path14.includes("..")) {
+        throw new Error(`Invalid redaction path (${path14})`);
       }
-      if (path13.includes(",")) {
-        throw new Error(`Invalid redaction path (${path13})`);
+      if (path14.includes(",")) {
+        throw new Error(`Invalid redaction path (${path14})`);
       }
       let bracketCount = 0;
       let inQuotes = false;
       let quoteChar = "";
-      for (let i = 0; i < path13.length; i++) {
-        const char = path13[i];
+      for (let i = 0; i < path14.length; i++) {
+        const char = path14[i];
         if ((char === '"' || char === "'") && bracketCount > 0) {
           if (!inQuotes) {
             inQuotes = true;
@@ -14311,20 +14311,20 @@ var require_redact = __commonJS({
         } else if (char === "]" && !inQuotes) {
           bracketCount--;
           if (bracketCount < 0) {
-            throw new Error(`Invalid redaction path (${path13})`);
+            throw new Error(`Invalid redaction path (${path14})`);
           }
         }
       }
       if (bracketCount !== 0) {
-        throw new Error(`Invalid redaction path (${path13})`);
+        throw new Error(`Invalid redaction path (${path14})`);
       }
     }
     function validatePaths(paths) {
       if (!Array.isArray(paths)) {
         throw new TypeError("paths must be an array");
       }
-      for (const path13 of paths) {
-        validatePath(path13);
+      for (const path14 of paths) {
+        validatePath(path14);
       }
     }
     function slowRedact(options = {}) {
@@ -14453,10 +14453,10 @@ var require_redaction = __commonJS({
     var strict = false;
     function redaction(opts, serialize) {
       const { paths, censor, remove } = handle(opts);
-      const shape = paths.reduce((o, str2) => {
+      const shape = paths.reduce((o, str4) => {
         rx.lastIndex = 0;
-        const first = rx.exec(str2);
-        const next = rx.exec(str2);
+        const first = rx.exec(str4);
+        const next = rx.exec(str4);
         let ns = first[1] !== void 0 ? first[1].replace(/^(?:"|'|`)(.*)(?:"|'|`)$/, "$1") : first[0];
         if (ns === "*") {
           ns = wildcardFirstSym;
@@ -14469,7 +14469,7 @@ var require_redaction = __commonJS({
           return o;
         }
         const { index } = next;
-        const nextPath = `${str2.substr(index, str2.length - 1)}`;
+        const nextPath = `${str4.substr(index, str4.length - 1)}`;
         o[ns] = o[ns] || [];
         if (ns !== wildcardFirstSym && o[ns].length === 0) {
           o[ns].push(...o[wildcardFirstSym] || []);
@@ -14487,15 +14487,15 @@ var require_redaction = __commonJS({
       const result = Object.assign(/* @__PURE__ */ Object.create(null), {
         [redactFmtSym]: Redact({ paths, censor, serialize, strict, remove })
       });
-      const topCensor = (...args) => {
-        return typeof censor === "function" ? serialize(censor(...args)) : serialize(censor);
+      const topCensor = (...args2) => {
+        return typeof censor === "function" ? serialize(censor(...args2)) : serialize(censor);
       };
       return [...Object.keys(shape), ...Object.getOwnPropertySymbols(shape)].reduce((o, k) => {
         if (shape[k] === null) {
           o[k] = (value) => topCensor(value, [k]);
         } else {
-          const wrappedCensor = typeof censor === "function" ? (value, path13) => {
-            return censor(value, [k, ...path13]);
+          const wrappedCensor = typeof censor === "function" ? (value, path14) => {
+            return censor(value, [k, ...path14]);
           } : censor;
           o[k] = Redact({
             paths: shape[k],
@@ -14545,11 +14545,11 @@ var require_time = __commonJS({
       const date5 = new Date(msSinceEpoch);
       const year = date5.getUTCFullYear();
       const month = (date5.getUTCMonth() + 1).toString().padStart(2, "0");
-      const day = date5.getUTCDate().toString().padStart(2, "0");
+      const day2 = date5.getUTCDate().toString().padStart(2, "0");
       const hours = date5.getUTCHours().toString().padStart(2, "0");
       const minutes = date5.getUTCMinutes().toString().padStart(2, "0");
       const seconds2 = date5.getUTCSeconds().toString().padStart(2, "0");
-      return `,"time":"${year}-${month}-${day}T${hours}:${minutes}:${seconds2}.${nanosWithinSecond.toString().padStart(9, "0")}Z"`;
+      return `,"time":"${year}-${month}-${day2}T${hours}:${minutes}:${seconds2}.${nanosWithinSecond.toString().padStart(9, "0")}Z"`;
     };
     module.exports = { nullTime, epochTime, unixTime, isoTime, isoTimeNano };
   }
@@ -14567,25 +14567,25 @@ var require_quick_format_unescaped = __commonJS({
       }
     }
     module.exports = format;
-    function format(f, args, opts) {
+    function format(f, args2, opts) {
       var ss = opts && opts.stringify || tryStringify;
       var offset = 1;
       if (typeof f === "object" && f !== null) {
-        var len = args.length + offset;
+        var len = args2.length + offset;
         if (len === 1) return f;
         var objects = new Array(len);
         objects[0] = ss(f);
         for (var index = 1; index < len; index++) {
-          objects[index] = ss(args[index]);
+          objects[index] = ss(args2[index]);
         }
         return objects.join(" ");
       }
       if (typeof f !== "string") {
         return f;
       }
-      var argLen = args.length;
+      var argLen = args2.length;
       if (argLen === 0) return f;
-      var str2 = "";
+      var str4 = "";
       var a = 1 - offset;
       var lastPos = -1;
       var flen = f && f.length || 0;
@@ -14598,20 +14598,20 @@ var require_quick_format_unescaped = __commonJS({
             case 102:
               if (a >= argLen)
                 break;
-              if (args[a] == null) break;
+              if (args2[a] == null) break;
               if (lastPos < i)
-                str2 += f.slice(lastPos, i);
-              str2 += Number(args[a]);
+                str4 += f.slice(lastPos, i);
+              str4 += Number(args2[a]);
               lastPos = i + 2;
               i++;
               break;
             case 105:
               if (a >= argLen)
                 break;
-              if (args[a] == null) break;
+              if (args2[a] == null) break;
               if (lastPos < i)
-                str2 += f.slice(lastPos, i);
-              str2 += Math.floor(Number(args[a]));
+                str4 += f.slice(lastPos, i);
+              str4 += Math.floor(Number(args2[a]));
               lastPos = i + 2;
               i++;
               break;
@@ -14622,23 +14622,23 @@ var require_quick_format_unescaped = __commonJS({
             case 106:
               if (a >= argLen)
                 break;
-              if (args[a] === void 0) break;
+              if (args2[a] === void 0) break;
               if (lastPos < i)
-                str2 += f.slice(lastPos, i);
-              var type = typeof args[a];
+                str4 += f.slice(lastPos, i);
+              var type = typeof args2[a];
               if (type === "string") {
-                str2 += "'" + args[a] + "'";
+                str4 += "'" + args2[a] + "'";
                 lastPos = i + 2;
                 i++;
                 break;
               }
               if (type === "function") {
-                str2 += args[a].name || "<anonymous>";
+                str4 += args2[a].name || "<anonymous>";
                 lastPos = i + 2;
                 i++;
                 break;
               }
-              str2 += ss(args[a]);
+              str4 += ss(args2[a]);
               lastPos = i + 2;
               i++;
               break;
@@ -14646,15 +14646,15 @@ var require_quick_format_unescaped = __commonJS({
               if (a >= argLen)
                 break;
               if (lastPos < i)
-                str2 += f.slice(lastPos, i);
-              str2 += String(args[a]);
+                str4 += f.slice(lastPos, i);
+              str4 += String(args2[a]);
               lastPos = i + 2;
               i++;
               break;
             case 37:
               if (lastPos < i)
-                str2 += f.slice(lastPos, i);
-              str2 += "%";
+                str4 += f.slice(lastPos, i);
+              str4 += "%";
               lastPos = i + 2;
               i++;
               a--;
@@ -14667,9 +14667,9 @@ var require_quick_format_unescaped = __commonJS({
       if (lastPos === -1)
         return f;
       else if (lastPos < flen) {
-        str2 += f.slice(lastPos);
+        str4 += f.slice(lastPos);
       }
-      return str2;
+      return str4;
     }
   }
 });
@@ -14716,7 +14716,7 @@ var require_sonic_boom = __commonJS({
     var fs = __require("fs");
     var EventEmitter2 = __require("events");
     var inherits = __require("util").inherits;
-    var path13 = __require("path");
+    var path14 = __require("path");
     var sleep = require_atomic_sleep();
     var assert2 = __require("assert");
     var BUSY_WRITE_TIMEOUT = 100;
@@ -14770,7 +14770,7 @@ var require_sonic_boom = __commonJS({
       const mode = sonic.mode;
       if (sonic.sync) {
         try {
-          if (sonic.mkdir) fs.mkdirSync(path13.dirname(file2), { recursive: true });
+          if (sonic.mkdir) fs.mkdirSync(path14.dirname(file2), { recursive: true });
           const fd = fs.openSync(file2, flags, mode);
           fileOpened(null, fd);
         } catch (err) {
@@ -14778,7 +14778,7 @@ var require_sonic_boom = __commonJS({
           throw err;
         }
       } else if (sonic.mkdir) {
-        fs.mkdir(path13.dirname(file2), { recursive: true }, (err) => {
+        fs.mkdir(path14.dirname(file2), { recursive: true }, (err) => {
           if (err) return fileOpened(err);
           fs.open(file2, flags, mode, fileOpened);
         });
@@ -14927,8 +14927,8 @@ var require_sonic_boom = __commonJS({
           }
         }
       };
-      this.on("newListener", function(name4) {
-        if (name4 === "drain") {
+      this.on("newListener", function(name5) {
+        if (name5 === "drain") {
           this._asyncDrainScheduled = false;
         }
       });
@@ -16043,8 +16043,8 @@ var require_thread_stream = __commonJS({
 var require_transport = __commonJS({
   "../../node_modules/pino/lib/transport.js"(exports, module) {
     "use strict";
-    var { createRequire: createRequire2 } = __require("module");
-    var { existsSync: existsSync3 } = __require("node:fs");
+    var { createRequire: createRequire3 } = __require("module");
+    var { existsSync: existsSync4 } = __require("node:fs");
     var getCallers = require_caller();
     var { join, isAbsolute, sep } = __require("node:path");
     var { fileURLToPath: fileURLToPath3 } = __require("node:url");
@@ -16111,15 +16111,15 @@ var require_transport = __commonJS({
       if (!unquoted) {
         return false;
       }
-      let path13 = unquoted;
-      if (path13.startsWith("file://")) {
+      let path14 = unquoted;
+      if (path14.startsWith("file://")) {
         try {
-          path13 = fileURLToPath3(path13);
+          path14 = fileURLToPath3(path14);
         } catch {
           return false;
         }
       }
-      return isAbsolute(path13) && !existsSync3(path13);
+      return isAbsolute(path14) && !existsSync4(path14);
     }
     function stripQuotes(value) {
       const first = value[0];
@@ -16129,7 +16129,7 @@ var require_transport = __commonJS({
       }
       return value;
     }
-    function buildStream(filename, workerData, workerOpts, sync, name4) {
+    function buildStream(filename, workerData, workerOpts, sync, name5) {
       if (!workerOpts.execArgv && hasPreloadFlags() && __require.main === void 0) {
         workerOpts = {
           ...workerOpts,
@@ -16148,7 +16148,7 @@ var require_transport = __commonJS({
           };
         }
       }
-      workerOpts = { ...workerOpts, name: name4 };
+      workerOpts = { ...workerOpts, name: name5 };
       const stream = new ThreadStream({
         filename,
         workerData,
@@ -16237,8 +16237,8 @@ var require_transport = __commonJS({
         options.dedupe = dedupe;
       }
       options.pinoWillSendConfig = true;
-      const name4 = targets || pipeline ? "pino.transport" : target2;
-      const stream = buildStream(fixTarget(target2), options, worker, sync, name4);
+      const name5 = targets || pipeline ? "pino.transport" : target2;
+      const stream = buildStream(fixTarget(target2), options, worker, sync, name5);
       if (usesMultistream) {
         stream[transportUsesMultistreamSym] = true;
       }
@@ -16255,7 +16255,7 @@ var require_transport = __commonJS({
         for (const filePath of callers) {
           try {
             const context = filePath === "node:repl" ? process.cwd() + sep : filePath;
-            fixTarget2 = createRequire2(context).resolve(origin);
+            fixTarget2 = createRequire3(context).resolve(origin);
             break;
           } catch (err) {
             continue;
@@ -16302,13 +16302,13 @@ var require_tools = __commonJS({
     var transport = require_transport();
     var [nodeMajor] = process.versions.node.split(".").map((v) => Number(v));
     var asJsonChan = diagChan.tracingChannel("pino_asJson");
-    var asString = nodeMajor >= 25 ? (str2) => JSON.stringify(str2) : _asString;
+    var asString = nodeMajor >= 25 ? (str4) => JSON.stringify(str4) : _asString;
     function noop() {
     }
     function genLog(level, hook) {
       if (!hook) return LOG;
-      return function hookWrappedLog(...args) {
-        hook.call(this, args, LOG, level);
+      return function hookWrappedLog(...args2) {
+        hook.call(this, args2, LOG, level);
       };
       function LOG(o, ...n2) {
         if (typeof o === "object") {
@@ -16340,29 +16340,29 @@ var require_tools = __commonJS({
         }
       }
     }
-    function _asString(str2) {
+    function _asString(str4) {
       let result = "";
       let last = 0;
       let found = false;
       let point = 255;
-      const l = str2.length;
+      const l = str4.length;
       if (l > 100) {
-        return JSON.stringify(str2);
+        return JSON.stringify(str4);
       }
       for (var i = 0; i < l && point >= 32; i++) {
-        point = str2.charCodeAt(i);
+        point = str4.charCodeAt(i);
         if (point === 34 || point === 92) {
-          result += str2.slice(last, i) + "\\";
+          result += str4.slice(last, i) + "\\";
           last = i;
           found = true;
         }
       }
       if (!found) {
-        result = str2;
+        result = str4;
       } else {
-        result += str2.slice(last);
+        result += str4.slice(last);
       }
-      return point < 32 ? JSON.stringify(str2) : '"' + result + '"';
+      return point < 32 ? JSON.stringify(str4) : '"' + result + '"';
     }
     function asJson(obj, msg, num2, time4) {
       if (asJsonChan.hasSubscribers === false) {
@@ -16640,9 +16640,9 @@ var require_levels = __commonJS({
     var levelMethods = {
       fatal: (hook) => {
         const logFatal = genLog(DEFAULT_LEVELS.fatal, hook);
-        return function(...args) {
+        return function(...args2) {
           const stream = this[streamSym];
-          logFatal.call(this, ...args);
+          logFatal.call(this, ...args2);
           if (typeof stream.flushSync === "function") {
             try {
               stream.flushSync();
@@ -16669,9 +16669,9 @@ var require_levels = __commonJS({
       const formatter = instance[formattersSym].level;
       const { labels } = instance.levels;
       const cache = {};
-      for (const label in labels) {
-        const level = formatter(labels[label], Number(label));
-        cache[label] = JSON.stringify(level).slice(0, -1);
+      for (const label2 in labels) {
+        const level = formatter(labels[label2], Number(label2));
+        cache[label2] = JSON.stringify(level).slice(0, -1);
       }
       instance[lsCacheSym] = cache;
       return instance;
@@ -17066,11 +17066,11 @@ var require_safe_stable_stringify = __commonJS({
     exports.configure = configure;
     module.exports = stringify;
     var strEscapeSequencesRegExp = /[\u0000-\u001f\u0022\u005c\ud800-\udfff]/;
-    function strEscape(str2) {
-      if (str2.length < 5e3 && !strEscapeSequencesRegExp.test(str2)) {
-        return `"${str2}"`;
+    function strEscape(str4) {
+      if (str4.length < 5e3 && !strEscapeSequencesRegExp.test(str4)) {
+        return `"${str4}"`;
       }
-      return JSON.stringify(str2);
+      return JSON.stringify(str4);
     }
     function sort2(array2, comparator) {
       if (array2.length > 200 || comparator) {
@@ -17717,10 +17717,10 @@ var require_multistream = __commonJS({
           }
         }
       }
-      function emit(...args) {
+      function emit(...args2) {
         for (const { stream } of this.streams) {
           if (typeof stream.emit === "function") {
-            stream.emit(...args);
+            stream.emit(...args2);
           }
         }
       }
@@ -17889,7 +17889,7 @@ var require_pino = __commonJS({
         bindings(bindings) {
           return bindings;
         },
-        level(label, number4) {
+        level(label2, number4) {
           return { level: number4 };
         }
       }),
@@ -17907,9 +17907,9 @@ var require_pino = __commonJS({
     };
     var normalize = createArgsNormalizer(defaultOptions);
     var serializers = Object.assign(/* @__PURE__ */ Object.create(null), stdSerializers);
-    function pino(...args) {
+    function pino(...args2) {
       const instance = {};
-      const { opts, stream } = normalize(instance, caller(), ...args);
+      const { opts, stream } = normalize(instance, caller(), ...args2);
       if (opts.level && typeof opts.level === "string" && DEFAULT_LEVELS[opts.level.toLowerCase()] !== void 0) opts.level = opts.level.toLowerCase();
       const {
         redact,
@@ -17920,7 +17920,7 @@ var require_pino = __commonJS({
         errorKey,
         nestedKey,
         base,
-        name: name4,
+        name: name5,
         level,
         customLevels,
         levelComparison,
@@ -17959,10 +17959,10 @@ var require_pino = __commonJS({
       });
       let chindings = "";
       if (base !== null) {
-        if (name4 === void 0) {
+        if (name5 === void 0) {
           chindings = coreChindings(base);
         } else {
-          chindings = coreChindings(Object.assign({}, base, { name: name4 }));
+          chindings = coreChindings(Object.assign({}, base, { name: name5 }));
         }
       }
       const time5 = timestamp instanceof Function ? timestamp : timestamp ? epochTime : nullTime;
@@ -18386,8 +18386,8 @@ var require_serializer = __commonJS({
   "../../node_modules/fast-json-stringify/lib/serializer.js"(exports, module) {
     "use strict";
     var STR_ESCAPE = /[\u0000-\u001f\u0022\u005c\ud800-\udfff]/;
-    function asString(str2) {
-      const len = str2.length;
+    function asString(str4) {
+      const len = str4.length;
       if (len === 0) {
         return '""';
       } else if (len < 42) {
@@ -18395,21 +18395,21 @@ var require_serializer = __commonJS({
         let last = -1;
         let point = 255;
         for (let i = 0; i < len; i++) {
-          point = str2.charCodeAt(i);
+          point = str4.charCodeAt(i);
           if (point === 34 || // '"'
           point === 92) {
             last === -1 && (last = 0);
-            result += str2.slice(last, i) + "\\";
+            result += str4.slice(last, i) + "\\";
             last = i;
           } else if (point < 32 || point >= 55296 && point <= 57343) {
-            return JSON.stringify(str2);
+            return JSON.stringify(str4);
           }
         }
-        return last === -1 && '"' + str2 + '"' || '"' + result + str2.slice(last) + '"';
-      } else if (len < 5e3 && STR_ESCAPE.test(str2) === false) {
-        return '"' + str2 + '"';
+        return last === -1 && '"' + str4 + '"' || '"' + result + str4.slice(last) + '"';
+      } else if (len < 5e3 && STR_ESCAPE.test(str4) === false) {
+        return '"' + str4 + '"';
       } else {
-        return JSON.stringify(str2);
+        return JSON.stringify(str4);
       }
     }
     module.exports = class Serializer {
@@ -18486,11 +18486,11 @@ var require_serializer = __commonJS({
         }
         throw new Error(`The value "${date5}" cannot be converted to a time.`);
       }
-      asString(str2) {
-        return asString(str2);
+      asString(str4) {
+        return asString(str4);
       }
-      asUnsafeString(str2) {
-        return '"' + str2 + '"';
+      asUnsafeString(str4) {
+        return '"' + str4 + '"';
       }
       // Copy primitive strings once, ignoring array/prototype toJSON hooks. On a
       // miss, serialize the captured prefix and coerce the remaining items in order,
@@ -18792,90 +18792,90 @@ var require_decorate = __commonJS({
       FST_ERR_DEC_DEPENDENCY_INVALID_TYPE,
       FST_ERR_DEC_UNDECLARED
     } = require_errors3();
-    function decorate(instance, name4, fn, dependencies) {
-      if (Object.hasOwn(instance, name4)) {
-        throw new FST_ERR_DEC_ALREADY_PRESENT(name4);
+    function decorate(instance, name5, fn, dependencies) {
+      if (Object.hasOwn(instance, name5)) {
+        throw new FST_ERR_DEC_ALREADY_PRESENT(name5);
       }
-      checkDependencies(instance, name4, dependencies);
+      checkDependencies(instance, name5, dependencies);
       if (fn && (typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        Object.defineProperty(instance, name4, {
+        Object.defineProperty(instance, name5, {
           get: fn.getter,
           set: fn.setter
         });
       } else {
-        instance[name4] = fn;
+        instance[name5] = fn;
       }
     }
-    function getInstanceDecorator(name4) {
-      if (!checkExistence(this, name4)) {
-        throw new FST_ERR_DEC_UNDECLARED(name4, "instance");
+    function getInstanceDecorator(name5) {
+      if (!checkExistence(this, name5)) {
+        throw new FST_ERR_DEC_UNDECLARED(name5, "instance");
       }
-      if (typeof this[name4] === "function") {
-        return this[name4].bind(this);
+      if (typeof this[name5] === "function") {
+        return this[name5].bind(this);
       }
-      return this[name4];
+      return this[name5];
     }
-    function decorateConstructor(konstructor, name4, fn, dependencies) {
+    function decorateConstructor(konstructor, name5, fn, dependencies) {
       const instance = konstructor.prototype;
-      if (Object.hasOwn(instance, name4) || hasKey(konstructor, name4) || hasInstanceProperty(konstructor, name4)) {
-        throw new FST_ERR_DEC_ALREADY_PRESENT(name4);
+      if (Object.hasOwn(instance, name5) || hasKey(konstructor, name5) || hasInstanceProperty(konstructor, name5)) {
+        throw new FST_ERR_DEC_ALREADY_PRESENT(name5);
       }
       konstructor[kHasBeenDecorated] = true;
-      checkDependencies(konstructor, name4, dependencies);
+      checkDependencies(konstructor, name5, dependencies);
       if (fn && (typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        Object.defineProperty(instance, name4, {
+        Object.defineProperty(instance, name5, {
           get: fn.getter,
           set: fn.setter
         });
       } else if (typeof fn === "function") {
-        instance[name4] = fn;
+        instance[name5] = fn;
       } else {
-        konstructor.props.push({ key: name4, value: fn });
+        konstructor.props.push({ key: name5, value: fn });
       }
     }
-    function checkReferenceType(name4, fn) {
+    function checkReferenceType(name5, fn) {
       if (typeof fn === "object" && fn && !(typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        throw new FST_ERR_DEC_REFERENCE_TYPE(name4, typeof fn);
+        throw new FST_ERR_DEC_REFERENCE_TYPE(name5, typeof fn);
       }
     }
-    function decorateFastify(name4, fn, dependencies) {
-      assertNotStarted(this, name4);
-      decorate(this, name4, fn, dependencies);
+    function decorateFastify(name5, fn, dependencies) {
+      assertNotStarted(this, name5);
+      decorate(this, name5, fn, dependencies);
       return this;
     }
-    function checkExistence(instance, name4) {
-      if (name4) {
-        return name4 in instance || instance.prototype && name4 in instance.prototype || hasKey(instance, name4);
+    function checkExistence(instance, name5) {
+      if (name5) {
+        return name5 in instance || instance.prototype && name5 in instance.prototype || hasKey(instance, name5);
       }
       return instance in this;
     }
-    function hasKey(fn, name4) {
-      return fn.props ? fn.props.some((p) => p.key === name4) : false;
+    function hasKey(fn, name5) {
+      return fn.props ? fn.props.some((p) => p.key === name5) : false;
     }
-    function hasInstanceProperty(konstructor, name4) {
+    function hasInstanceProperty(konstructor, name5) {
       let k = konstructor;
       while (k) {
-        if (k.instanceProperties && k.instanceProperties.has(name4)) return true;
+        if (k.instanceProperties && k.instanceProperties.has(name5)) return true;
         k = k.parent;
       }
       return false;
     }
-    function checkRequestExistence(name4) {
-      if (name4 && hasKey(this[kRequest], name4)) return true;
-      if (name4 && hasInstanceProperty(this[kRequest], name4)) return true;
-      return checkExistence(this[kRequest].prototype, name4);
+    function checkRequestExistence(name5) {
+      if (name5 && hasKey(this[kRequest], name5)) return true;
+      if (name5 && hasInstanceProperty(this[kRequest], name5)) return true;
+      return checkExistence(this[kRequest].prototype, name5);
     }
-    function checkReplyExistence(name4) {
-      if (name4 && hasKey(this[kReply], name4)) return true;
-      if (name4 && hasInstanceProperty(this[kReply], name4)) return true;
-      return checkExistence(this[kReply].prototype, name4);
+    function checkReplyExistence(name5) {
+      if (name5 && hasKey(this[kReply], name5)) return true;
+      if (name5 && hasInstanceProperty(this[kReply], name5)) return true;
+      return checkExistence(this[kReply].prototype, name5);
     }
-    function checkDependencies(instance, name4, deps) {
+    function checkDependencies(instance, name5, deps) {
       if (deps === void 0 || deps === null) {
         return;
       }
       if (!Array.isArray(deps)) {
-        throw new FST_ERR_DEC_DEPENDENCY_INVALID_TYPE(name4);
+        throw new FST_ERR_DEC_DEPENDENCY_INVALID_TYPE(name5);
       }
       for (let i = 0; i !== deps.length; ++i) {
         if (!checkExistence(instance, deps[i]) && !hasInstanceProperty(instance, deps[i])) {
@@ -18883,21 +18883,21 @@ var require_decorate = __commonJS({
         }
       }
     }
-    function decorateReply(name4, fn, dependencies) {
-      assertNotStarted(this, name4);
-      checkReferenceType(name4, fn);
-      decorateConstructor(this[kReply], name4, fn, dependencies);
+    function decorateReply(name5, fn, dependencies) {
+      assertNotStarted(this, name5);
+      checkReferenceType(name5, fn);
+      decorateConstructor(this[kReply], name5, fn, dependencies);
       return this;
     }
-    function decorateRequest(name4, fn, dependencies) {
-      assertNotStarted(this, name4);
-      checkReferenceType(name4, fn);
-      decorateConstructor(this[kRequest], name4, fn, dependencies);
+    function decorateRequest(name5, fn, dependencies) {
+      assertNotStarted(this, name5);
+      checkReferenceType(name5, fn);
+      decorateConstructor(this[kRequest], name5, fn, dependencies);
       return this;
     }
-    function assertNotStarted(instance, name4) {
+    function assertNotStarted(instance, name5) {
       if (instance[kState].started) {
-        throw new FST_ERR_DEC_AFTER_START(name4);
+        throw new FST_ERR_DEC_AFTER_START(name5);
       }
     }
     module.exports = {
@@ -19319,11 +19319,11 @@ var require_reply = __commonJS({
         }
       });
     };
-    Reply.prototype.getDecorator = function(name4) {
-      if (!decorators.hasKey(this, name4) && !decorators.exist(this, name4)) {
-        throw new FST_ERR_DEC_UNDECLARED(name4, "reply");
+    Reply.prototype.getDecorator = function(name5) {
+      if (!decorators.hasKey(this, name5) && !decorators.exist(this, name5)) {
+        throw new FST_ERR_DEC_UNDECLARED(name5, "reply");
       }
-      const decorator = this[name4];
+      const decorator = this[name5];
       if (typeof decorator === "function") {
         return decorator.bind(this);
       }
@@ -20696,11 +20696,11 @@ var require_proxy_addr = __commonJS({
     }
     function parseipNotation(note3) {
       const pos = note3.lastIndexOf("/");
-      const str2 = pos !== -1 ? note3.substring(0, pos) : note3;
-      if (!isip(str2)) {
-        throw new TypeError("invalid IP address: " + str2);
+      const str4 = pos !== -1 ? note3.substring(0, pos) : note3;
+      if (!isip(str4)) {
+        throw new TypeError("invalid IP address: " + str4);
       }
-      let ip = parseip(str2);
+      let ip = parseip(str4);
       if (pos === -1 && ip.kind() === "ipv6" && ip.isIPv4MappedAddress()) {
         ip = ip.toIPv4Address();
       }
@@ -20936,9 +20936,9 @@ var require_request = __commonJS({
       });
       return _Request;
     }
-    function assertsRequestDecoration(request, name4) {
-      if (!decorators.hasKey(request, name4) && !decorators.exist(request, name4)) {
-        throw new FST_ERR_DEC_UNDECLARED(name4, "request");
+    function assertsRequestDecoration(request, name5) {
+      if (!decorators.hasKey(request, name5) && !decorators.exist(request, name5)) {
+        throw new FST_ERR_DEC_UNDECLARED(name5, "request");
       }
     }
     Object.defineProperties(Request.prototype, {
@@ -21122,9 +21122,9 @@ var require_request = __commonJS({
         }
       },
       getDecorator: {
-        value: function(name4) {
-          assertsRequestDecoration(this, name4);
-          const decorator = this[name4];
+        value: function(name5) {
+          assertsRequestDecoration(this, name5);
+          const decorator = this[name5];
           if (typeof decorator === "function") {
             return decorator.bind(this);
           }
@@ -21132,9 +21132,9 @@ var require_request = __commonJS({
         }
       },
       setDecorator: {
-        value: function(name4, value) {
-          assertsRequestDecoration(this, name4);
-          this[name4] = value;
+        value: function(name5, value) {
+          assertsRequestDecoration(this, name5);
+          this[name5] = value;
         }
       }
     });
@@ -21220,13 +21220,13 @@ var require_context = __commonJS({
       this.server = server;
     }
     function defaultSchemaErrorFormatter(errors, dataVar) {
-      let text2 = "";
+      let text3 = "";
       const separator = ", ";
       for (let i = 0; i !== errors.length; ++i) {
         const e = errors[i];
-        text2 += dataVar + (e.instancePath || "") + " " + e.message + separator;
+        text3 += dataVar + (e.instancePath || "") + " " + e.message + separator;
       }
-      return new Error(text2.slice(0, -separator.length));
+      return new Error(text3.slice(0, -separator.length));
     }
     module.exports = Context;
   }
@@ -21239,20 +21239,20 @@ var require_secure_json_parse = __commonJS({
     var hasBuffer = typeof Buffer !== "undefined";
     var suspectProtoRx = /"(?:_|\\u005[Ff])(?:_|\\u005[Ff])(?:p|\\u0070)(?:r|\\u0072)(?:o|\\u006[Ff])(?:t|\\u0074)(?:o|\\u006[Ff])(?:_|\\u005[Ff])(?:_|\\u005[Ff])"\s*:/;
     var suspectConstructorRx = /"(?:c|\\u0063)(?:o|\\u006[Ff])(?:n|\\u006[Ee])(?:s|\\u0073)(?:t|\\u0074)(?:r|\\u0072)(?:u|\\u0075)(?:c|\\u0063)(?:t|\\u0074)(?:o|\\u006[Ff])(?:r|\\u0072)"\s*:/;
-    function _parse3(text2, reviver, options) {
+    function _parse3(text3, reviver, options) {
       if (options == null) {
         if (reviver !== null && typeof reviver === "object") {
           options = reviver;
           reviver = void 0;
         }
       }
-      if (hasBuffer && Buffer.isBuffer(text2)) {
-        text2 = text2.toString();
+      if (hasBuffer && Buffer.isBuffer(text3)) {
+        text3 = text3.toString();
       }
-      if (text2 && text2.charCodeAt(0) === 65279) {
-        text2 = text2.slice(1);
+      if (text3 && text3.charCodeAt(0) === 65279) {
+        text3 = text3.slice(1);
       }
-      const obj = JSON.parse(text2, reviver);
+      const obj = JSON.parse(text3, reviver);
       if (obj === null || typeof obj !== "object") {
         return obj;
       }
@@ -21262,15 +21262,15 @@ var require_secure_json_parse = __commonJS({
         return obj;
       }
       if (protoAction !== "ignore" && constructorAction !== "ignore") {
-        if (suspectProtoRx.test(text2) === false && suspectConstructorRx.test(text2) === false) {
+        if (suspectProtoRx.test(text3) === false && suspectConstructorRx.test(text3) === false) {
           return obj;
         }
       } else if (protoAction !== "ignore" && constructorAction === "ignore") {
-        if (suspectProtoRx.test(text2) === false) {
+        if (suspectProtoRx.test(text3) === false) {
           return obj;
         }
       } else {
-        if (suspectConstructorRx.test(text2) === false) {
+        if (suspectConstructorRx.test(text3) === false) {
           return obj;
         }
       }
@@ -21308,21 +21308,21 @@ var require_secure_json_parse = __commonJS({
       }
       return obj;
     }
-    function parse4(text2, reviver, options) {
+    function parse4(text3, reviver, options) {
       const { stackTraceLimit } = Error;
       Error.stackTraceLimit = 0;
       try {
-        return _parse3(text2, reviver, options);
+        return _parse3(text3, reviver, options);
       } finally {
         Error.stackTraceLimit = stackTraceLimit;
       }
     }
-    function safeParse3(text2, reviver) {
+    function safeParse3(text3, reviver) {
       const { stackTraceLimit } = Error;
       Error.stackTraceLimit = 0;
       let result;
       try {
-        result = _parse3(text2, reviver, { safe: true });
+        result = _parse3(text3, reviver, { safe: true });
       } catch {
         result = void 0;
       } finally {
@@ -21746,29 +21746,29 @@ var require_code = __commonJS({
     };
     exports._Code = _Code;
     exports.nil = new _Code("");
-    function _(strs, ...args) {
+    function _(strs, ...args2) {
       const code = [strs[0]];
       let i = 0;
-      while (i < args.length) {
-        addCodeArg(code, args[i]);
+      while (i < args2.length) {
+        addCodeArg(code, args2[i]);
         code.push(strs[++i]);
       }
       return new _Code(code);
     }
     exports._ = _;
     var plus = new _Code("+");
-    function str2(strs, ...args) {
+    function str4(strs, ...args2) {
       const expr = [safeStringify(strs[0])];
       let i = 0;
-      while (i < args.length) {
+      while (i < args2.length) {
         expr.push(plus);
-        addCodeArg(expr, args[i]);
+        addCodeArg(expr, args2[i]);
         expr.push(plus, safeStringify(strs[++i]));
       }
       optimize(expr);
       return new _Code(expr);
     }
-    exports.str = str2;
+    exports.str = str4;
     function addCodeArg(code, arg) {
       if (arg instanceof _Code)
         code.push(...arg._items);
@@ -21811,7 +21811,7 @@ var require_code = __commonJS({
       return;
     }
     function strConcat(c1, c2) {
-      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str2`${c1}${c2}`;
+      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str4`${c1}${c2}`;
     }
     exports.strConcat = strConcat;
     function interpolate(x) {
@@ -21851,9 +21851,9 @@ var require_scope = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code();
     var ValueError = class extends Error {
-      constructor(name4) {
-        super(`CodeGen: "code" for ${name4} not defined`);
-        this.value = name4.value;
+      constructor(name5) {
+        super(`CodeGen: "code" for ${name5} not defined`);
+        this.value = name5.value;
       }
     };
     var UsedValueState;
@@ -21920,8 +21920,8 @@ var require_scope = __commonJS({
         var _a3;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name4 = this.toName(nameOrPrefix);
-        const { prefix } = name4;
+        const name5 = this.toName(nameOrPrefix);
+        const { prefix } = name5;
         const valueKey = (_a3 = value.key) !== null && _a3 !== void 0 ? _a3 : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -21931,12 +21931,12 @@ var require_scope = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name4);
+        vs.set(valueKey, name5);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name4.setValue(value, { property: prefix, itemIndex });
-        return name4;
+        name5.setValue(value, { property: prefix, itemIndex });
+        return name5;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -21945,17 +21945,17 @@ var require_scope = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return (0, code_1._)`${scopeName}${name4.scopePath}`;
+        return this._reduceValues(values, (name5) => {
+          if (name5.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return (0, code_1._)`${scopeName}${name5.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.value === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return name4.value.code;
+        return this._reduceValues(values, (name5) => {
+          if (name5.value === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return name5.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -21965,20 +21965,20 @@ var require_scope = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name4) => {
-            if (nameSet.has(name4))
+          vs.forEach((name5) => {
+            if (nameSet.has(name5))
               return;
-            nameSet.set(name4, UsedValueState.Started);
-            let c = valueCode(name4);
+            nameSet.set(name5, UsedValueState.Started);
+            let c = valueCode(name5);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name4} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name4)) {
+              code = (0, code_1._)`${code}${def} ${name5} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name5)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name4);
+              throw new ValueError(name5);
             }
-            nameSet.set(name4, UsedValueState.Completed);
+            nameSet.set(name5, UsedValueState.Completed);
           });
         }
         return code;
@@ -22055,10 +22055,10 @@ var require_codegen = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name4, rhs) {
+      constructor(varKind, name5, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -22108,9 +22108,9 @@ var require_codegen = __commonJS({
       }
     };
     var Label = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
@@ -22118,14 +22118,14 @@ var require_codegen = __commonJS({
       }
     };
     var Break = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
-        const label = this.label ? ` ${this.label}` : "";
-        return `break${label};` + _n;
+        const label2 = this.label ? ` ${this.label}` : "";
+        return `break${label2};` + _n;
       }
     };
     var Throw = class extends Node {
@@ -22278,17 +22278,17 @@ var require_codegen = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name4, from, to) {
+      constructor(varKind, name5, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name: name4, from, to } = this;
-        return `for(${varKind} ${name4}=${from}; ${name4}<${to}; ${name4}++)` + super.render(opts);
+        const { name: name5, from, to } = this;
+        return `for(${varKind} ${name5}=${from}; ${name5}<${to}; ${name5}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -22296,11 +22296,11 @@ var require_codegen = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name4, iterable) {
+      constructor(loop, varKind, name5, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.iterable = iterable;
       }
       render(opts) {
@@ -22317,10 +22317,10 @@ var require_codegen = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name4, args, async) {
+      constructor(name5, args2, async) {
         super();
-        this.name = name4;
-        this.args = args;
+        this.name = name5;
+        this.args = args2;
         this.async = async;
       }
       render(opts) {
@@ -22406,10 +22406,10 @@ var require_codegen = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name4 = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name4.prefix] || (this._values[name4.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name4);
-        return name4;
+        const name5 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name5.prefix] || (this._values[name5.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name5);
+        return name5;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -22423,11 +22423,11 @@ var require_codegen = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name4.str] = rhs;
-        this._leafNode(new Def(varKind, name4, rhs));
-        return name4;
+          this._constants[name5.str] = rhs;
+        this._leafNode(new Def(varKind, name5, rhs));
+        return name5;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -22508,20 +22508,20 @@ var require_codegen = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name4, from, to), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name5, from, to), () => forBody(name5));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name4, (0, code_1._)`${arr}[${i}]`);
-            forBody(name4);
+            this.var(name5, (0, code_1._)`${arr}[${i}]`);
+            forBody(name5);
           });
         }
-        return this._for(new ForIter("of", varKind, name4, iterable), () => forBody(name4));
+        return this._for(new ForIter("of", varKind, name5, iterable), () => forBody(name5));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -22529,20 +22529,20 @@ var require_codegen = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name4, obj), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name5, obj), () => forBody(name5));
       }
       // end `for` loop
       endFor() {
         return this._endBlockNode(For);
       }
       // `label` statement
-      label(label) {
-        return this._leafNode(new Label(label));
+      label(label2) {
+        return this._leafNode(new Label(label2));
       }
       // `break` statement
-      break(label) {
-        return this._leafNode(new Break(label));
+      break(label2) {
+        return this._leafNode(new Break(label2));
       }
       // `return` statement
       return(value) {
@@ -22595,8 +22595,8 @@ var require_codegen = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name4, args = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name4, args, async));
+      func(name5, args2 = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name5, args2, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -22690,13 +22690,13 @@ var require_codegen = __commonJS({
     }
     exports.not = not;
     var andCode = mappend(exports.operators.AND);
-    function and(...args) {
-      return args.reduce(andCode);
+    function and(...args2) {
+      return args2.reduce(andCode);
     }
     exports.and = and;
     var orCode = mappend(exports.operators.OR);
-    function or(...args) {
-      return args.reduce(orCode);
+    function or(...args2) {
+      return args2.reduce(orCode);
     }
     exports.or = or;
     function mappend(op) {
@@ -22773,22 +22773,22 @@ var require_util = __commonJS({
       return (0, codegen_1._)`${topSchemaRef}${schemaPath}${(0, codegen_1.getProperty)(keyword)}`;
     }
     exports.schemaRefOrVal = schemaRefOrVal;
-    function unescapeFragment(str2) {
-      return unescapeJsonPointer(decodeURIComponent(str2));
+    function unescapeFragment(str4) {
+      return unescapeJsonPointer(decodeURIComponent(str4));
     }
     exports.unescapeFragment = unescapeFragment;
-    function escapeFragment(str2) {
-      return encodeURIComponent(escapeJsonPointer(str2));
+    function escapeFragment(str4) {
+      return encodeURIComponent(escapeJsonPointer(str4));
     }
     exports.escapeFragment = escapeFragment;
-    function escapeJsonPointer(str2) {
-      if (typeof str2 == "number")
-        return `${str2}`;
-      return str2.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPointer(str4) {
+      if (typeof str4 == "number")
+        return `${str4}`;
+      return str4.replace(/~/g, "~0").replace(/\//g, "~1");
     }
     exports.escapeJsonPointer = escapeJsonPointer;
-    function unescapeJsonPointer(str2) {
-      return str2.replace(/~1/g, "/").replace(/~0/g, "~");
+    function unescapeJsonPointer(str4) {
+      return str4.replace(/~1/g, "/").replace(/~0/g, "~");
     }
     exports.unescapeJsonPointer = unescapeJsonPointer;
     function eachItem(xs, f) {
@@ -23429,8 +23429,8 @@ var require_code2 = __commonJS({
       ];
       if (it.opts.dynamicRef)
         valCxt.push([names_1.default.dynamicAnchors, names_1.default.dynamicAnchors]);
-      const args = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
-      return context !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context}, ${args})` : (0, codegen_1._)`${func}(${args})`;
+      const args2 = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
+      return context !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context}, ${args2})` : (0, codegen_1._)`${func}(${args2})`;
     }
     exports.callValidateCode = callValidateCode;
     var newRegExp = (0, codegen_1._)`new RegExp`;
@@ -23813,8 +23813,8 @@ var require_json_schema_traverse = __commonJS({
         post(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
       }
     }
-    function escapeJsonPtr(str2) {
-      return str2.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPtr(str4) {
+      return str4.replace(/~/g, "~0").replace(/\//g, "~1");
     }
   }
 });
@@ -24911,15 +24911,15 @@ var require_utils = __commonJS({
         isIPV6: true
       };
     }
-    function findToken(str2, token) {
+    function findToken(str4, token) {
       let ind = 0;
-      for (let i = 0; i < str2.length; i++) {
-        if (str2[i] === token) ind++;
+      for (let i = 0; i < str4.length; i++) {
+        if (str4[i] === token) ind++;
       }
       return ind;
     }
-    function removeDotSegments(path13) {
-      let input2 = path13;
+    function removeDotSegments(path14) {
+      let input2 = path14;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -24993,11 +24993,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path13) {
-      if (path13 === "" || path13[0] === "/") {
-        return removeDotSegments(path13);
+    function removeDotSegmentsRelative(path14) {
+      if (path14 === "" || path14[0] === "/") {
+        return removeDotSegments(path14);
       }
-      const segments = path13.split("/");
+      const segments = path14.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -25310,10 +25310,10 @@ var require_schemes = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name4) {
+    function isValidSchemeName(name5) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name4
+        name5
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -25360,8 +25360,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path13 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path13 && path13 !== "/" ? path13 : void 0;
+        const path14 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path14 && path14 !== "/" ? path14 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -25984,7 +25984,7 @@ var require_core = __commonJS({
     var util_1 = require_util();
     var $dataRefSchema = require_data();
     var uri_1 = require_uri();
-    var defaultRegExp = (str2, flags) => new RegExp(str2, flags);
+    var defaultRegExp = (str4, flags) => new RegExp(str4, flags);
     defaultRegExp.code = "new RegExp";
     var META_IGNORE_OPTIONS = ["removeAdditional", "useDefaults", "coerceTypes"];
     var EXT_SCOPE_NAMES = /* @__PURE__ */ new Set([
@@ -26328,16 +26328,16 @@ var require_core = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name4, format) {
+      addFormat(name5, format) {
         if (typeof format == "string")
           format = new RegExp(format);
-        this.formats[name4] = format;
+        this.formats[name5] = format;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text3, msg) => text3 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -26448,10 +26448,10 @@ var require_core = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name4 in this.opts.formats) {
-        const format = this.opts.formats[name4];
+      for (const name5 in this.opts.formats) {
+        const format = this.opts.formats[name5];
         if (format)
-          this.addFormat(name4, format);
+          this.addFormat(name5, format);
       }
     }
     function addInitialKeywords(defs) {
@@ -26779,16 +26779,16 @@ var require_ucs2length = __commonJS({
   "../../node_modules/@fastify/ajv-compiler/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    function ucs2length(str2) {
-      const len = str2.length;
+    function ucs2length(str4) {
+      const len = str4.length;
       let length = 0;
       let pos = 0;
       let value;
       while (pos < len) {
         length++;
-        value = str2.charCodeAt(pos++);
+        value = str4.charCodeAt(pos++);
         if (value >= 55296 && value <= 56319 && pos < len) {
-          value = str2.charCodeAt(pos);
+          value = str4.charCodeAt(pos);
           if ((value & 64512) === 56320)
             pos++;
         }
@@ -28171,11 +28171,11 @@ var require_format = __commonJS({
           }
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const fmt2 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt2}.validate`];
             }
-            return ["string", fmtDef, fmt];
+            return ["string", fmtDef, fmt2];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -28704,13 +28704,13 @@ var require_timestamp = __commonJS({
     var DATE2 = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var TIME = /^(\d\d):(\d\d):(\d\d)(?:\.\d+)?(?:z|([+-]\d\d)(?::?(\d\d))?)$/i;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    function validTimestamp(str2, allowDate) {
-      const dt = str2.split(DT_SEPARATOR);
+    function validTimestamp(str4, allowDate) {
+      const dt = str4.split(DT_SEPARATOR);
       return dt.length === 2 && validDate(dt[0]) && validTime(dt[1]) || allowDate && dt.length === 1 && validDate(dt[0]);
     }
     exports.default = validTimestamp;
-    function validDate(str2) {
-      const matches = DATE2.exec(str2);
+    function validDate(str4) {
+      const matches = DATE2.exec(str4);
       if (!matches)
         return false;
       const y = +matches[1];
@@ -28719,8 +28719,8 @@ var require_timestamp = __commonJS({
       return m >= 1 && m <= 12 && d >= 1 && (d <= DAYS[m] || // leap year: https://tools.ietf.org/html/rfc3339#appendix-C
       m === 2 && d === 29 && (y % 100 === 0 ? y % 400 === 0 : y % 4 === 0));
     }
-    function validTime(str2) {
-      const matches = TIME.exec(str2);
+    function validTime(str4) {
+      const matches = TIME.exec(str4);
       if (!matches)
         return false;
       const hr = +matches[1];
@@ -29783,7 +29783,7 @@ var require_parseJson = __commonJS({
     var CODE_A = "a".charCodeAt(0);
     var CODE_0 = "0".charCodeAt(0);
     function parseJsonString(s, pos) {
-      let str2 = "";
+      let str4 = "";
       let c;
       parseJsonString.message = void 0;
       while (true) {
@@ -29793,7 +29793,7 @@ var require_parseJson = __commonJS({
         if (c === "\\") {
           c = s[pos];
           if (c in escapedChars) {
-            str2 += escapedChars[c];
+            str4 += escapedChars[c];
             pos++;
           } else if (c === "u") {
             pos++;
@@ -29817,7 +29817,7 @@ var require_parseJson = __commonJS({
               }
               pos++;
             }
-            str2 += String.fromCharCode(code);
+            str4 += String.fromCharCode(code);
           } else {
             errorMessage(`unexpected token ${c}`);
             return void 0;
@@ -29827,7 +29827,7 @@ var require_parseJson = __commonJS({
           return void 0;
         } else {
           if (c.charCodeAt(0) >= 32) {
-            str2 += c;
+            str4 += c;
           } else {
             errorMessage(`unexpected token ${c}`);
             return void 0;
@@ -29835,7 +29835,7 @@ var require_parseJson = __commonJS({
         }
       }
       parseJsonString.position = pos;
-      return str2;
+      return str4;
       function errorMessage(msg) {
         parseJsonString.position = pos;
         parseJsonString.message = msg;
@@ -30159,12 +30159,12 @@ var require_parse = __commonJS({
     function parseEmpty(cxt) {
       parseWith(cxt, parseJson_1.parseJson);
     }
-    function parseWith(cxt, parseFunc, args) {
-      partialParse(cxt, (0, util_1.useFunc)(cxt.gen, parseFunc), args);
+    function parseWith(cxt, parseFunc, args2) {
+      partialParse(cxt, (0, util_1.useFunc)(cxt.gen, parseFunc), args2);
     }
-    function partialParse(cxt, parseFunc, args) {
+    function partialParse(cxt, parseFunc, args2) {
       const { gen, data } = cxt;
-      gen.assign(data, (0, codegen_1._)`${parseFunc}(${names_1.default.json}, ${names_1.default.jsonPos}${args ? (0, codegen_1._)`, ${args}` : codegen_1.nil})`);
+      gen.assign(data, (0, codegen_1._)`${parseFunc}(${names_1.default.json}, ${names_1.default.jsonPos}${args2 ? (0, codegen_1._)`, ${args2}` : codegen_1.nil})`);
       gen.assign(names_1.default.jsonPos, (0, codegen_1._)`${parseFunc}.position`);
       gen.if((0, codegen_1._)`${data} === undefined`, () => parsingError(cxt, (0, codegen_1._)`${parseFunc}.message`));
     }
@@ -30432,15 +30432,15 @@ var require_utils2 = __commonJS({
         isIPV6: true
       };
     }
-    function findToken(str2, token) {
+    function findToken(str4, token) {
       let ind = 0;
-      for (let i = 0; i < str2.length; i++) {
-        if (str2[i] === token) ind++;
+      for (let i = 0; i < str4.length; i++) {
+        if (str4[i] === token) ind++;
       }
       return ind;
     }
-    function removeDotSegments(path13) {
-      let input2 = path13;
+    function removeDotSegments(path14) {
+      let input2 = path14;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -30514,11 +30514,11 @@ var require_utils2 = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path13) {
-      if (path13 === "" || path13[0] === "/") {
-        return removeDotSegments(path13);
+    function removeDotSegmentsRelative(path14) {
+      if (path14 === "" || path14[0] === "/") {
+        return removeDotSegments(path14);
       }
-      const segments = path13.split("/");
+      const segments = path14.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -30888,10 +30888,10 @@ var require_schemes2 = __commonJS({
         "mailto"
       ]
     );
-    function isValidSchemeName(name4) {
+    function isValidSchemeName(name5) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name4
+        name5
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -30938,8 +30938,8 @@ var require_schemes2 = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path13 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path13 && path13 !== "/" ? path13 : void 0;
+        const path14 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path14 && path14 !== "/" ? path14 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -31076,14 +31076,14 @@ var require_schemes2 = __commonJS({
     var MAILTO_DOMAIN_ERROR = "URI mailto has an invalid recipient domain.";
     var MAILTO_AUTHORITY_ERROR = "URI mailto must not have an authority component.";
     var HAS_SURROGATE = /[\uD800-\uDFFF]/u;
-    function decodeHex(str2) {
-      if (typeof str2 !== "string" || str2.indexOf("%") === -1) {
-        return str2;
+    function decodeHex(str4) {
+      if (typeof str4 !== "string" || str4.indexOf("%") === -1) {
+        return str4;
       }
       try {
-        return decodeURIComponent(str2);
+        return decodeURIComponent(str4);
       } catch {
-        return str2;
+        return str4;
       }
     }
     function replaceLoneSurrogates(input2) {
@@ -31186,8 +31186,8 @@ var require_schemes2 = __commonJS({
             mailtoComponent.error = mailtoComponent.error || "URI mailto has malformed header fields.";
             continue;
           }
-          const name4 = decodeHex(eqIdx === -1 ? token : token.slice(0, eqIdx));
-          const normalizedName = name4.toLowerCase();
+          const name5 = decodeHex(eqIdx === -1 ? token : token.slice(0, eqIdx));
+          const normalizedName = name5.toLowerCase();
           const value = eqIdx === -1 ? "" : token.slice(eqIdx + 1);
           if (normalizedName === "to") {
             const addrs = value.split(",");
@@ -31204,7 +31204,7 @@ var require_schemes2 = __commonJS({
           }
           if (headers === null) headers = /** @type {Record<string,string>} */
           /* @__PURE__ */ Object.create(null);
-          headers[name4] = decodeHex(value);
+          headers[name5] = decodeHex(value);
         }
         if (headers !== null) mailtoComponent.headers = headers;
       }
@@ -31230,23 +31230,23 @@ var require_schemes2 = __commonJS({
       if (to.length) mailtoComponent.to = to;
       return mailtoComponent;
     }
-    function mailtoEncodeHeaderName(name4) {
-      return encodeWithAllow(name4.replace(/%/gu, "%25"), HFNAME);
+    function mailtoEncodeHeaderName(name5) {
+      return encodeWithAllow(name5.replace(/%/gu, "%25"), HFNAME);
     }
     function mailtoSerialize(component, options) {
       const mailtoComponent = component;
       const to = Array.isArray(mailtoComponent.to) ? mailtoComponent.to.slice() : [];
       const sourceHeaders = mailtoComponent.headers && typeof mailtoComponent.headers === "object" ? Object.assign(/* @__PURE__ */ Object.create(null), mailtoComponent.headers) : /* @__PURE__ */ Object.create(null);
       const headers = /* @__PURE__ */ Object.create(null);
-      for (const name4 in sourceHeaders) {
-        const normalizedName = name4.toLowerCase();
+      for (const name5 in sourceHeaders) {
+        const normalizedName = name5.toLowerCase();
         if (normalizedName === "to") {
-          const addrs = String(sourceHeaders[name4]).split(",");
+          const addrs = String(sourceHeaders[name5]).split(",");
           for (let i = 0; i < addrs.length; i++) to.push(addrs[i]);
         } else if (normalizedName === "subject" || normalizedName === "body") {
-          headers[normalizedName] = sourceHeaders[name4];
+          headers[normalizedName] = sourceHeaders[name5];
         } else {
-          headers[name4] = sourceHeaders[name4];
+          headers[name5] = sourceHeaders[name5];
         }
       }
       if (mailtoComponent.subject !== void 0) headers.subject = mailtoComponent.subject;
@@ -31273,9 +31273,9 @@ var require_schemes2 = __commonJS({
       }
       let query = "";
       let count = 0;
-      for (const name4 in headers) {
+      for (const name5 in headers) {
         if (count++ !== 0) query += "&";
-        query += mailtoEncodeHeaderName(name4) + "=" + encodeWithAllow(String(headers[name4]), HFNAME);
+        query += mailtoEncodeHeaderName(name5) + "=" + encodeWithAllow(String(headers[name5]), HFNAME);
       }
       if (count !== 0) {
         mailtoComponent.query = query;
@@ -31893,14 +31893,14 @@ var require_formats = __commonJS({
     }
     var DATE2 = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    function date5(str2) {
-      const matches = DATE2.exec(str2);
+    function date5(str4) {
+      const matches = DATE2.exec(str4);
       if (!matches)
         return false;
       const year = +matches[1];
       const month = +matches[2];
-      const day = +matches[3];
-      return month >= 1 && month <= 12 && day >= 1 && day <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
+      const day2 = +matches[3];
+      return month >= 1 && month <= 12 && day2 >= 1 && day2 <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
     }
     function compareDate(d1, d2) {
       if (!(d1 && d2))
@@ -31913,8 +31913,8 @@ var require_formats = __commonJS({
     }
     var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
     function getTime(strictTimeZone) {
-      return function time4(str2) {
-        const matches = TIME.exec(str2);
+      return function time4(str4) {
+        const matches = TIME.exec(str4);
         if (!matches)
           return false;
         const hr = +matches[1];
@@ -31960,8 +31960,8 @@ var require_formats = __commonJS({
     var DATE_TIME_SEPARATOR = /t|\s/i;
     function getDateTime(strictTimeZone) {
       const time4 = getTime(strictTimeZone);
-      return function date_time(str2) {
-        const dateTime = str2.split(DATE_TIME_SEPARATOR);
+      return function date_time(str4) {
+        const dateTime = str4.split(DATE_TIME_SEPARATOR);
         return dateTime.length === 2 && date5(dateTime[0]) && time4(dateTime[1]);
       };
     }
@@ -31986,13 +31986,13 @@ var require_formats = __commonJS({
     }
     var NOT_URI_FRAGMENT = /\/|:/;
     var URI = /^(?:[a-z][a-z0-9+\-.]*:)(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)(?:\?(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i;
-    function uri(str2) {
-      return NOT_URI_FRAGMENT.test(str2) && URI.test(str2);
+    function uri(str4) {
+      return NOT_URI_FRAGMENT.test(str4) && URI.test(str4);
     }
     var BYTE = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/gm;
-    function byte(str2) {
+    function byte(str4) {
       BYTE.lastIndex = 0;
-      return BYTE.test(str2);
+      return BYTE.test(str4);
     }
     var MIN_INT32 = -(2 ** 31);
     var MAX_INT32 = 2 ** 31 - 1;
@@ -32006,11 +32006,11 @@ var require_formats = __commonJS({
       return true;
     }
     var Z_ANCHOR = /[^\\]\\Z/;
-    function regex(str2) {
-      if (Z_ANCHOR.test(str2))
+    function regex(str4) {
+      if (Z_ANCHOR.test(str4))
         return false;
       try {
-        new RegExp(str2);
+        new RegExp(str4);
         return true;
       } catch (e) {
         return false;
@@ -32076,29 +32076,29 @@ var require_code3 = __commonJS({
     };
     exports._Code = _Code;
     exports.nil = new _Code("");
-    function _(strs, ...args) {
+    function _(strs, ...args2) {
       const code = [strs[0]];
       let i = 0;
-      while (i < args.length) {
-        addCodeArg(code, args[i]);
+      while (i < args2.length) {
+        addCodeArg(code, args2[i]);
         code.push(strs[++i]);
       }
       return new _Code(code);
     }
     exports._ = _;
     var plus = new _Code("+");
-    function str2(strs, ...args) {
+    function str4(strs, ...args2) {
       const expr = [safeStringify(strs[0])];
       let i = 0;
-      while (i < args.length) {
+      while (i < args2.length) {
         expr.push(plus);
-        addCodeArg(expr, args[i]);
+        addCodeArg(expr, args2[i]);
         expr.push(plus, safeStringify(strs[++i]));
       }
       optimize(expr);
       return new _Code(expr);
     }
-    exports.str = str2;
+    exports.str = str4;
     function addCodeArg(code, arg) {
       if (arg instanceof _Code)
         code.push(...arg._items);
@@ -32141,7 +32141,7 @@ var require_code3 = __commonJS({
       return;
     }
     function strConcat(c1, c2) {
-      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str2`${c1}${c2}`;
+      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str4`${c1}${c2}`;
     }
     exports.strConcat = strConcat;
     function interpolate(x) {
@@ -32181,9 +32181,9 @@ var require_scope2 = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code3();
     var ValueError = class extends Error {
-      constructor(name4) {
-        super(`CodeGen: "code" for ${name4} not defined`);
-        this.value = name4.value;
+      constructor(name5) {
+        super(`CodeGen: "code" for ${name5} not defined`);
+        this.value = name5.value;
       }
     };
     var UsedValueState;
@@ -32250,8 +32250,8 @@ var require_scope2 = __commonJS({
         var _a3;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name4 = this.toName(nameOrPrefix);
-        const { prefix } = name4;
+        const name5 = this.toName(nameOrPrefix);
+        const { prefix } = name5;
         const valueKey = (_a3 = value.key) !== null && _a3 !== void 0 ? _a3 : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -32261,12 +32261,12 @@ var require_scope2 = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name4);
+        vs.set(valueKey, name5);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name4.setValue(value, { property: prefix, itemIndex });
-        return name4;
+        name5.setValue(value, { property: prefix, itemIndex });
+        return name5;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -32275,17 +32275,17 @@ var require_scope2 = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return (0, code_1._)`${scopeName}${name4.scopePath}`;
+        return this._reduceValues(values, (name5) => {
+          if (name5.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return (0, code_1._)`${scopeName}${name5.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.value === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return name4.value.code;
+        return this._reduceValues(values, (name5) => {
+          if (name5.value === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return name5.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -32295,20 +32295,20 @@ var require_scope2 = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name4) => {
-            if (nameSet.has(name4))
+          vs.forEach((name5) => {
+            if (nameSet.has(name5))
               return;
-            nameSet.set(name4, UsedValueState.Started);
-            let c = valueCode(name4);
+            nameSet.set(name5, UsedValueState.Started);
+            let c = valueCode(name5);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name4} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name4)) {
+              code = (0, code_1._)`${code}${def} ${name5} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name5)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name4);
+              throw new ValueError(name5);
             }
-            nameSet.set(name4, UsedValueState.Completed);
+            nameSet.set(name5, UsedValueState.Completed);
           });
         }
         return code;
@@ -32385,10 +32385,10 @@ var require_codegen2 = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name4, rhs) {
+      constructor(varKind, name5, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -32438,9 +32438,9 @@ var require_codegen2 = __commonJS({
       }
     };
     var Label = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
@@ -32448,14 +32448,14 @@ var require_codegen2 = __commonJS({
       }
     };
     var Break = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
-        const label = this.label ? ` ${this.label}` : "";
-        return `break${label};` + _n;
+        const label2 = this.label ? ` ${this.label}` : "";
+        return `break${label2};` + _n;
       }
     };
     var Throw = class extends Node {
@@ -32608,17 +32608,17 @@ var require_codegen2 = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name4, from, to) {
+      constructor(varKind, name5, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name: name4, from, to } = this;
-        return `for(${varKind} ${name4}=${from}; ${name4}<${to}; ${name4}++)` + super.render(opts);
+        const { name: name5, from, to } = this;
+        return `for(${varKind} ${name5}=${from}; ${name5}<${to}; ${name5}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -32626,11 +32626,11 @@ var require_codegen2 = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name4, iterable) {
+      constructor(loop, varKind, name5, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.iterable = iterable;
       }
       render(opts) {
@@ -32647,10 +32647,10 @@ var require_codegen2 = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name4, args, async) {
+      constructor(name5, args2, async) {
         super();
-        this.name = name4;
-        this.args = args;
+        this.name = name5;
+        this.args = args2;
         this.async = async;
       }
       render(opts) {
@@ -32736,10 +32736,10 @@ var require_codegen2 = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name4 = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name4.prefix] || (this._values[name4.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name4);
-        return name4;
+        const name5 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name5.prefix] || (this._values[name5.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name5);
+        return name5;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -32753,11 +32753,11 @@ var require_codegen2 = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name4.str] = rhs;
-        this._leafNode(new Def(varKind, name4, rhs));
-        return name4;
+          this._constants[name5.str] = rhs;
+        this._leafNode(new Def(varKind, name5, rhs));
+        return name5;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -32838,20 +32838,20 @@ var require_codegen2 = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name4, from, to), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name5, from, to), () => forBody(name5));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name4, (0, code_1._)`${arr}[${i}]`);
-            forBody(name4);
+            this.var(name5, (0, code_1._)`${arr}[${i}]`);
+            forBody(name5);
           });
         }
-        return this._for(new ForIter("of", varKind, name4, iterable), () => forBody(name4));
+        return this._for(new ForIter("of", varKind, name5, iterable), () => forBody(name5));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -32859,20 +32859,20 @@ var require_codegen2 = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name4, obj), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name5, obj), () => forBody(name5));
       }
       // end `for` loop
       endFor() {
         return this._endBlockNode(For);
       }
       // `label` statement
-      label(label) {
-        return this._leafNode(new Label(label));
+      label(label2) {
+        return this._leafNode(new Label(label2));
       }
       // `break` statement
-      break(label) {
-        return this._leafNode(new Break(label));
+      break(label2) {
+        return this._leafNode(new Break(label2));
       }
       // `return` statement
       return(value) {
@@ -32925,8 +32925,8 @@ var require_codegen2 = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name4, args = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name4, args, async));
+      func(name5, args2 = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name5, args2, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -33020,13 +33020,13 @@ var require_codegen2 = __commonJS({
     }
     exports.not = not;
     var andCode = mappend(exports.operators.AND);
-    function and(...args) {
-      return args.reduce(andCode);
+    function and(...args2) {
+      return args2.reduce(andCode);
     }
     exports.and = and;
     var orCode = mappend(exports.operators.OR);
-    function or(...args) {
-      return args.reduce(orCode);
+    function or(...args2) {
+      return args2.reduce(orCode);
     }
     exports.or = or;
     function mappend(op) {
@@ -33103,22 +33103,22 @@ var require_util2 = __commonJS({
       return (0, codegen_1._)`${topSchemaRef}${schemaPath}${(0, codegen_1.getProperty)(keyword)}`;
     }
     exports.schemaRefOrVal = schemaRefOrVal;
-    function unescapeFragment(str2) {
-      return unescapeJsonPointer(decodeURIComponent(str2));
+    function unescapeFragment(str4) {
+      return unescapeJsonPointer(decodeURIComponent(str4));
     }
     exports.unescapeFragment = unescapeFragment;
-    function escapeFragment(str2) {
-      return encodeURIComponent(escapeJsonPointer(str2));
+    function escapeFragment(str4) {
+      return encodeURIComponent(escapeJsonPointer(str4));
     }
     exports.escapeFragment = escapeFragment;
-    function escapeJsonPointer(str2) {
-      if (typeof str2 == "number")
-        return `${str2}`;
-      return str2.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPointer(str4) {
+      if (typeof str4 == "number")
+        return `${str4}`;
+      return str4.replace(/~/g, "~0").replace(/\//g, "~1");
     }
     exports.escapeJsonPointer = escapeJsonPointer;
-    function unescapeJsonPointer(str2) {
-      return str2.replace(/~1/g, "/").replace(/~0/g, "~");
+    function unescapeJsonPointer(str4) {
+      return str4.replace(/~1/g, "/").replace(/~0/g, "~");
     }
     exports.unescapeJsonPointer = unescapeJsonPointer;
     function eachItem(xs, f) {
@@ -33759,8 +33759,8 @@ var require_code4 = __commonJS({
       ];
       if (it.opts.dynamicRef)
         valCxt.push([names_1.default.dynamicAnchors, names_1.default.dynamicAnchors]);
-      const args = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
-      return context !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context}, ${args})` : (0, codegen_1._)`${func}(${args})`;
+      const args2 = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
+      return context !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context}, ${args2})` : (0, codegen_1._)`${func}(${args2})`;
     }
     exports.callValidateCode = callValidateCode;
     var newRegExp = (0, codegen_1._)`new RegExp`;
@@ -34108,8 +34108,8 @@ var require_json_schema_traverse2 = __commonJS({
         post(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
       }
     }
-    function escapeJsonPtr(str2) {
-      return str2.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPtr(str4) {
+      return str4.replace(/~/g, "~0").replace(/\//g, "~1");
     }
   }
 });
@@ -35206,15 +35206,15 @@ var require_utils3 = __commonJS({
         isIPV6: true
       };
     }
-    function findToken(str2, token) {
+    function findToken(str4, token) {
       let ind = 0;
-      for (let i = 0; i < str2.length; i++) {
-        if (str2[i] === token) ind++;
+      for (let i = 0; i < str4.length; i++) {
+        if (str4[i] === token) ind++;
       }
       return ind;
     }
-    function removeDotSegments(path13) {
-      let input2 = path13;
+    function removeDotSegments(path14) {
+      let input2 = path14;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -35288,11 +35288,11 @@ var require_utils3 = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path13) {
-      if (path13 === "" || path13[0] === "/") {
-        return removeDotSegments(path13);
+    function removeDotSegmentsRelative(path14) {
+      if (path14 === "" || path14[0] === "/") {
+        return removeDotSegments(path14);
       }
-      const segments = path13.split("/");
+      const segments = path14.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -35605,10 +35605,10 @@ var require_schemes3 = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name4) {
+    function isValidSchemeName(name5) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name4
+        name5
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -35655,8 +35655,8 @@ var require_schemes3 = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path13 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path13 && path13 !== "/" ? path13 : void 0;
+        const path14 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path14 && path14 !== "/" ? path14 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -36279,7 +36279,7 @@ var require_core3 = __commonJS({
     var util_1 = require_util2();
     var $dataRefSchema = require_data2();
     var uri_1 = require_uri2();
-    var defaultRegExp = (str2, flags) => new RegExp(str2, flags);
+    var defaultRegExp = (str4, flags) => new RegExp(str4, flags);
     defaultRegExp.code = "new RegExp";
     var META_IGNORE_OPTIONS = ["removeAdditional", "useDefaults", "coerceTypes"];
     var EXT_SCOPE_NAMES = /* @__PURE__ */ new Set([
@@ -36623,16 +36623,16 @@ var require_core3 = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name4, format) {
+      addFormat(name5, format) {
         if (typeof format == "string")
           format = new RegExp(format);
-        this.formats[name4] = format;
+        this.formats[name5] = format;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text3, msg) => text3 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -36743,10 +36743,10 @@ var require_core3 = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name4 in this.opts.formats) {
-        const format = this.opts.formats[name4];
+      for (const name5 in this.opts.formats) {
+        const format = this.opts.formats[name5];
         if (format)
-          this.addFormat(name4, format);
+          this.addFormat(name5, format);
       }
     }
     function addInitialKeywords(defs) {
@@ -37074,16 +37074,16 @@ var require_ucs2length2 = __commonJS({
   "../../node_modules/ajv-formats/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    function ucs2length(str2) {
-      const len = str2.length;
+    function ucs2length(str4) {
+      const len = str4.length;
       let length = 0;
       let pos = 0;
       let value;
       while (pos < len) {
         length++;
-        value = str2.charCodeAt(pos++);
+        value = str4.charCodeAt(pos++);
         if (value >= 55296 && value <= 56319 && pos < len) {
-          value = str2.charCodeAt(pos);
+          value = str4.charCodeAt(pos);
           if ((value & 64512) === 56320)
             pos++;
         }
@@ -38466,11 +38466,11 @@ var require_format3 = __commonJS({
           }
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const fmt2 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt2}.validate`];
             }
-            return ["string", fmtDef, fmt];
+            return ["string", fmtDef, fmt2];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -38929,8 +38929,8 @@ var require_limit = __commonJS({
             ref: self2.formats,
             code: opts.code.formats
           });
-          const fmt = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
-          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt} != "object"`, (0, codegen_1._)`${fmt} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt}.compare != "function"`, compareCode(fmt)));
+          const fmt2 = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
+          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt2} != "object"`, (0, codegen_1._)`${fmt2} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt2}.compare != "function"`, compareCode(fmt2)));
         }
         function validateFormat() {
           const format = fCxt.schema;
@@ -38940,15 +38940,15 @@ var require_limit = __commonJS({
           if (typeof fmtDef != "object" || fmtDef instanceof RegExp || typeof fmtDef.compare != "function") {
             throw new Error(`"${keyword}": format "${format}" does not define "compare" function`);
           }
-          const fmt = gen.scopeValue("formats", {
+          const fmt2 = gen.scopeValue("formats", {
             key: format,
             ref: fmtDef,
             code: opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(format)}` : void 0
           });
-          cxt.fail$data(compareCode(fmt));
+          cxt.fail$data(compareCode(fmt2));
         }
-        function compareCode(fmt) {
-          return (0, codegen_1._)`${fmt}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
+        function compareCode(fmt2) {
+          return (0, codegen_1._)`${fmt2}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
         }
       },
       dependencies: ["format"]
@@ -38983,11 +38983,11 @@ var require_dist = __commonJS({
         (0, limit_1.default)(ajv);
       return ajv;
     };
-    formatsPlugin.get = (name4, mode = "full") => {
+    formatsPlugin.get = (name5, mode = "full") => {
       const formats = mode === "fast" ? formats_1.fastFormats : formats_1.fullFormats;
-      const f = formats[name4];
+      const f = formats[name5];
       if (!f)
-        throw new Error(`Unknown format "${name4}"`);
+        throw new Error(`Unknown format "${name5}"`);
       return f;
     };
     function addFormats(ajv, list, fs, exportName) {
@@ -39108,11 +39108,11 @@ var require_standalone = __commonJS({
         var _a3;
         const usedValues = {};
         let code = (0, code_1._)`"use strict";`;
-        for (const name4 in schemas) {
-          const v = getValidateFunc(schemas[name4]);
+        for (const name5 in schemas) {
+          const v = getValidateFunc(schemas[name5]);
           if (v) {
             const vCode = validateCode(usedValues, v.source);
-            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name4)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name4)}`;
+            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name5)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name5)}`;
             code = (0, code_1._)`${code}${_n}${exportSyntax} = ${(_a3 = v.source) === null || _a3 === void 0 ? void 0 : _a3.validateName};${_n}${vCode}`;
           }
         }
@@ -39146,14 +39146,14 @@ var require_standalone = __commonJS({
           }
           return void 0;
         }
-        function usedState(name4) {
+        function usedState(name5) {
           var _a3;
-          return (_a3 = usedValues[name4.prefix]) === null || _a3 === void 0 ? void 0 : _a3.get(name4);
+          return (_a3 = usedValues[name5.prefix]) === null || _a3 === void 0 ? void 0 : _a3.get(name5);
         }
-        function setUsedState(name4, state) {
-          const { prefix } = name4;
+        function setUsedState(name5, state) {
+          const { prefix } = name5;
           const names = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          names.set(name4, state);
+          names.set(name5, state);
         }
       }
     }
@@ -40084,29 +40084,29 @@ var require_code5 = __commonJS({
     };
     exports._Code = _Code;
     exports.nil = new _Code("");
-    function _(strs, ...args) {
+    function _(strs, ...args2) {
       const code = [strs[0]];
       let i = 0;
-      while (i < args.length) {
-        addCodeArg(code, args[i]);
+      while (i < args2.length) {
+        addCodeArg(code, args2[i]);
         code.push(strs[++i]);
       }
       return new _Code(code);
     }
     exports._ = _;
     var plus = new _Code("+");
-    function str2(strs, ...args) {
+    function str4(strs, ...args2) {
       const expr = [safeStringify(strs[0])];
       let i = 0;
-      while (i < args.length) {
+      while (i < args2.length) {
         expr.push(plus);
-        addCodeArg(expr, args[i]);
+        addCodeArg(expr, args2[i]);
         expr.push(plus, safeStringify(strs[++i]));
       }
       optimize(expr);
       return new _Code(expr);
     }
-    exports.str = str2;
+    exports.str = str4;
     function addCodeArg(code, arg) {
       if (arg instanceof _Code)
         code.push(...arg._items);
@@ -40149,7 +40149,7 @@ var require_code5 = __commonJS({
       return;
     }
     function strConcat(c1, c2) {
-      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str2`${c1}${c2}`;
+      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str4`${c1}${c2}`;
     }
     exports.strConcat = strConcat;
     function interpolate(x) {
@@ -40189,9 +40189,9 @@ var require_scope3 = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code5();
     var ValueError = class extends Error {
-      constructor(name4) {
-        super(`CodeGen: "code" for ${name4} not defined`);
-        this.value = name4.value;
+      constructor(name5) {
+        super(`CodeGen: "code" for ${name5} not defined`);
+        this.value = name5.value;
       }
     };
     var UsedValueState;
@@ -40258,8 +40258,8 @@ var require_scope3 = __commonJS({
         var _a3;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name4 = this.toName(nameOrPrefix);
-        const { prefix } = name4;
+        const name5 = this.toName(nameOrPrefix);
+        const { prefix } = name5;
         const valueKey = (_a3 = value.key) !== null && _a3 !== void 0 ? _a3 : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -40269,12 +40269,12 @@ var require_scope3 = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name4);
+        vs.set(valueKey, name5);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name4.setValue(value, { property: prefix, itemIndex });
-        return name4;
+        name5.setValue(value, { property: prefix, itemIndex });
+        return name5;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -40283,17 +40283,17 @@ var require_scope3 = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return (0, code_1._)`${scopeName}${name4.scopePath}`;
+        return this._reduceValues(values, (name5) => {
+          if (name5.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return (0, code_1._)`${scopeName}${name5.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name4) => {
-          if (name4.value === void 0)
-            throw new Error(`CodeGen: name "${name4}" has no value`);
-          return name4.value.code;
+        return this._reduceValues(values, (name5) => {
+          if (name5.value === void 0)
+            throw new Error(`CodeGen: name "${name5}" has no value`);
+          return name5.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -40303,20 +40303,20 @@ var require_scope3 = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name4) => {
-            if (nameSet.has(name4))
+          vs.forEach((name5) => {
+            if (nameSet.has(name5))
               return;
-            nameSet.set(name4, UsedValueState.Started);
-            let c = valueCode(name4);
+            nameSet.set(name5, UsedValueState.Started);
+            let c = valueCode(name5);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name4} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name4)) {
+              code = (0, code_1._)`${code}${def} ${name5} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name5)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name4);
+              throw new ValueError(name5);
             }
-            nameSet.set(name4, UsedValueState.Completed);
+            nameSet.set(name5, UsedValueState.Completed);
           });
         }
         return code;
@@ -40393,10 +40393,10 @@ var require_codegen3 = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name4, rhs) {
+      constructor(varKind, name5, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -40446,9 +40446,9 @@ var require_codegen3 = __commonJS({
       }
     };
     var Label = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
@@ -40456,14 +40456,14 @@ var require_codegen3 = __commonJS({
       }
     };
     var Break = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
-        const label = this.label ? ` ${this.label}` : "";
-        return `break${label};` + _n;
+        const label2 = this.label ? ` ${this.label}` : "";
+        return `break${label2};` + _n;
       }
     };
     var Throw = class extends Node {
@@ -40616,17 +40616,17 @@ var require_codegen3 = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name4, from, to) {
+      constructor(varKind, name5, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name: name4, from, to } = this;
-        return `for(${varKind} ${name4}=${from}; ${name4}<${to}; ${name4}++)` + super.render(opts);
+        const { name: name5, from, to } = this;
+        return `for(${varKind} ${name5}=${from}; ${name5}<${to}; ${name5}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -40634,11 +40634,11 @@ var require_codegen3 = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name4, iterable) {
+      constructor(loop, varKind, name5, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name4;
+        this.name = name5;
         this.iterable = iterable;
       }
       render(opts) {
@@ -40655,10 +40655,10 @@ var require_codegen3 = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name4, args, async) {
+      constructor(name5, args2, async) {
         super();
-        this.name = name4;
-        this.args = args;
+        this.name = name5;
+        this.args = args2;
         this.async = async;
       }
       render(opts) {
@@ -40744,10 +40744,10 @@ var require_codegen3 = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name4 = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name4.prefix] || (this._values[name4.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name4);
-        return name4;
+        const name5 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name5.prefix] || (this._values[name5.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name5);
+        return name5;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -40761,11 +40761,11 @@ var require_codegen3 = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name4.str] = rhs;
-        this._leafNode(new Def(varKind, name4, rhs));
-        return name4;
+          this._constants[name5.str] = rhs;
+        this._leafNode(new Def(varKind, name5, rhs));
+        return name5;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -40846,20 +40846,20 @@ var require_codegen3 = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name4, from, to), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name5, from, to), () => forBody(name5));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name4 = this._scope.toName(nameOrPrefix);
+        const name5 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name4, (0, code_1._)`${arr}[${i}]`);
-            forBody(name4);
+            this.var(name5, (0, code_1._)`${arr}[${i}]`);
+            forBody(name5);
           });
         }
-        return this._for(new ForIter("of", varKind, name4, iterable), () => forBody(name4));
+        return this._for(new ForIter("of", varKind, name5, iterable), () => forBody(name5));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -40867,20 +40867,20 @@ var require_codegen3 = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name4 = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name4, obj), () => forBody(name4));
+        const name5 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name5, obj), () => forBody(name5));
       }
       // end `for` loop
       endFor() {
         return this._endBlockNode(For);
       }
       // `label` statement
-      label(label) {
-        return this._leafNode(new Label(label));
+      label(label2) {
+        return this._leafNode(new Label(label2));
       }
       // `break` statement
-      break(label) {
-        return this._leafNode(new Break(label));
+      break(label2) {
+        return this._leafNode(new Break(label2));
       }
       // `return` statement
       return(value) {
@@ -40933,8 +40933,8 @@ var require_codegen3 = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name4, args = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name4, args, async));
+      func(name5, args2 = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name5, args2, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -41028,13 +41028,13 @@ var require_codegen3 = __commonJS({
     }
     exports.not = not;
     var andCode = mappend(exports.operators.AND);
-    function and(...args) {
-      return args.reduce(andCode);
+    function and(...args2) {
+      return args2.reduce(andCode);
     }
     exports.and = and;
     var orCode = mappend(exports.operators.OR);
-    function or(...args) {
-      return args.reduce(orCode);
+    function or(...args2) {
+      return args2.reduce(orCode);
     }
     exports.or = or;
     function mappend(op) {
@@ -41111,22 +41111,22 @@ var require_util3 = __commonJS({
       return (0, codegen_1._)`${topSchemaRef}${schemaPath}${(0, codegen_1.getProperty)(keyword)}`;
     }
     exports.schemaRefOrVal = schemaRefOrVal;
-    function unescapeFragment(str2) {
-      return unescapeJsonPointer(decodeURIComponent(str2));
+    function unescapeFragment(str4) {
+      return unescapeJsonPointer(decodeURIComponent(str4));
     }
     exports.unescapeFragment = unescapeFragment;
-    function escapeFragment(str2) {
-      return encodeURIComponent(escapeJsonPointer(str2));
+    function escapeFragment(str4) {
+      return encodeURIComponent(escapeJsonPointer(str4));
     }
     exports.escapeFragment = escapeFragment;
-    function escapeJsonPointer(str2) {
-      if (typeof str2 == "number")
-        return `${str2}`;
-      return str2.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPointer(str4) {
+      if (typeof str4 == "number")
+        return `${str4}`;
+      return str4.replace(/~/g, "~0").replace(/\//g, "~1");
     }
     exports.escapeJsonPointer = escapeJsonPointer;
-    function unescapeJsonPointer(str2) {
-      return str2.replace(/~1/g, "/").replace(/~0/g, "~");
+    function unescapeJsonPointer(str4) {
+      return str4.replace(/~1/g, "/").replace(/~0/g, "~");
     }
     exports.unescapeJsonPointer = unescapeJsonPointer;
     function eachItem(xs, f) {
@@ -41767,8 +41767,8 @@ var require_code6 = __commonJS({
       ];
       if (it.opts.dynamicRef)
         valCxt.push([names_1.default.dynamicAnchors, names_1.default.dynamicAnchors]);
-      const args = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
-      return context !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context}, ${args})` : (0, codegen_1._)`${func}(${args})`;
+      const args2 = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
+      return context !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context}, ${args2})` : (0, codegen_1._)`${func}(${args2})`;
     }
     exports.callValidateCode = callValidateCode;
     var newRegExp = (0, codegen_1._)`new RegExp`;
@@ -42116,8 +42116,8 @@ var require_json_schema_traverse3 = __commonJS({
         post(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
       }
     }
-    function escapeJsonPtr(str2) {
-      return str2.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPtr(str4) {
+      return str4.replace(/~/g, "~0").replace(/\//g, "~1");
     }
   }
 });
@@ -43214,15 +43214,15 @@ var require_utils4 = __commonJS({
         isIPV6: true
       };
     }
-    function findToken(str2, token) {
+    function findToken(str4, token) {
       let ind = 0;
-      for (let i = 0; i < str2.length; i++) {
-        if (str2[i] === token) ind++;
+      for (let i = 0; i < str4.length; i++) {
+        if (str4[i] === token) ind++;
       }
       return ind;
     }
-    function removeDotSegments(path13) {
-      let input2 = path13;
+    function removeDotSegments(path14) {
+      let input2 = path14;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -43296,11 +43296,11 @@ var require_utils4 = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path13) {
-      if (path13 === "" || path13[0] === "/") {
-        return removeDotSegments(path13);
+    function removeDotSegmentsRelative(path14) {
+      if (path14 === "" || path14[0] === "/") {
+        return removeDotSegments(path14);
       }
-      const segments = path13.split("/");
+      const segments = path14.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -43613,10 +43613,10 @@ var require_schemes4 = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name4) {
+    function isValidSchemeName(name5) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name4
+        name5
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -43663,8 +43663,8 @@ var require_schemes4 = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path13 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path13 && path13 !== "/" ? path13 : void 0;
+        const path14 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path14 && path14 !== "/" ? path14 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -44287,7 +44287,7 @@ var require_core5 = __commonJS({
     var util_1 = require_util3();
     var $dataRefSchema = require_data3();
     var uri_1 = require_uri3();
-    var defaultRegExp = (str2, flags) => new RegExp(str2, flags);
+    var defaultRegExp = (str4, flags) => new RegExp(str4, flags);
     defaultRegExp.code = "new RegExp";
     var META_IGNORE_OPTIONS = ["removeAdditional", "useDefaults", "coerceTypes"];
     var EXT_SCOPE_NAMES = /* @__PURE__ */ new Set([
@@ -44631,16 +44631,16 @@ var require_core5 = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name4, format) {
+      addFormat(name5, format) {
         if (typeof format == "string")
           format = new RegExp(format);
-        this.formats[name4] = format;
+        this.formats[name5] = format;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text3, msg) => text3 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -44751,10 +44751,10 @@ var require_core5 = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name4 in this.opts.formats) {
-        const format = this.opts.formats[name4];
+      for (const name5 in this.opts.formats) {
+        const format = this.opts.formats[name5];
         if (format)
-          this.addFormat(name4, format);
+          this.addFormat(name5, format);
       }
     }
     function addInitialKeywords(defs) {
@@ -45082,16 +45082,16 @@ var require_ucs2length3 = __commonJS({
   "../../node_modules/fast-json-stringify/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    function ucs2length(str2) {
-      const len = str2.length;
+    function ucs2length(str4) {
+      const len = str4.length;
       let length = 0;
       let pos = 0;
       let value;
       while (pos < len) {
         length++;
-        value = str2.charCodeAt(pos++);
+        value = str4.charCodeAt(pos++);
         if (value >= 55296 && value <= 56319 && pos < len) {
-          value = str2.charCodeAt(pos);
+          value = str4.charCodeAt(pos);
           if ((value & 64512) === 56320)
             pos++;
         }
@@ -46474,11 +46474,11 @@ var require_format5 = __commonJS({
           }
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const fmt2 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt2}.validate`];
             }
-            return ["string", fmtDef, fmt];
+            return ["string", fmtDef, fmt2];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -47019,8 +47019,8 @@ var require_location = __commonJS({
         this.jsonPointer = jsonPointer;
       }
       getPropertyLocation(propertyName) {
-        const name4 = String(propertyName);
-        const segment = /[~/]/.test(name4) ? name4.replace(/~/g, "~0").replace(/\//g, "~1") : name4;
+        const name5 = String(propertyName);
+        const segment = /[~/]/.test(name5) ? name5.replace(/~/g, "~0").replace(/\//g, "~1") : name5;
         const propertyLocation = new _Location(
           this.schema[propertyName],
           this.schemaId,
@@ -48131,11 +48131,11 @@ var require_standalone3 = __commonJS({
         var _a3;
         const usedValues = {};
         let code = (0, code_1._)`"use strict";`;
-        for (const name4 in schemas) {
-          const v = getValidateFunc(schemas[name4]);
+        for (const name5 in schemas) {
+          const v = getValidateFunc(schemas[name5]);
           if (v) {
             const vCode = validateCode(usedValues, v.source);
-            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name4)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name4)}`;
+            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name5)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name5)}`;
             code = (0, code_1._)`${code}${_n}${exportSyntax} = ${(_a3 = v.source) === null || _a3 === void 0 ? void 0 : _a3.validateName};${_n}${vCode}`;
           }
         }
@@ -48169,14 +48169,14 @@ var require_standalone3 = __commonJS({
           }
           return void 0;
         }
-        function usedState(name4) {
+        function usedState(name5) {
           var _a3;
-          return (_a3 = usedValues[name4.prefix]) === null || _a3 === void 0 ? void 0 : _a3.get(name4);
+          return (_a3 = usedValues[name5.prefix]) === null || _a3 === void 0 ? void 0 : _a3.get(name5);
         }
-        function setUsedState(name4, state) {
-          const { prefix } = name4;
+        function setUsedState(name5, state) {
+          const { prefix } = name5;
           const names = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          names.set(name4, state);
+          names.set(name5, state);
         }
       }
     }
@@ -48320,29 +48320,29 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       return maxDepth;
     }
-    function schemaDepthError(maxDepth, name4) {
-      const prefix = name4 ? `"${name4}" ` : "";
+    function schemaDepthError(maxDepth, name5) {
+      const prefix = name5 ? `"${name5}" ` : "";
       return new Error(`${prefix}schema exceeds maximum depth of ${maxDepth}`);
     }
-    function assertObjectDepth(schema, maxDepth, name4) {
+    function assertObjectDepth(schema, maxDepth, name5) {
       const stack = [{ value: schema, depth: 0, exit: false }];
-      const path13 = /* @__PURE__ */ new WeakSet();
+      const path14 = /* @__PURE__ */ new WeakSet();
       let hasRef = false;
       while (stack.length > 0) {
         const entry2 = stack.pop();
         const value = entry2.value;
         if (typeof value !== "object" || value === null) continue;
         if (entry2.depth > maxDepth * 2) {
-          throw schemaDepthError(maxDepth, name4);
+          throw schemaDepthError(maxDepth, name5);
         }
         if (entry2.exit) {
-          path13.delete(value);
+          path14.delete(value);
           continue;
         }
-        if (path13.has(value)) {
+        if (path14.has(value)) {
           throw new Error("schema contains a circular object reference; use $ref instead");
         }
-        path13.add(value);
+        path14.add(value);
         stack.push({ value, depth: entry2.depth, exit: true });
         for (const key in value) {
           const child = value[key];
@@ -48356,13 +48356,13 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       return hasRef;
     }
-    function assertSchemaDepth(schema, maxDepth, name4) {
+    function assertSchemaDepth(schema, maxDepth, name5) {
       const stack = [{ schema, depth: 0 }];
       while (stack.length > 0) {
         const entry2 = stack.pop();
         const currentSchema = entry2.schema;
         if (entry2.depth > maxDepth) {
-          throw schemaDepthError(maxDepth, name4);
+          throw schemaDepthError(maxDepth, name5);
         }
         if (typeof currentSchema !== "object" || currentSchema === null) continue;
         const nestedDepth = entry2.depth + 1;
@@ -48406,15 +48406,15 @@ const asInteger = serializer.asInteger.bind(serializer)
         }
       }
     }
-    function isValidSchema(schema, name4) {
+    function isValidSchema(schema, name5) {
       if (!validate2(schema)) {
-        if (name4) {
-          name4 = `"${name4}" `;
+        if (name5) {
+          name5 = `"${name5}" `;
         } else {
-          name4 = "";
+          name5 = "";
         }
         const first = validate2.errors[0];
-        const err = new Error(`${name4}schema is invalid: data${first.instancePath} ${first.message}`);
+        const err = new Error(`${name5}schema is invalid: data${first.instancePath} ${first.message}`);
         err.errors = isValidSchema.errors;
         throw err;
       }
@@ -49920,7 +49920,7 @@ var require_constants3 = __commonJS({
 var require_debug2 = __commonJS({
   "../../node_modules/semver/internal/debug.js"(exports, module) {
     "use strict";
-    var debug = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args) => console.error("SEMVER", ...args) : () => {
+    var debug = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args2) => console.error("SEMVER", ...args2) : () => {
     };
     module.exports = debug;
   }
@@ -49955,11 +49955,11 @@ var require_re = __commonJS({
       }
       return value;
     };
-    var createToken = (name4, value, isGlobal) => {
+    var createToken = (name5, value, isGlobal) => {
       const safe2 = makeSafeRegex(value);
       const index = R++;
-      debug(name4, index, value);
-      t[name4] = index;
+      debug(name5, index, value);
+      t[name5] = index;
       src[index] = value;
       safeSrc[index] = safe2;
       re[index] = new RegExp(value, isGlobal ? "g" : void 0);
@@ -51943,21 +51943,21 @@ var require_plugin_utils = __commonJS({
     function checkDecorators(fn) {
       const meta3 = getMeta(fn);
       if (!meta3) return;
-      const { decorators, name: name4 } = meta3;
+      const { decorators, name: name5 } = meta3;
       if (!decorators) return;
-      if (decorators.fastify) _checkDecorators(this, "Fastify", decorators.fastify, name4);
-      if (decorators.reply) _checkDecorators(this, "Reply", decorators.reply, name4);
-      if (decorators.request) _checkDecorators(this, "Request", decorators.request, name4);
+      if (decorators.fastify) _checkDecorators(this, "Fastify", decorators.fastify, name5);
+      if (decorators.reply) _checkDecorators(this, "Reply", decorators.reply, name5);
+      if (decorators.request) _checkDecorators(this, "Request", decorators.request, name5);
     }
     var checks = {
       Fastify: exist,
       Request: existRequest,
       Reply: existReply
     };
-    function _checkDecorators(that, instance, decorators, name4) {
+    function _checkDecorators(that, instance, decorators, name5) {
       assert2(Array.isArray(decorators), "The decorators should be an array of strings");
       decorators.forEach((decorator) => {
-        const withPluginName = typeof name4 === "string" ? ` required by '${name4}'` : "";
+        const withPluginName = typeof name5 === "string" ? ` required by '${name5}'` : "";
         if (!checks[instance].call(that, decorator)) {
           throw new FST_ERR_PLUGIN_NOT_PRESENT_IN_INSTANCE(decorator, withPluginName, instance);
         }
@@ -51978,10 +51978,10 @@ var require_plugin_utils = __commonJS({
     function registerPluginName(fn) {
       const meta3 = getMeta(fn);
       if (!meta3) return;
-      const name4 = meta3.name;
-      if (!name4) return;
-      this[kRegisteredPlugins].push(name4);
-      return name4;
+      const name5 = meta3.name;
+      if (!name5) return;
+      this[kRegisteredPlugins].push(name5);
+      return name5;
     }
     function checkPluginHealthiness(fn, pluginName) {
       if (fn.constructor.name === "AsyncFunction" && fn.length === 3) {
@@ -52741,24 +52741,24 @@ var require_querystring = __commonJS({
       0
       // 112 - 127
     ]);
-    function encodeString(str2) {
-      const len = str2.length;
+    function encodeString(str4) {
+      const len = str4.length;
       if (len === 0) return "";
       let out = "";
       let lastPos = 0;
       let i = 0;
       outer: for (; i < len; i++) {
-        let c = str2.charCodeAt(i);
+        let c = str4.charCodeAt(i);
         while (c < 128) {
           if (noEscape[c] !== 1) {
-            if (lastPos < i) out += str2.slice(lastPos, i);
+            if (lastPos < i) out += str4.slice(lastPos, i);
             lastPos = i + 1;
             out += hexTable[c];
           }
           if (++i === len) break outer;
-          c = str2.charCodeAt(i);
+          c = str4.charCodeAt(i);
         }
-        if (lastPos < i) out += str2.slice(lastPos, i);
+        if (lastPos < i) out += str4.slice(lastPos, i);
         if (c < 2048) {
           lastPos = i + 1;
           out += hexTable[192 | c >> 6] + hexTable[128 | c & 63];
@@ -52773,13 +52773,13 @@ var require_querystring = __commonJS({
         if (i >= len) {
           throw new Error("URI malformed");
         }
-        const c2 = str2.charCodeAt(i) & 1023;
+        const c2 = str4.charCodeAt(i) & 1023;
         lastPos = i + 1;
         c = 65536 + ((c & 1023) << 10 | c2);
         out += hexTable[240 | c >> 18] + hexTable[128 | c >> 12 & 63] + hexTable[128 | c >> 6 & 63] + hexTable[128 | c & 63];
       }
-      if (lastPos === 0) return str2;
-      if (lastPos < len) return out + str2.slice(lastPos);
+      if (lastPos === 0) return str4;
+      if (lastPos < len) return out + str4.slice(lastPos);
       return out;
     }
     module.exports = { encodeString };
@@ -53020,9 +53020,9 @@ var require_util4 = __commonJS({
     var types_1 = require_types6();
     var sets = __importStar(require_sets());
     var CTRL = "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^ ?";
-    var strToChars = (str2) => {
+    var strToChars = (str4) => {
       const charsRegex = /(\[\\b\])|(\\)?\\(?:u([A-F0-9]{4})|x([A-F0-9]{2})|c([@A-Z[\\\]^?])|([0tnvfr]))/g;
-      return str2.replace(charsRegex, (s, b, lbs, a16, b16, dctrl, eslsh) => {
+      return str4.replace(charsRegex, (s, b, lbs, a16, b16, dctrl, eslsh) => {
         if (lbs) {
           return s;
         }
@@ -53039,11 +53039,11 @@ var require_util4 = __commonJS({
       });
     };
     exports.strToChars = strToChars;
-    var tokenizeClass = (str2, regexpStr = "") => {
+    var tokenizeClass = (str4, regexpStr = "") => {
       var _a3, _b, _c, _d, _e, _f, _g;
       let tokens = [], rs, c;
       const regexp = /\\(?:(w)|(d)|(s)|(W)|(D)|(S))|((?:(?:\\)(.)|([^\]\\]))-(((?:\\)])|(((?:\\)?([^\]])))))|(\])|(?:\\)?([^])/g;
-      while ((rs = regexp.exec(str2)) !== null) {
+      while ((rs = regexp.exec(str4)) !== null) {
         const p = (_g = (_f = (_e = (_d = (_c = (_b = (_a3 = rs[1] && sets.words()) !== null && _a3 !== void 0 ? _a3 : rs[2] && sets.ints()) !== null && _b !== void 0 ? _b : rs[3] && sets.whitespace()) !== null && _c !== void 0 ? _c : rs[4] && sets.notWords()) !== null && _d !== void 0 ? _d : rs[5] && sets.notInts()) !== null && _e !== void 0 ? _e : rs[6] && sets.notWhitespace()) !== null && _f !== void 0 ? _f : rs[7] && {
           type: types_1.types.RANGE,
           from: (rs[8] || rs[9]).charCodeAt(0),
@@ -53121,15 +53121,15 @@ var require_tokenizer = __commonJS({
       const repeatErr = (col2) => {
         throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Nothing to repeat at column ${col2 - 1}`);
       };
-      let str2 = util.strToChars(regexpStr);
-      while (i < str2.length) {
-        switch (c = str2[i++]) {
+      let str4 = util.strToChars(regexpStr);
+      while (i < str4.length) {
+        switch (c = str4[i++]) {
           // Handle escaped characters, inclues a few sets.
           case "\\":
-            if (i === str2.length) {
+            if (i === str4.length) {
               throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: \\ at end of pattern`);
             }
-            switch (c = str2[i++]) {
+            switch (c = str4[i++]) {
               case "b":
                 last.push({ type: types_1.types.POSITION, value: "b" });
                 break;
@@ -53157,8 +53157,8 @@ var require_tokenizer = __commonJS({
               default:
                 if (digit.test(c)) {
                   let digits = c;
-                  while (i < str2.length && digit.test(str2[i])) {
-                    digits += str2[i++];
+                  while (i < str4.length && digit.test(str4[i])) {
+                    digits += str4[i++];
                   }
                   let value = parseInt(digits, 10);
                   const reference = { type: types_1.types.REFERENCE, value };
@@ -53179,13 +53179,13 @@ var require_tokenizer = __commonJS({
           // Handle custom sets.
           case "[": {
             let not;
-            if (str2[i] === "^") {
+            if (str4[i] === "^") {
               not = true;
               i++;
             } else {
               not = false;
             }
-            let classTokens = util.tokenizeClass(str2.slice(i), regexpStr);
+            let classTokens = util.tokenizeClass(str4.slice(i), regexpStr);
             i += classTokens[1];
             last.push({
               type: types_1.types.SET,
@@ -53205,8 +53205,8 @@ var require_tokenizer = __commonJS({
               stack: [],
               remember: true
             };
-            if (str2[i] === "?") {
-              c = str2[i + 1];
+            if (str4[i] === "?") {
+              c = str4[i + 1];
               i += 2;
               if (c === "=") {
                 group2.followedBy = true;
@@ -53215,21 +53215,21 @@ var require_tokenizer = __commonJS({
                 group2.notFollowedBy = true;
                 group2.remember = false;
               } else if (c === "<") {
-                let name4 = "";
-                if (captureGroupFirstChar.test(str2[i])) {
-                  name4 += str2[i];
+                let name5 = "";
+                if (captureGroupFirstChar.test(str4[i])) {
+                  name5 += str4[i];
                   i++;
                 } else {
-                  throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Invalid capture group name, character '${str2[i]}' after '<' at column ${i + 1}`);
+                  throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Invalid capture group name, character '${str4[i]}' after '<' at column ${i + 1}`);
                 }
-                while (i < str2.length && captureGroupChars.test(str2[i])) {
-                  name4 += str2[i];
+                while (i < str4.length && captureGroupChars.test(str4[i])) {
+                  name5 += str4[i];
                   i++;
                 }
-                if (str2[i] !== ">") {
-                  throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Unclosed capture group name, expected '>', found '${str2[i]}' at column ${i + 1}`);
+                if (str4[i] !== ">") {
+                  throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Unclosed capture group name, expected '>', found '${str4[i]}' at column ${i + 1}`);
                 }
-                group2.name = name4;
+                group2.name = name5;
                 i++;
               } else if (c === ":") {
                 group2.remember = false;
@@ -53270,7 +53270,7 @@ var require_tokenizer = __commonJS({
           // This design is chosen because there could be more than
           // one repetition symbols in a regex i.e. `a?+{2,3}`.
           case "{": {
-            let rs = /^(\d+)(,(\d+)?)?\}/.exec(str2.slice(i)), min, max;
+            let rs = /^(\d+)(,(\d+)?)?\}/.exec(str4.slice(i)), min, max;
             if (rs !== null) {
               if (last.length === 0) {
                 repeatErr(i);
@@ -54046,8 +54046,8 @@ var require_node2 = __commonJS({
         return matchSingleCharPrefix;
       }
       if (prefix.length >= LONG_PREFIX_MIN_LENGTH) {
-        return function matchLongPrefix(path13, i) {
-          return path13.indexOf(prefix, i) === i;
+        return function matchLongPrefix(path14, i) {
+          return path14.indexOf(prefix, i) === i;
         };
       }
       const lines = [];
@@ -54086,8 +54086,8 @@ return ${lines.join(" && ")}`);
         this.routes.push(route);
         this.handlerStorage.addHandler(constrainer, route);
       }
-      setStaticChild(label, node2) {
-        const charCode = label.charCodeAt(0);
+      setStaticChild(label2, node2) {
+        const charCode = label2.charCodeAt(0);
         const index = this.staticChildrenCharCodes.indexOf(charCode);
         if (index === -1) {
           this.staticChildrenCharCodes.push(charCode);
@@ -54096,13 +54096,13 @@ return ${lines.join(" && ")}`);
           this.staticChildrenNodes[index] = node2;
         }
       }
-      findStaticMatchingChild(path13, pathIndex) {
-        const charCode = path13.charCodeAt(pathIndex);
+      findStaticMatchingChild(path14, pathIndex) {
+        const charCode = path14.charCodeAt(pathIndex);
         const charCodes = this.staticChildrenCharCodes;
         for (let i = 0; i < charCodes.length; i++) {
           if (charCodes[i] === charCode) {
             const staticChild = this.staticChildrenNodes[i];
-            if (staticChild.matchPrefix(path13, pathIndex)) {
+            if (staticChild.matchPrefix(path14, pathIndex)) {
               return staticChild;
             }
             return null;
@@ -54110,34 +54110,34 @@ return ${lines.join(" && ")}`);
         }
         return null;
       }
-      getStaticChild(path13, pathIndex = 0) {
-        if (path13.length === pathIndex) {
+      getStaticChild(path14, pathIndex = 0) {
+        if (path14.length === pathIndex) {
           return this;
         }
-        const staticChild = this.findStaticMatchingChild(path13, pathIndex);
+        const staticChild = this.findStaticMatchingChild(path14, pathIndex);
         if (staticChild) {
-          return staticChild.getStaticChild(path13, pathIndex + staticChild.prefix.length);
+          return staticChild.getStaticChild(path14, pathIndex + staticChild.prefix.length);
         }
         return null;
       }
-      createStaticChild(path13) {
-        if (path13.length === 0) {
+      createStaticChild(path14) {
+        if (path14.length === 0) {
           return this;
         }
-        const childIndex = this.staticChildrenCharCodes.indexOf(path13.charCodeAt(0));
+        const childIndex = this.staticChildrenCharCodes.indexOf(path14.charCodeAt(0));
         let staticChild = childIndex === -1 ? void 0 : this.staticChildrenNodes[childIndex];
         if (staticChild) {
           let i = 1;
           for (; i < staticChild.prefix.length; i++) {
-            if (path13.charCodeAt(i) !== staticChild.prefix.charCodeAt(i)) {
+            if (path14.charCodeAt(i) !== staticChild.prefix.charCodeAt(i)) {
               staticChild = staticChild.split(this, i);
               break;
             }
           }
-          return staticChild.createStaticChild(path13.slice(i));
+          return staticChild.createStaticChild(path14.slice(i));
         }
-        const node2 = createStaticNode(path13);
-        this.setStaticChild(path13.charAt(0), node2);
+        const node2 = createStaticNode(path14);
+        this.setStaticChild(path14.charAt(0), node2);
         return node2;
       }
       getParametricChild(regex) {
@@ -54181,8 +54181,8 @@ return ${lines.join(" && ")}`);
       // static child, then the first parametric child, then the wildcard. Every
       // sibling that is skipped over is pushed on nodeStack as a flat triple
       // (node, pathIndex, paramsCount) so lookup can backtrack to it later.
-      getNextNode(path13, pathIndex, nodeStack, paramsCount) {
-        let node2 = this.findStaticMatchingChild(path13, pathIndex);
+      getNextNode(path14, pathIndex, nodeStack, paramsCount) {
+        let node2 = this.findStaticMatchingChild(path14, pathIndex);
         let parametricBrotherNodeIndex = 0;
         if (node2 === null) {
           if (this.parametricChildren.length === 0) {
@@ -54265,62 +54265,62 @@ var require_url_sanitizer = __commonJS({
       return String.fromCharCode(charCode);
     }
     var MIN_NATIVE_SCAN_LENGTH = 12;
-    function safeDecodeURI(path13, useSemicolonDelimiter) {
-      if (path13.length >= MIN_NATIVE_SCAN_LENGTH) {
-        return safeDecodeURINativeScan(path13, useSemicolonDelimiter);
+    function safeDecodeURI(path14, useSemicolonDelimiter) {
+      if (path14.length >= MIN_NATIVE_SCAN_LENGTH) {
+        return safeDecodeURINativeScan(path14, useSemicolonDelimiter);
       }
-      return safeDecodeURICharScan(path13, useSemicolonDelimiter, 1);
+      return safeDecodeURICharScan(path14, useSemicolonDelimiter, 1);
     }
-    function safeDecodeURINativeScan(path13, useSemicolonDelimiter) {
-      const percentIndex = path13.indexOf("%", 1);
-      let delimIndex = path13.indexOf("?", 1);
-      const hashIndex = path13.indexOf("#", 1);
+    function safeDecodeURINativeScan(path14, useSemicolonDelimiter) {
+      const percentIndex = path14.indexOf("%", 1);
+      let delimIndex = path14.indexOf("?", 1);
+      const hashIndex = path14.indexOf("#", 1);
       if (hashIndex !== -1 && (delimIndex === -1 || hashIndex < delimIndex)) {
         delimIndex = hashIndex;
       }
       if (useSemicolonDelimiter) {
-        const semicolonIndex = path13.indexOf(";", 1);
+        const semicolonIndex = path14.indexOf(";", 1);
         if (semicolonIndex !== -1 && (delimIndex === -1 || semicolonIndex < delimIndex)) {
           delimIndex = semicolonIndex;
         }
       }
       if (percentIndex === -1 || delimIndex !== -1 && percentIndex > delimIndex) {
         if (delimIndex === -1) {
-          return { path: path13, querystring: "", shouldDecodeParam: false };
+          return { path: path14, querystring: "", shouldDecodeParam: false };
         }
         return {
-          path: path13.slice(0, delimIndex),
-          querystring: path13.slice(delimIndex + 1),
+          path: path14.slice(0, delimIndex),
+          querystring: path14.slice(delimIndex + 1),
           shouldDecodeParam: false
         };
       }
-      return safeDecodeURIPercentScan(path13, useSemicolonDelimiter, percentIndex);
+      return safeDecodeURIPercentScan(path14, useSemicolonDelimiter, percentIndex);
     }
-    function safeDecodeURICharScan(path13, useSemicolonDelimiter, startIndex) {
-      for (let i = startIndex; i < path13.length; i++) {
-        const charCode = path13.charCodeAt(i);
+    function safeDecodeURICharScan(path14, useSemicolonDelimiter, startIndex) {
+      for (let i = startIndex; i < path14.length; i++) {
+        const charCode = path14.charCodeAt(i);
         if (charCode === 37) {
-          return safeDecodeURIPercentScan(path13, useSemicolonDelimiter, i);
+          return safeDecodeURIPercentScan(path14, useSemicolonDelimiter, i);
         } else if (charCode === 63 || charCode === 35 || charCode === 59 && useSemicolonDelimiter) {
           return {
-            path: path13.slice(0, i),
-            querystring: path13.slice(i + 1),
+            path: path14.slice(0, i),
+            querystring: path14.slice(i + 1),
             shouldDecodeParam: false
           };
         }
       }
-      return { path: path13, querystring: "", shouldDecodeParam: false };
+      return { path: path14, querystring: "", shouldDecodeParam: false };
     }
-    function safeDecodeURIPercentScan(path13, useSemicolonDelimiter, startIndex) {
+    function safeDecodeURIPercentScan(path14, useSemicolonDelimiter, startIndex) {
       let shouldDecode = false;
       let shouldDecodeParam = false;
       let querystring = "";
       let percentIndexes = null;
       let pathEnd = -1;
-      for (let i = startIndex; i < path13.length; i++) {
-        const charCode = path13.charCodeAt(i);
+      for (let i = startIndex; i < path14.length; i++) {
+        const charCode = path14.charCodeAt(i);
         if (charCode === 37) {
-          const componentCharCode = decodeComponentCharCode(path13.charCodeAt(i + 1), path13.charCodeAt(i + 2));
+          const componentCharCode = decodeComponentCharCode(path14.charCodeAt(i + 1), path14.charCodeAt(i + 2));
           if (componentCharCode === 0) {
             shouldDecode = true;
           } else {
@@ -54333,22 +54333,22 @@ var require_url_sanitizer = __commonJS({
             i += 2;
           }
         } else if (charCode === 63 || charCode === 35 || charCode === 59 && useSemicolonDelimiter) {
-          querystring = path13.slice(i + 1);
+          querystring = path14.slice(i + 1);
           pathEnd = i;
           break;
         }
       }
       let decodedPath;
       if (percentIndexes === null) {
-        decodedPath = pathEnd === -1 ? path13 : path13.slice(0, pathEnd);
+        decodedPath = pathEnd === -1 ? path14 : path14.slice(0, pathEnd);
       } else {
         const parts = [];
         let last = 0;
         for (const index of percentIndexes) {
-          parts.push(path13.slice(last, index), "%2525");
+          parts.push(path14.slice(last, index), "%2525");
           last = index + 3;
         }
-        parts.push(path13.slice(last, pathEnd === -1 ? path13.length : pathEnd));
+        parts.push(path14.slice(last, pathEnd === -1 ? path14.length : pathEnd));
         decodedPath = parts.join("");
       }
       if (shouldDecode) decodedPath = decodeURI(decodedPath);
@@ -54417,10 +54417,10 @@ var require_compiler = __commonJS({
         this.routerConst = this.addConst(router, "router");
       }
       addConst(value, hint) {
-        const name4 = `${hint}_${this.constNames.length}`;
-        this.constNames.push(name4);
+        const name5 = `${hint}_${this.constNames.length}`;
+        this.constNames.push(name5);
         this.constValues.push(value);
-        return name4;
+        return name5;
       }
       emit(line) {
         this.lines.push("  ".repeat(this.indent) + line);
@@ -54507,10 +54507,10 @@ var require_compiler = __commonJS({
       // Arguments of a subtree function; `position` is what the caller passes
       // for the path position argument `i`.
       subtreeArguments(paramsCount, position) {
-        const args = this.raw ? ["path", "pathLen", position, "derivedConstraints"] : ["path", "originPath", "pathLen", "shouldDecodeParam", "derivedConstraints", "querystring", position];
-        if (this.lookup) args.push("req", "res", "ctx");
-        for (let i = 0; i < paramsCount; i++) args.push(`p${i}`);
-        return args.join(", ");
+        const args2 = this.raw ? ["path", "pathLen", position, "derivedConstraints"] : ["path", "originPath", "pathLen", "shouldDecodeParam", "derivedConstraints", "querystring", position];
+        if (this.lookup) args2.push("req", "res", "ctx");
+        for (let i = 0; i < paramsCount; i++) args2.push(`p${i}`);
+        return args2.join(", ");
       }
       delimiterCharCodes() {
         const delimiters = [63, 35];
@@ -54525,23 +54525,23 @@ var require_compiler = __commonJS({
       // bounded loop and hands anything longer over to the regex. A wildcard
       // consumes the rest of the path, so its scanner knows the length up front
       // and can pick the strategy before looping.
-      scanFunction(name4, stops, knowsLength) {
+      scanFunction(name5, stops, knowsLength) {
         const checks = stops.concat(37).map((code) => `c === ${code}`).join(" || ");
         const charClass = stops.concat(37).map((code) => "\\x" + code.toString(16).padStart(2, "0")).join("");
         const lines = [
           // A global regex with lastIndex finds the first stop char in one
           // native call, without allocating a match result.
-          `const ${name4}Regex = /[${charClass}]/g`,
-          `function ${name4}Long (path, i, len) {`,
-          `  ${name4}Regex.lastIndex = i`,
-          `  if (!${name4}Regex.test(path)) return len`,
-          `  i = ${name4}Regex.lastIndex - 1`,
+          `const ${name5}Regex = /[${charClass}]/g`,
+          `function ${name5}Long (path, i, len) {`,
+          `  ${name5}Regex.lastIndex = i`,
+          `  if (!${name5}Regex.test(path)) return len`,
+          `  i = ${name5}Regex.lastIndex - 1`,
           "  return path.charCodeAt(i) === 37 ? -1 : i",
           "}",
-          `function ${name4} (path, i, len) {`
+          `function ${name5} (path, i, len) {`
         ];
         if (knowsLength) {
-          lines.push(`  if (len - i > ${SCAN_LOOP_MAX_LENGTH}) return ${name4}Long(path, i, len)`);
+          lines.push(`  if (len - i > ${SCAN_LOOP_MAX_LENGTH}) return ${name5}Long(path, i, len)`);
           lines.push("  for (; i < len; i++) {");
         } else {
           lines.push(`  const limit = len - i > ${SCAN_LOOP_MAX_LENGTH} ? i + ${SCAN_LOOP_MAX_LENGTH} : len`);
@@ -54555,7 +54555,7 @@ var require_compiler = __commonJS({
         if (knowsLength) {
           lines.push("  return len");
         } else {
-          lines.push(`  return i === len ? len : ${name4}Long(path, i, len)`);
+          lines.push(`  return i === len ? len : ${name5}Long(path, i, len)`);
         }
         lines.push("}");
         return lines.join("\n");
@@ -54628,14 +54628,14 @@ var require_compiler = __commonJS({
           }
           return;
         }
-        const name4 = `subtree_${this.functions.length}`;
+        const name5 = `subtree_${this.functions.length}`;
         this.functions.push({
-          name: name4,
+          name: name5,
           paramsCount,
           lines: bodyLines.map((line) => "  " + substitutePosition(line, "i").replaceAll(RETRY_PLACEHOLDER, "return FLAG"))
         });
         const result = `r${this.uid++}`;
-        this.emit(`const ${result} = ${name4}(${this.subtreeArguments(paramsCount, this.position(base, offset))})`);
+        this.emit(`const ${result} = ${name5}(${this.subtreeArguments(paramsCount, this.position(base, offset))})`);
         this.emit(`if (${result} !== NO_MATCH) {`);
         this.emit(`  if (${result} !== FLAG) return ${result}`);
         if (this.raw) {
@@ -54857,14 +54857,14 @@ var require_compiler = __commonJS({
     }
     function compileTree(router, root) {
       const sanitized = new TreeCompiler(router, false).compile(root, null);
-      const slow = function findSanitized(path13, derivedConstraints) {
-        return router._findSanitized(sanitized, path13, derivedConstraints);
+      const slow = function findSanitized(path14, derivedConstraints) {
+        return router._findSanitized(sanitized, path14, derivedConstraints);
       };
       if (!supportsRawMatching(router, root)) {
         return {
           find: slow,
-          lookup: function lookupSanitized(path13, derivedConstraints, req, res, ctx) {
-            return router.callHandler(slow(path13, derivedConstraints), req, res, ctx);
+          lookup: function lookupSanitized(path14, derivedConstraints, req, res, ctx) {
+            return router.callHandler(slow(path14, derivedConstraints), req, res, ctx);
           }
         };
       }
@@ -55264,7 +55264,7 @@ var require_find_my_way = __commonJS({
       const byPattern = router._routesByMethodAndPattern.get(method);
       return byPattern === void 0 ? void 0 : byPattern.get(pattern);
     }
-    Router.prototype.on = function on(method, path13, opts, handler, store) {
+    Router.prototype.on = function on(method, path14, opts, handler, store) {
       if (typeof opts === "function") {
         if (handler !== void 0) {
           store = handler;
@@ -55272,34 +55272,34 @@ var require_find_my_way = __commonJS({
         handler = opts;
         opts = {};
       }
-      assert2(typeof path13 === "string", "Path should be a string");
-      assert2(path13.length > 0, "The path could not be empty");
-      assert2(path13[0] === "/" || path13[0] === "*", "The first character of a path should be `/` or `*`");
+      assert2(typeof path14 === "string", "Path should be a string");
+      assert2(path14.length > 0, "The path could not be empty");
+      assert2(path14[0] === "/" || path14[0] === "*", "The first character of a path should be `/` or `*`");
       assert2(typeof handler === "function", "Handler should be a function");
-      const optionalParamMatch = path13.match(OPTIONAL_PARAM_REGEXP);
+      const optionalParamMatch = path14.match(OPTIONAL_PARAM_REGEXP);
       if (optionalParamMatch) {
-        assert2(path13.length === optionalParamMatch.index + optionalParamMatch[0].length, "Optional Parameter needs to be the last parameter of the path");
-        const pathFull = path13.replace(OPTIONAL_PARAM_REGEXP, "$1$2");
-        const pathOptional = path13.replace(OPTIONAL_PARAM_REGEXP, "$2") || "/";
+        assert2(path14.length === optionalParamMatch.index + optionalParamMatch[0].length, "Optional Parameter needs to be the last parameter of the path");
+        const pathFull = path14.replace(OPTIONAL_PARAM_REGEXP, "$1$2");
+        const pathOptional = path14.replace(OPTIONAL_PARAM_REGEXP, "$2") || "/";
         this.on(method, pathFull, opts, handler, store);
         this.on(method, pathOptional, opts, handler, store);
         return;
       }
-      const route = path13;
+      const route = path14;
       if (this.ignoreDuplicateSlashes) {
-        path13 = removeDuplicateSlashes(path13);
+        path14 = removeDuplicateSlashes(path14);
       }
       if (this.ignoreTrailingSlash) {
-        path13 = trimLastSlash(path13);
+        path14 = trimLastSlash(path14);
       }
       const methods = Array.isArray(method) ? method : [method];
       for (const method2 of methods) {
         assert2(typeof method2 === "string", "Method should be a string");
         assert2(httpMethods.includes(method2), `Method '${method2}' is not an http method.`);
-        this._on(method2, path13, opts, handler, store, route);
+        this._on(method2, path14, opts, handler, store, route);
       }
     };
-    Router.prototype._on = function _on(method, path13, opts, handler, store) {
+    Router.prototype._on = function _on(method, path14, opts, handler, store) {
       let constraints = {};
       if (opts.constraints !== void 0) {
         assert2(typeof opts.constraints === "object" && opts.constraints !== null, "Constraints should be an object");
@@ -55314,7 +55314,7 @@ var require_find_my_way = __commonJS({
       if (this.trees[method] === void 0) {
         this.trees[method] = createStaticNode("/");
       }
-      let pattern = path13;
+      let pattern = path14;
       if (pattern === "*" && this.trees[method].prefix.length !== 0) {
         const currentRoot = this.trees[method];
         this.trees[method] = createStaticNode("");
@@ -55425,7 +55425,7 @@ var require_find_my_way = __commonJS({
           }
         }
       }
-      const route = { method, path: path13, pattern, params: params2, opts, handler, store };
+      const route = { method, path: path14, pattern, params: params2, opts, handler, store };
       this.routes.push(route);
       if (sameRoutes !== void 0) {
         sameRoutes.push(route);
@@ -55439,15 +55439,15 @@ var require_find_my_way = __commonJS({
       }
       currentNode.addRoute(route, this.constrainer);
     };
-    Router.prototype.hasRoute = function hasRoute(method, path13, constraints) {
-      const route = this.findRoute(method, path13, constraints);
+    Router.prototype.hasRoute = function hasRoute(method, path14, constraints) {
+      const route = this.findRoute(method, path14, constraints);
       return route !== null;
     };
-    Router.prototype.findRoute = function findNode(method, path13, constraints = {}) {
+    Router.prototype.findRoute = function findNode(method, path14, constraints = {}) {
       if (this.trees[method] === void 0) {
         return null;
       }
-      let pattern = path13;
+      let pattern = path14;
       let currentNode = this.trees[method];
       let parentNodePathIndex = currentNode.prefix.length;
       const params2 = [];
@@ -55575,39 +55575,39 @@ var require_find_my_way = __commonJS({
       this.routes = [];
       this._routesByMethodAndPattern = /* @__PURE__ */ new Map();
     };
-    Router.prototype.off = function off(method, path13, constraints) {
-      assert2(typeof path13 === "string", "Path should be a string");
-      assert2(path13.length > 0, "The path could not be empty");
-      assert2(path13[0] === "/" || path13[0] === "*", "The first character of a path should be `/` or `*`");
+    Router.prototype.off = function off(method, path14, constraints) {
+      assert2(typeof path14 === "string", "Path should be a string");
+      assert2(path14.length > 0, "The path could not be empty");
+      assert2(path14[0] === "/" || path14[0] === "*", "The first character of a path should be `/` or `*`");
       assert2(
         typeof constraints === "undefined" || typeof constraints === "object" && !Array.isArray(constraints) && constraints !== null,
         "Constraints should be an object or undefined."
       );
-      const optionalParamMatch = path13.match(OPTIONAL_PARAM_REGEXP);
+      const optionalParamMatch = path14.match(OPTIONAL_PARAM_REGEXP);
       if (optionalParamMatch) {
-        assert2(path13.length === optionalParamMatch.index + optionalParamMatch[0].length, "Optional Parameter needs to be the last parameter of the path");
-        const pathFull = path13.replace(OPTIONAL_PARAM_REGEXP, "$1$2");
-        const pathOptional = path13.replace(OPTIONAL_PARAM_REGEXP, "$2") || "/";
+        assert2(path14.length === optionalParamMatch.index + optionalParamMatch[0].length, "Optional Parameter needs to be the last parameter of the path");
+        const pathFull = path14.replace(OPTIONAL_PARAM_REGEXP, "$1$2");
+        const pathOptional = path14.replace(OPTIONAL_PARAM_REGEXP, "$2") || "/";
         this.off(method, pathFull, constraints);
         this.off(method, pathOptional, constraints);
         return;
       }
       if (this.ignoreDuplicateSlashes) {
-        path13 = removeDuplicateSlashes(path13);
+        path14 = removeDuplicateSlashes(path14);
       }
       if (this.ignoreTrailingSlash) {
-        path13 = trimLastSlash(path13);
+        path14 = trimLastSlash(path14);
       }
       const methods = Array.isArray(method) ? method : [method];
       for (const method2 of methods) {
-        this._off(method2, path13, constraints);
+        this._off(method2, path14, constraints);
       }
     };
-    Router.prototype._off = function _off(method, path13, constraints) {
+    Router.prototype._off = function _off(method, path14, constraints) {
       assert2(typeof method === "string", "Method should be a string");
       assert2(httpMethods.includes(method), `Method '${method}' is not an http method.`);
       function matcherWithoutConstraints(route) {
-        return method !== route.method || path13 !== route.path;
+        return method !== route.method || path14 !== route.path;
       }
       function matcherWithConstraints(route) {
         return matcherWithoutConstraints(route) || !deepEqual(constraints, route.opts.constraints || {});
@@ -55644,40 +55644,40 @@ var require_find_my_way = __commonJS({
       if (handle === null) return this._defaultRoute(req, res, ctx);
       return ctx === void 0 ? handle.handler(req, res, handle.params, handle.store, handle.searchParams) : handle.handler.call(ctx, req, res, handle.params, handle.store, handle.searchParams);
     };
-    Router.prototype.find = function find(method, path13, derivedConstraints) {
+    Router.prototype.find = function find(method, path14, derivedConstraints) {
       let currentNode = method === "GET" ? this._treeGET : this.trees[method];
       if (currentNode == null) return null;
-      if (path13.charCodeAt(0) !== 47) {
-        const absolutePath = getPathFromAbsoluteUrl(path13);
+      if (path14.charCodeAt(0) !== 47) {
+        const absolutePath = getPathFromAbsoluteUrl(path14);
         if (absolutePath === null) {
-          return this._onBadUrl(path13);
+          return this._onBadUrl(path14);
         }
-        path13 = absolutePath;
+        path14 = absolutePath;
       }
       let sanitizedUrl;
       let querystring2;
       let shouldDecodeParam;
       try {
-        sanitizedUrl = path13.length >= MIN_NATIVE_SCAN_LENGTH ? safeDecodeURINativeScan(path13, this.useSemicolonDelimiter) : safeDecodeURICharScan(path13, this.useSemicolonDelimiter, 1);
-        path13 = sanitizedUrl.path;
+        sanitizedUrl = path14.length >= MIN_NATIVE_SCAN_LENGTH ? safeDecodeURINativeScan(path14, this.useSemicolonDelimiter) : safeDecodeURICharScan(path14, this.useSemicolonDelimiter, 1);
+        path14 = sanitizedUrl.path;
         querystring2 = sanitizedUrl.querystring;
         shouldDecodeParam = sanitizedUrl.shouldDecodeParam;
       } catch (error62) {
-        return this._onBadUrl(path13);
+        return this._onBadUrl(path14);
       }
       if (this.ignoreDuplicateSlashes) {
-        path13 = removeDuplicateSlashes(path13);
+        path14 = removeDuplicateSlashes(path14);
       }
       if (this.ignoreTrailingSlash) {
-        path13 = trimLastSlash(path13);
+        path14 = trimLastSlash(path14);
       }
-      const originPath = path13;
+      const originPath = path14;
       if (this.caseSensitive === false) {
-        path13 = path13.toLowerCase();
+        path14 = path14.toLowerCase();
       }
       const maxParamLength = this.maxParamLength;
       let pathIndex = currentNode.prefix.length;
-      const pathLen = path13.length;
+      const pathLen = path14.length;
       let paramsCount = 0;
       let param0, param1, param2, param3;
       let extraParams = null;
@@ -55695,7 +55695,7 @@ var require_find_my_way = __commonJS({
             };
           }
         }
-        let node2 = currentNode.getNextNode(path13, pathIndex, brothersNodesStack, paramsCount);
+        let node2 = currentNode.getNextNode(path14, pathIndex, brothersNodesStack, paramsCount);
         if (node2 === null) {
           if (brothersNodesStack.length === 0) {
             if (maxParamLengthExceeded && this.onMaxParamLength) {
@@ -55807,13 +55807,13 @@ var require_find_my_way = __commonJS({
       }
       return compiled;
     };
-    Router.prototype._findCompiled = function _findCompiled(method, path13, derivedConstraints) {
+    Router.prototype._findCompiled = function _findCompiled(method, path14, derivedConstraints) {
       let compiled = method === "GET" ? this._compiledGET : this._compiledTrees[method];
       if (compiled == null) {
         compiled = this._compileTree(method);
         if (compiled === null) return null;
       }
-      return compiled.find(path13, derivedConstraints);
+      return compiled.find(path14, derivedConstraints);
     };
     Router.prototype._lookupCompiled = function _lookupCompiled(req, res, ctx, done) {
       if (typeof ctx === "function" || done !== void 0) {
@@ -55828,42 +55828,42 @@ var require_find_my_way = __commonJS({
       }
       return compiled.lookup(req.url, derivedConstraints, req, res, ctx);
     };
-    Router.prototype._findSanitized = function _findSanitized(matcher, path13, derivedConstraints) {
-      if (path13.charCodeAt(0) !== 47) {
-        const absolutePath = getPathFromAbsoluteUrl(path13);
+    Router.prototype._findSanitized = function _findSanitized(matcher, path14, derivedConstraints) {
+      if (path14.charCodeAt(0) !== 47) {
+        const absolutePath = getPathFromAbsoluteUrl(path14);
         if (absolutePath === null) {
-          return this._onBadUrl(path13);
+          return this._onBadUrl(path14);
         }
-        path13 = absolutePath;
+        path14 = absolutePath;
       }
       let sanitizedUrl;
       let querystring2;
       let shouldDecodeParam;
       try {
-        sanitizedUrl = path13.length >= MIN_NATIVE_SCAN_LENGTH ? safeDecodeURINativeScan(path13, this.useSemicolonDelimiter) : safeDecodeURICharScan(path13, this.useSemicolonDelimiter, 1);
-        path13 = sanitizedUrl.path;
+        sanitizedUrl = path14.length >= MIN_NATIVE_SCAN_LENGTH ? safeDecodeURINativeScan(path14, this.useSemicolonDelimiter) : safeDecodeURICharScan(path14, this.useSemicolonDelimiter, 1);
+        path14 = sanitizedUrl.path;
         querystring2 = sanitizedUrl.querystring;
         shouldDecodeParam = sanitizedUrl.shouldDecodeParam;
       } catch (error62) {
-        return this._onBadUrl(path13);
+        return this._onBadUrl(path14);
       }
       if (this.ignoreDuplicateSlashes) {
-        path13 = removeDuplicateSlashes(path13);
+        path14 = removeDuplicateSlashes(path14);
       }
       if (this.ignoreTrailingSlash) {
-        path13 = trimLastSlash(path13);
+        path14 = trimLastSlash(path14);
       }
-      const originPath = path13;
+      const originPath = path14;
       if (this.caseSensitive === false) {
-        path13 = path13.toLowerCase();
+        path14 = path14.toLowerCase();
       }
-      return matcher(path13, originPath, shouldDecodeParam, derivedConstraints, querystring2);
+      return matcher(path14, originPath, shouldDecodeParam, derivedConstraints, querystring2);
     };
     Router.prototype._rebuild = function(routes) {
       this.reset();
       for (const route of routes) {
-        const { method, path: path13, opts, handler, store } = route;
-        this._on(method, path13, opts, handler, store);
+        const { method, path: path14, opts, handler, store } = route;
+        this._on(method, path14, opts, handler, store);
       }
     };
     Router.prototype._defaultRoute = function(req, res, ctx) {
@@ -55874,24 +55874,24 @@ var require_find_my_way = __commonJS({
         res.end();
       }
     };
-    Router.prototype._onBadUrl = function(path13) {
+    Router.prototype._onBadUrl = function(path14) {
       if (this.onBadUrl === null) {
         return null;
       }
       const onBadUrl = this.onBadUrl;
       return {
-        handler: (req, res, ctx) => onBadUrl(path13, req, res),
+        handler: (req, res, ctx) => onBadUrl(path14, req, res),
         params: {},
         store: null
       };
     };
-    Router.prototype._onMaxParamLength = function(path13) {
+    Router.prototype._onMaxParamLength = function(path14) {
       if (this.onMaxParamLength === null) {
         return null;
       }
       const onMaxParamLength = this.onMaxParamLength;
       return {
-        handler: (req, res, ctx) => onMaxParamLength(path13, req, res),
+        handler: (req, res, ctx) => onMaxParamLength(path14, req, res),
         params: {},
         store: null
       };
@@ -55923,12 +55923,12 @@ var require_find_my_way = __commonJS({
       if (!httpMethods.hasOwnProperty(i)) continue;
       const m = httpMethods[i];
       const methodName = m.toLowerCase();
-      Router.prototype[methodName] = function(path13, handler, store) {
-        return this.on(m, path13, handler, store);
+      Router.prototype[methodName] = function(path14, handler, store) {
+        return this.on(m, path14, handler, store);
       };
     }
-    Router.prototype.all = function(path13, handler, store) {
-      this.on(httpMethods, path13, handler, store);
+    Router.prototype.all = function(path14, handler, store) {
+      this.on(httpMethods, path14, handler, store);
     };
     Router.sanitizeUrlPath = function sanitizeUrlPath(url2, useSemicolonDelimiter) {
       const decoded = safeDecodeURI(url2, useSemicolonDelimiter);
@@ -55977,14 +55977,14 @@ var require_find_my_way = __commonJS({
       }
       return url2.slice(pathStart);
     }
-    function removeDuplicateSlashes(path13) {
-      return path13.indexOf("//") !== -1 ? path13.replace(REMOVE_DUPLICATE_SLASHES_REGEXP, "/") : path13;
+    function removeDuplicateSlashes(path14) {
+      return path14.indexOf("//") !== -1 ? path14.replace(REMOVE_DUPLICATE_SLASHES_REGEXP, "/") : path14;
     }
-    function trimLastSlash(path13) {
-      if (path13.length > 1 && path13.charCodeAt(path13.length - 1) === 47) {
-        return path13.slice(0, -1);
+    function trimLastSlash(path14) {
+      if (path14.length > 1 && path14.charCodeAt(path14.length - 1) === 47) {
+        return path14.slice(0, -1);
       }
-      return path13;
+      return path14;
     }
     function trimRegExpStartAndEnd(regexString) {
       if (regexString.charCodeAt(1) === 94) {
@@ -55995,22 +55995,22 @@ var require_find_my_way = __commonJS({
       }
       return regexString;
     }
-    function getClosingParenthensePosition(path13, idx) {
+    function getClosingParenthensePosition(path14, idx) {
       let parentheses = 1;
-      while (idx < path13.length) {
+      while (idx < path14.length) {
         idx++;
-        if (path13.charCodeAt(idx) === 92) {
+        if (path14.charCodeAt(idx) === 92) {
           idx++;
           continue;
         }
-        if (path13.charCodeAt(idx) === 41) {
+        if (path14.charCodeAt(idx) === 41) {
           parentheses--;
-        } else if (path13.charCodeAt(idx) === 40) {
+        } else if (path14.charCodeAt(idx) === 40) {
           parentheses++;
         }
         if (!parentheses) return idx;
       }
-      throw new TypeError('Invalid regexp expression in "' + path13 + '"');
+      throw new TypeError('Invalid regexp expression in "' + path14 + '"');
     }
     function defaultBuildPrettyMeta(route) {
       if (!route) return {};
@@ -56243,12 +56243,12 @@ var require_route = __commonJS({
       function route({ options: options2, isFastify }) {
         throwIfAlreadyStarted("Cannot add route!");
         const opts = { ...options2 };
-        const path13 = opts.url || opts.path || "";
+        const path14 = opts.url || opts.path || "";
         if (!opts.handler) {
-          throw new FST_ERR_ROUTE_MISSING_HANDLER(opts.method, path13);
+          throw new FST_ERR_ROUTE_MISSING_HANDLER(opts.method, path14);
         }
         if (opts.errorHandler !== void 0 && typeof opts.errorHandler !== "function") {
-          throw new FST_ERR_ROUTE_HANDLER_NOT_FN(opts.method, path13);
+          throw new FST_ERR_ROUTE_HANDLER_NOT_FN(opts.method, path14);
         }
         validateBodyLimitOption(opts.bodyLimit);
         validateHandlerTimeoutOption(opts.handlerTimeout);
@@ -56258,22 +56258,22 @@ var require_route = __commonJS({
         if (Array.isArray(opts.method)) {
           for (let i = 0; i < opts.method.length; ++i) {
             opts.method[i] = normalizeAndValidateMethod.call(this, opts.method[i]);
-            validateSchemaBodyOption.call(this, opts.method[i], path13, opts.schema);
+            validateSchemaBodyOption.call(this, opts.method[i], path14, opts.schema);
             isGetRoute = opts.method.includes("GET");
             isHeadRoute = opts.method.includes("HEAD");
           }
         } else {
           opts.method = normalizeAndValidateMethod.call(this, opts.method);
-          validateSchemaBodyOption.call(this, opts.method, path13, opts.schema);
+          validateSchemaBodyOption.call(this, opts.method, path14, opts.schema);
           isGetRoute = opts.method === "GET";
           isHeadRoute = opts.method === "HEAD";
         }
         const headOpts = shouldExposeHead && isGetRoute ? { ...options2 } : null;
         const prefix = this[kRoutePrefix];
-        if (path13 === "/" && prefix.length > 0 && opts.method !== "HEAD") {
+        if (path14 === "/" && prefix.length > 0 && opts.method !== "HEAD") {
           switch (opts.prefixTrailingSlash) {
             case "slash":
-              addNewRoute.call(this, { path: path13, isFastify });
+              addNewRoute.call(this, { path: path14, isFastify });
               break;
             case "no-slash":
               addNewRoute.call(this, { path: "", isFastify });
@@ -56282,20 +56282,20 @@ var require_route = __commonJS({
             default:
               addNewRoute.call(this, { path: "", isFastify });
               if (ignoreTrailingSlash !== true && (ignoreDuplicateSlashes !== true || !prefix.endsWith("/"))) {
-                addNewRoute.call(this, { path: path13, prefixing: true, isFastify });
+                addNewRoute.call(this, { path: path14, prefixing: true, isFastify });
               }
           }
-        } else if (path13[0] === "/" && prefix.endsWith("/")) {
-          addNewRoute.call(this, { path: path13.slice(1), isFastify });
+        } else if (path14[0] === "/" && prefix.endsWith("/")) {
+          addNewRoute.call(this, { path: path14.slice(1), isFastify });
         } else {
-          addNewRoute.call(this, { path: path13, isFastify });
+          addNewRoute.call(this, { path: path14, isFastify });
         }
         return this;
-        function addNewRoute({ path: path14, prefixing = false, isFastify: isFastify2 = false }) {
-          const url2 = prefix + path14;
+        function addNewRoute({ path: path15, prefixing = false, isFastify: isFastify2 = false }) {
+          const url2 = prefix + path15;
           opts.url = url2;
           opts.path = url2;
-          opts.routePath = path14;
+          opts.routePath = path15;
           opts.prefix = prefix;
           opts.logLevel = opts.logLevel || this[kLogLevel];
           validateLogLevelOption(opts.logLevel, opts.method, opts.url, logger);
@@ -56428,7 +56428,7 @@ var require_route = __commonJS({
           });
           if (shouldExposeHead && isGetRoute && !isHeadRoute && !hasHEADHandler) {
             const onSendHandlers = parseHeadOnSendHandlers(headOpts.onSend);
-            prepareRoute.call(this, { method: "HEAD", url: path14, options: { ...headOpts, onSend: onSendHandlers }, isFastify: true });
+            prepareRoute.call(this, { method: "HEAD", url: path15, options: { ...headOpts, onSend: onSendHandlers }, isFastify: true });
           }
         }
       }
@@ -56553,9 +56553,9 @@ var require_route = __commonJS({
       }
       return method;
     }
-    function validateSchemaBodyOption(method, path13, schema) {
+    function validateSchemaBodyOption(method, path14, schema) {
       if (this[kSupportedHTTPMethods].bodyless.has(method) && schema?.body) {
-        throw new FST_ERR_ROUTE_BODY_VALIDATION_SCHEMA_NOT_SUPPORTED(method, path13);
+        throw new FST_ERR_ROUTE_BODY_VALIDATION_SCHEMA_NOT_SUPPORTED(method, path14);
       }
     }
     function validateBodyLimitOption(bodyLimit) {
@@ -56570,11 +56570,11 @@ var require_route = __commonJS({
         throw new FST_ERR_ROUTE_HANDLER_TIMEOUT_OPTION_NOT_INT(handlerTimeout);
       }
     }
-    function validateLogLevelOption(logLevel, method, path13, logger) {
+    function validateLogLevelOption(logLevel, method, path14, logger) {
       if (logLevel == null || logLevel === "") return;
       if (logger?.levels?.values == null) return;
       if (typeof logLevel !== "string" || logger.levels.values[logLevel] === void 0) {
-        throw new FST_ERR_ROUTE_LOG_LEVEL_INVALID(method, path13, logLevel);
+        throw new FST_ERR_ROUTE_LOG_LEVEL_INVALID(method, path14, logLevel);
       }
     }
     function runPreParsing(err, request, reply) {
@@ -56967,25 +56967,25 @@ __export(dist_exports, {
   stringifyCookie: () => stringifyCookie,
   stringifySetCookie: () => stringifySetCookie
 });
-function parseCookie(str2, options) {
+function parseCookie(str4, options) {
   const obj = new NullObject();
-  const len = str2.length;
+  const len = str4.length;
   if (len < 2)
     return obj;
   const dec = options?.decode || decode3;
   let index = 0;
   do {
-    const eqIdx = eqIndex(str2, index, len);
+    const eqIdx = eqIndex(str4, index, len);
     if (eqIdx === len)
       break;
-    const endIdx = endIndex(str2, index, len);
+    const endIdx = endIndex(str4, index, len);
     if (eqIdx > endIdx) {
-      index = str2.lastIndexOf(";", eqIdx - 1) + 1;
+      index = str4.lastIndexOf(";", eqIdx - 1) + 1;
       continue;
     }
-    const key = valueSlice(str2, index, eqIdx);
+    const key = valueSlice(str4, index, eqIdx);
     if (obj[key] === void 0) {
-      obj[key] = dec(valueSlice(str2, eqIdx + 1, endIdx));
+      obj[key] = dec(valueSlice(str4, eqIdx + 1, endIdx));
     }
     index = endIdx + 1;
   } while (index < len);
@@ -56994,24 +56994,24 @@ function parseCookie(str2, options) {
 function stringifyCookie(cookie, options) {
   const enc = options?.encode || defaultEncode;
   const keys = Object.keys(cookie);
-  let str2 = "";
+  let str4 = "";
   for (let i = 0; i < keys.length; i++) {
-    const name4 = keys[i];
-    const val = cookie[name4];
+    const name5 = keys[i];
+    const val = cookie[name5];
     if (val === void 0)
       continue;
-    if (!cookieNameRegExp.test(name4)) {
-      throw new TypeError(`cookie name is invalid: ${name4}`);
+    if (!cookieNameRegExp.test(name5)) {
+      throw new TypeError(`cookie name is invalid: ${name5}`);
     }
     const value = enc(val);
     if (!cookieValueRegExp.test(value)) {
       throw new TypeError(`cookie val is invalid: ${val}`);
     }
-    if (str2)
-      str2 += "; ";
-    str2 += name4 + "=" + value;
+    if (str4)
+      str4 += "; ";
+    str4 += name5 + "=" + value;
   }
-  return str2;
+  return str4;
 }
 function stringifySetCookie(cookie, options) {
   const enc = options?.encode || defaultEncode;
@@ -57022,51 +57022,51 @@ function stringifySetCookie(cookie, options) {
   if (!cookieValueRegExp.test(value)) {
     throw new TypeError(`argument val is invalid: ${cookie.value}`);
   }
-  let str2 = cookie.name + "=" + value;
+  let str4 = cookie.name + "=" + value;
   if (cookie.maxAge !== void 0) {
     if (!Number.isInteger(cookie.maxAge)) {
       throw new TypeError(`option maxAge is invalid: ${cookie.maxAge}`);
     }
-    str2 += "; Max-Age=" + cookie.maxAge;
+    str4 += "; Max-Age=" + cookie.maxAge;
   }
   if (cookie.domain) {
     if (!domainValueRegExp.test(cookie.domain)) {
       throw new TypeError(`option domain is invalid: ${cookie.domain}`);
     }
-    str2 += "; Domain=" + cookie.domain;
+    str4 += "; Domain=" + cookie.domain;
   }
   if (cookie.path) {
     if (!pathValueRegExp.test(cookie.path)) {
       throw new TypeError(`option path is invalid: ${cookie.path}`);
     }
-    str2 += "; Path=" + cookie.path;
+    str4 += "; Path=" + cookie.path;
   }
   if (cookie.expires) {
     if (!Number.isFinite(cookie.expires.valueOf())) {
       throw new TypeError(`option expires is invalid: ${cookie.expires}`);
     }
-    str2 += "; Expires=" + cookie.expires.toUTCString();
+    str4 += "; Expires=" + cookie.expires.toUTCString();
   }
   if (cookie.httpOnly) {
-    str2 += "; HttpOnly";
+    str4 += "; HttpOnly";
   }
   if (cookie.secure) {
-    str2 += "; Secure";
+    str4 += "; Secure";
   }
   if (cookie.partitioned) {
-    str2 += "; Partitioned";
+    str4 += "; Partitioned";
   }
   if (cookie.priority) {
     const priority = typeof cookie.priority === "string" ? cookie.priority.toLowerCase() : void 0;
     switch (priority) {
       case "low":
-        str2 += "; Priority=Low";
+        str4 += "; Priority=Low";
         break;
       case "medium":
-        str2 += "; Priority=Medium";
+        str4 += "; Priority=Medium";
         break;
       case "high":
-        str2 += "; Priority=High";
+        str4 += "; Priority=High";
         break;
       default:
         throw new TypeError(`option priority is invalid: ${cookie.priority}`);
@@ -57077,36 +57077,36 @@ function stringifySetCookie(cookie, options) {
     switch (sameSite) {
       case true:
       case "strict":
-        str2 += "; SameSite=Strict";
+        str4 += "; SameSite=Strict";
         break;
       case "lax":
-        str2 += "; SameSite=Lax";
+        str4 += "; SameSite=Lax";
         break;
       case "none":
-        str2 += "; SameSite=None";
+        str4 += "; SameSite=None";
         break;
       default:
         throw new TypeError(`option sameSite is invalid: ${cookie.sameSite}`);
     }
   }
-  return str2;
+  return str4;
 }
-function parseSetCookie(str2, options) {
+function parseSetCookie(str4, options) {
   const dec = options?.decode || decode3;
-  const len = str2.length;
-  const endIdx = endIndex(str2, 0, len);
-  let eqIdx = eqIndex(str2, 0, len);
+  const len = str4.length;
+  const endIdx = endIndex(str4, 0, len);
+  let eqIdx = eqIndex(str4, 0, len);
   const setCookie = eqIdx < endIdx ? {
-    name: valueSlice(str2, 0, eqIdx),
-    value: dec(valueSlice(str2, eqIdx + 1, endIdx))
-  } : { name: "", value: dec(valueSlice(str2, 0, endIdx)) };
+    name: valueSlice(str4, 0, eqIdx),
+    value: dec(valueSlice(str4, eqIdx + 1, endIdx))
+  } : { name: "", value: dec(valueSlice(str4, 0, endIdx)) };
   let index = endIdx + 1;
   while (index < len) {
-    const endIdx2 = endIndex(str2, index, len);
+    const endIdx2 = endIndex(str4, index, len);
     if (eqIdx < index)
-      eqIdx = eqIndex(str2, index, len);
-    const attr = eqIdx < endIdx2 ? valueSlice(str2, index, eqIdx) : valueSlice(str2, index, endIdx2);
-    const val = eqIdx < endIdx2 ? valueSlice(str2, eqIdx + 1, endIdx2) : void 0;
+      eqIdx = eqIndex(str4, index, len);
+    const attr = eqIdx < endIdx2 ? valueSlice(str4, index, eqIdx) : valueSlice(str4, index, endIdx2);
+    const val = eqIdx < endIdx2 ? valueSlice(str4, eqIdx + 1, endIdx2) : void 0;
     switch (attr.toLowerCase()) {
       case "httponly":
         setCookie.httpOnly = true;
@@ -57155,43 +57155,43 @@ function parseSetCookie(str2, options) {
   }
   return setCookie;
 }
-function endIndex(str2, min, len) {
-  const index = str2.indexOf(";", min);
+function endIndex(str4, min, len) {
+  const index = str4.indexOf(";", min);
   return index === -1 ? len : index;
 }
-function eqIndex(str2, min, len) {
-  const index = str2.indexOf("=", min);
+function eqIndex(str4, min, len) {
+  const index = str4.indexOf("=", min);
   return index === -1 ? len : index;
 }
-function valueSlice(str2, min, max) {
+function valueSlice(str4, min, max) {
   if (min === max)
     return "";
   let start = min;
   let end = max;
   do {
-    const code = str2.charCodeAt(start);
+    const code = str4.charCodeAt(start);
     if (code !== 32 && code !== 9)
       break;
   } while (++start < end);
   while (end > start) {
-    const code = str2.charCodeAt(end - 1);
+    const code = str4.charCodeAt(end - 1);
     if (code !== 32 && code !== 9)
       break;
     end--;
   }
-  return str2.slice(start, end);
+  return str4.slice(start, end);
 }
-function decode3(str2) {
-  if (str2.indexOf("%") === -1)
-    return str2;
+function decode3(str4) {
+  if (str4.indexOf("%") === -1)
+    return str4;
   try {
-    return decodeURIComponent(str2);
+    return decodeURIComponent(str4);
   } catch (e) {
-    return str2;
+    return str4;
   }
 }
-function defaultEncode(str2) {
-  return cookieOctetRegExp.test(str2) ? str2 : encodeURIComponent(str2);
+function defaultEncode(str4) {
+  return cookieOctetRegExp.test(str4) ? str4 : encodeURIComponent(str4);
 }
 var cookieNameRegExp, cookieValueRegExp, domainValueRegExp, pathValueRegExp, maxAgeRegExp, cookieOctetRegExp, NullObject;
 var init_dist = __esm({
@@ -57217,29 +57217,29 @@ var require_cookies = __commonJS({
     "use strict";
     var { stringifySetCookie: stringifySetCookie2 } = (init_dist(), __toCommonJS(dist_exports));
     function cookiePathMatches(cookiePath, requestPath) {
-      const path13 = cookiePath || "/";
-      if (requestPath === path13) {
+      const path14 = cookiePath || "/";
+      if (requestPath === path14) {
         return true;
       }
-      if (!requestPath.startsWith(path13)) {
+      if (!requestPath.startsWith(path14)) {
         return false;
       }
-      return path13.endsWith("/") || requestPath.charAt(path13.length) === "/";
+      return path14.endsWith("/") || requestPath.charAt(path14.length) === "/";
     }
     function listCookies(cookies) {
       if (Array.isArray(cookies)) {
         return cookies;
       }
-      return Object.keys(cookies).map((name4) => {
-        const item = cookies[name4];
+      return Object.keys(cookies).map((name5) => {
+        const item = cookies[name5];
         if (item !== null && typeof item === "object") {
           return {
-            name: item.name || name4,
+            name: item.name || name5,
             value: item.value,
             path: item.path
           };
         }
-        return { name: name4, value: item };
+        return { name: name5, value: item };
       });
     }
     function encodeCookies(cookies, requestPath) {
@@ -57306,19 +57306,19 @@ var require_form_data = __commonJS({
       const boundary = `----formdata-${randomUUID()}`;
       const prefix = `--${boundary}\r
 Content-Disposition: form-data`;
-      const escape2 = (str2) => str2.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
+      const escape2 = (str4) => str4.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
       const normalizeLinefeeds = (value) => value.replace(/\r?\n|\r/g, "\r\n");
       const linebreak = new Uint8Array([13, 10]);
       async function* asyncIterator() {
-        for (const [name4, value] of formdata) {
+        for (const [name5, value] of formdata) {
           if (typeof value === "string") {
-            yield textEncoder.encode(`${prefix}; name="${escape2(normalizeLinefeeds(name4))}"\r
+            yield textEncoder.encode(`${prefix}; name="${escape2(normalizeLinefeeds(name5))}"\r
 \r
 `);
             yield textEncoder.encode(`${normalizeLinefeeds(value)}\r
 `);
           } else {
-            let header2 = `${prefix}; name="${escape2(normalizeLinefeeds(name4))}"`;
+            let header2 = `${prefix}; name="${escape2(normalizeLinefeeds(name5))}"`;
             value.name && (header2 += `; filename="${escape2(value.name)}"`);
             header2 += `\r
 Content-Type: ${value.type || "application/octet-stream"}\r
@@ -57607,8 +57607,8 @@ var require_set_cookie = __commonJS({
     function createNullObj() {
       return /* @__PURE__ */ Object.create(null);
     }
-    function isNonEmptyString(str2) {
-      return typeof str2 === "string" && !!str2.trim();
+    function isNonEmptyString(str4) {
+      return typeof str4 === "string" && !!str4.trim();
     }
     function parseString(setCookieValue, options) {
       var parts = setCookieValue.split(";");
@@ -57617,12 +57617,12 @@ var require_set_cookie = __commonJS({
         return null;
       }
       var parsed = parseNameValuePair(nameValuePairStr);
-      var name4 = parsed.name;
+      var name5 = parsed.name;
       var value = parsed.value;
       options = options ? Object.assign({}, defaultParseOptions, options) : defaultParseOptions;
-      if (isForbiddenKey(name4)) {
+      if (isForbiddenKey(name5)) {
         if (!options.silent) {
-          console.warn("set-cookie-parser: dropping cookie due to name:", name4);
+          console.warn("set-cookie-parser: dropping cookie due to name:", name5);
         }
         return null;
       }
@@ -57637,7 +57637,7 @@ var require_set_cookie = __commonJS({
         }
       }
       var cookie = createNullObj();
-      cookie.name = name4;
+      cookie.name = name5;
       cookie.value = value;
       parts.forEach(function(part) {
         var sides = part.split("=");
@@ -57682,27 +57682,27 @@ var require_set_cookie = __commonJS({
       return cookie;
     }
     function parseNameValuePair(nameValuePairStr) {
-      var name4 = "";
+      var name5 = "";
       var value = "";
       var nameValueArr = nameValuePairStr.split("=");
       if (nameValueArr.length > 1) {
-        name4 = nameValueArr.shift();
+        name5 = nameValueArr.shift();
         value = nameValueArr.join("=");
       } else {
         value = nameValuePairStr;
       }
-      return { name: trimWsp(name4), value: trimWsp(value) };
+      return { name: trimWsp(name5), value: trimWsp(value) };
     }
-    function trimWsp(str2) {
+    function trimWsp(str4) {
       var start = 0;
-      var end = str2.length;
-      while (start < end && isWsp(str2.charCodeAt(start))) {
+      var end = str4.length;
+      while (start < end && isWsp(str4.charCodeAt(start))) {
         start += 1;
       }
-      while (end > start && isWsp(str2.charCodeAt(end - 1))) {
+      while (end > start && isWsp(str4.charCodeAt(end - 1))) {
         end -= 1;
       }
-      return str2.substring(start, end);
+      return str4.substring(start, end);
     }
     function isWsp(code) {
       return code === 32 || code === 9;
@@ -57746,13 +57746,13 @@ var require_set_cookie = __commonJS({
         input2 = input2.map(splitCookiesString).flat();
       }
       if (!options.map) {
-        return input2.map(function(str2) {
-          return parseString(str2, options);
+        return input2.map(function(str4) {
+          return parseString(str4, options);
         }).filter(Boolean);
       } else {
         var cookies = createNullObj();
-        return input2.reduce(function(cookies2, str2) {
-          var cookie = parseString(str2, options);
+        return input2.reduce(function(cookies2, str4) {
+          var cookie = parseString(str4, options);
           if (cookie) {
             cookies2[cookie.name] = cookie;
           }
@@ -58006,11 +58006,11 @@ var require_response = __commonJS({
     }
     function copyHeaders(response) {
       response._lightMyRequest.headers = Object.assign({}, response.getHeaders());
-      ["Date", "Connection", "Transfer-Encoding"].forEach((name4) => {
-        const regex = new RegExp("\\r\\n" + name4 + ": ([^\\r]*)\\r\\n");
+      ["Date", "Connection", "Transfer-Encoding"].forEach((name5) => {
+        const regex = new RegExp("\\r\\n" + name5 + ": ([^\\r]*)\\r\\n");
         const field = response._header?.match(regex);
         if (field) {
-          response._lightMyRequest.headers[name4.toLowerCase()] = field[1];
+          response._lightMyRequest.headers[name5.toLowerCase()] = field[1];
         }
       });
     }
@@ -59131,7 +59131,7 @@ var require_light_my_request = __commonJS({
     };
     Object.getOwnPropertyNames(Promise.prototype).forEach((method) => {
       if (method === "constructor") return;
-      Chain.prototype[method] = function(...args) {
+      Chain.prototype[method] = function(...args2) {
         if (!this._promise) {
           if (this._hasInvoked === true) {
             throw new Error(errorMessage);
@@ -59139,7 +59139,7 @@ var require_light_my_request = __commonJS({
           this._hasInvoked = true;
           this._promise = doInject(this.dispatch, this.option);
         }
-        return this._promise[method](...args);
+        return this._promise[method](...args2);
       };
     });
     function isInjection(obj) {
@@ -59396,8 +59396,8 @@ var require_fastify = __commonJS({
         onClose: null,
         close: null,
         printPlugins: null,
-        hasPlugin: function(name4) {
-          return this[pluginUtils.kRegisteredPlugins].includes(name4) || this[kPluginNameChain].includes(name4);
+        hasPlugin: function(name5) {
+          return this[pluginUtils.kRegisteredPlugins].includes(name5) || this[kPluginNameChain].includes(name5);
         },
         // http server
         listen,
@@ -59654,20 +59654,20 @@ var require_fastify = __commonJS({
       function withTypeProvider() {
         return this;
       }
-      function addHook(name4, fn) {
+      function addHook(name5, fn) {
         throwIfAlreadyStarted('Cannot call "addHook"!');
         if (fn == null) {
-          throw new errorCodes.FST_ERR_HOOK_INVALID_HANDLER(name4, fn);
+          throw new errorCodes.FST_ERR_HOOK_INVALID_HANDLER(name5, fn);
         }
-        if (name4 === "onSend" || name4 === "preSerialization" || name4 === "onError" || name4 === "preParsing") {
+        if (name5 === "onSend" || name5 === "preSerialization" || name5 === "onError" || name5 === "preParsing") {
           if (fn.constructor.name === "AsyncFunction" && fn.length === 4) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
-        } else if (name4 === "onReady" || name4 === "onListen") {
+        } else if (name5 === "onReady" || name5 === "onListen") {
           if (fn.constructor.name === "AsyncFunction" && fn.length !== 0) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
-        } else if (name4 === "onRequestAbort") {
+        } else if (name5 === "onRequestAbort") {
           if (fn.constructor.name === "AsyncFunction" && fn.length !== 1) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
@@ -59676,14 +59676,14 @@ var require_fastify = __commonJS({
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
         }
-        if (name4 === "onClose") {
+        if (name5 === "onClose") {
           this.onClose(fn.bind(this));
-        } else if (name4 === "onReady" || name4 === "onListen" || name4 === "onRoute" || name4 === "preClose") {
-          this[kHooks].add(name4, fn);
+        } else if (name5 === "onReady" || name5 === "onListen" || name5 === "onRoute" || name5 === "preClose") {
+          this[kHooks].add(name5, fn);
         } else {
           this.after((err, done) => {
             try {
-              _addHook.call(this, name4, fn);
+              _addHook.call(this, name5, fn);
               done(err);
             } catch (err2) {
               done(err2);
@@ -59691,9 +59691,9 @@ var require_fastify = __commonJS({
           });
         }
         return this;
-        function _addHook(name5, fn2) {
-          this[kHooks].add(name5, fn2);
-          this[kChildren].forEach((child) => _addHook.call(child, name5, fn2));
+        function _addHook(name6, fn2) {
+          this[kHooks].add(name6, fn2);
+          this[kChildren].forEach((child) => _addHook.call(child, name6, fn2));
         }
       }
       function addSchema(schema) {
@@ -59709,19 +59709,19 @@ var require_fastify = __commonJS({
         }
         fourOhFour.router.lookup(req, res);
       }
-      function onBadUrl(path13, req, res) {
+      function onBadUrl(path14, req, res) {
         if (options.frameworkErrors) {
           const id = getGenReqId(routeEventContext.server, req);
           const childLogger = createChildLogger(routeEventContext, options.logger, req, id);
           const request = new Request(id, null, req, null, childLogger, routeEventContext);
           const reply = new Reply(res, request, childLogger);
           routeEventContext.server[kLogController].incomingRequest(request, reply);
-          return options.frameworkErrors(new FST_ERR_BAD_URL(path13), request, reply);
+          return options.frameworkErrors(new FST_ERR_BAD_URL(path14), request, reply);
         }
         const body2 = JSON.stringify({
           error: "Bad Request",
           code: "FST_ERR_BAD_URL",
-          message: `'${path13}' is not a valid url component`,
+          message: `'${path14}' is not a valid url component`,
           statusCode: 400
         });
         res.writeHead(400, {
@@ -59730,19 +59730,19 @@ var require_fastify = __commonJS({
         });
         res.end(body2);
       }
-      function onMaxParamLength(path13, req, res) {
+      function onMaxParamLength(path14, req, res) {
         if (options.frameworkErrors) {
           const id = getGenReqId(routeEventContext.server, req);
           const childLogger = createChildLogger(routeEventContext, options.logger, req, id);
           const request = new Request(id, null, req, null, childLogger, routeEventContext);
           const reply = new Reply(res, request, childLogger);
           routeEventContext.server[kLogController].incomingRequest(request, reply);
-          return options.frameworkErrors(new FST_ERR_MAX_PARAM_LENGTH(path13), request, reply);
+          return options.frameworkErrors(new FST_ERR_MAX_PARAM_LENGTH(path14), request, reply);
         }
         const body2 = JSON.stringify({
           error: "Bad Request",
           code: "FST_ERR_MAX_PARAM_LENGTH",
-          message: `'${path13}' is exceeding the max param length`,
+          message: `'${path14}' is exceeding the max param length`,
           statusCode: 414
         });
         res.writeHead(414, {
@@ -60000,13 +60000,152 @@ ${body2}`);
 
 // src/index.ts
 import { appendFileSync } from "node:fs";
-import path12 from "node:path";
+import path13 from "node:path";
 import { createInterface } from "node:readline";
 
 // src/backup/backups.ts
-import { copyFileSync, existsSync, mkdirSync, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync as existsSync2, mkdirSync, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import path2 from "node:path";
-import Database from "better-sqlite3";
+
+// src/db/sqlite.ts
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { backup as nodeBackup, DatabaseSync } from "node:sqlite";
+var toBuffer = (v) => v instanceof Uint8Array && !Buffer.isBuffer(v) ? Buffer.from(v.buffer, v.byteOffset, v.byteLength) : v;
+function fixRow(row) {
+  if (!row || typeof row !== "object") return row;
+  const out = {};
+  for (const [k, v] of Object.entries(row)) out[k] = toBuffer(v);
+  return out;
+}
+var args = (params2) => params2.map((p) => Buffer.isBuffer(p) ? new Uint8Array(p.buffer, p.byteOffset, p.byteLength) : p);
+var NodeStatement = class {
+  constructor(st, db, source) {
+    this.st = st;
+    this.db = db;
+    this.source = source;
+    st.setAllowUnknownNamedParameters(true);
+  }
+  st;
+  db;
+  source;
+  plucked = false;
+  ro = null;
+  pluck(on = true) {
+    this.plucked = on;
+    return this;
+  }
+  shape(row) {
+    if (row === void 0) return void 0;
+    if (!this.plucked) return fixRow(row);
+    const first = Object.values(row)[0];
+    return toBuffer(first);
+  }
+  run(...params2) {
+    const r = this.st.run(...args(params2));
+    return { changes: Number(r.changes), lastInsertRowid: r.lastInsertRowid };
+  }
+  get(...params2) {
+    return this.shape(this.st.get(...args(params2)));
+  }
+  all(...params2) {
+    return this.st.all(...args(params2)).map((r) => this.shape(r));
+  }
+  *iterate(...params2) {
+    for (const r of this.st.iterate(...args(params2))) yield this.shape(r);
+  }
+  /** Whether it only reads: SQLite's own plan opens no write transaction and no table for writing. */
+  get readonly() {
+    if (this.ro === null) this.ro = this.db.planReadsOnly(this.source);
+    return this.ro;
+  }
+};
+var NodeSqliteDatabase = class {
+  db;
+  depth = 0;
+  savepoint = 0;
+  name;
+  memory;
+  readonly;
+  constructor(file2, o = {}) {
+    if (o.fileMustExist && file2 !== ":memory:" && !existsSync(file2)) throw new Error(`unable to open database file: ${file2}`);
+    this.db = new DatabaseSync(file2, { readOnly: o.readonly === true });
+    this.name = file2;
+    this.memory = file2 === ":memory:";
+    this.readonly = o.readonly === true;
+  }
+  get open() {
+    return this.db.isOpen;
+  }
+  get inTransaction() {
+    return this.db.isTransaction;
+  }
+  prepare(sql) {
+    return new NodeStatement(this.db.prepare(sql), this, sql);
+  }
+  exec(sql) {
+    this.db.exec(sql);
+    return this;
+  }
+  /** `pragma('x = y')` → rows; `{ simple: true }` → the first column of the first row. */
+  pragma(source, o = {}) {
+    const rows = this.db.prepare(`PRAGMA ${source}`).all().map(fixRow);
+    return o.simple ? rows[0] ? Object.values(rows[0])[0] : void 0 : rows;
+  }
+  /** Like better-sqlite3: a function that runs `fn` in a transaction (a savepoint inside another); `.immediate()` etc. */
+  transaction(fn) {
+    const make = (mode) => (...a) => {
+      if (this.depth > 0) {
+        const sp = `dinepos_sp_${++this.savepoint}`;
+        this.db.exec(`SAVEPOINT ${sp}`);
+        this.depth++;
+        try {
+          const r = fn(...a);
+          this.db.exec(`RELEASE ${sp}`);
+          return r;
+        } catch (e) {
+          this.db.exec(`ROLLBACK TO ${sp}`);
+          this.db.exec(`RELEASE ${sp}`);
+          throw e;
+        } finally {
+          this.depth--;
+        }
+      }
+      this.db.exec(`BEGIN ${mode}`);
+      this.depth = 1;
+      try {
+        const r = fn(...a);
+        this.db.exec("COMMIT");
+        return r;
+      } catch (e) {
+        if (this.db.isTransaction) this.db.exec("ROLLBACK");
+        throw e;
+      } finally {
+        this.depth = 0;
+      }
+    };
+    return Object.assign(make("DEFERRED"), { deferred: make("DEFERRED"), immediate: make("IMMEDIATE"), exclusive: make("EXCLUSIVE") });
+  }
+  /** Online backup into `file` (better-sqlite3's `db.backup(file)`). */
+  async backup(file2) {
+    await nodeBackup(this.db, file2);
+  }
+  close() {
+    if (this.db.isOpen) this.db.close();
+    return this;
+  }
+  /** Used by NodeStatement.readonly. */
+  planReadsOnly(sql) {
+    const plan = this.db.prepare(`EXPLAIN ${sql}`).all();
+    return !plan.some((op) => op.opcode === "OpenWrite" || op.opcode === "Transaction" && Number(op.p2) !== 0);
+  }
+};
+var useNode = process.env.DINEPOS_SQLITE === "node" || process.platform === "android";
+function openSqlite(file2, o = {}) {
+  if (useNode) return new NodeSqliteDatabase(file2, o);
+  const Better = createRequire(import.meta.url)("better-sqlite3");
+  return new Better(file2, o);
+}
 
 // src/db/migrate.ts
 import { createHash } from "node:crypto";
@@ -60054,6 +60193,7 @@ var StartupError = class extends Error {
 // src/db/migrate.ts
 var MIGRATIONS_DIR = fileURLToPath(new URL("./migrations/", import.meta.url));
 var FILE_RE = /^(\d{4})_([a-z0-9][a-z0-9_-]*)\.sql$/;
+var FK_OFF_MARKER = "-- dinepos: foreign-keys-off";
 function checksum(sql) {
   return createHash("sha256").update(sql.replace(/\r\n/g, "\n")).digest("hex");
 }
@@ -60098,15 +60238,26 @@ function migrate(db, migrations = loadMigrations(), now = () => /* @__PURE__ */ 
   const newlyApplied = [];
   for (const m of migrations) {
     if (done.has(m.version)) continue;
-    db.transaction(() => {
-      db.exec(m.sql);
-      db.prepare("INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)").run(
-        m.version,
-        m.name,
-        now().toISOString()
-      );
-      recordChecksums(db, known);
-    }).immediate();
+    const fkOff = m.sql.startsWith(FK_OFF_MARKER);
+    const fkWasOn = fkOff && db.pragma("foreign_keys", { simple: true }) === 1;
+    if (fkWasOn) db.pragma("foreign_keys = OFF");
+    try {
+      db.transaction(() => {
+        db.exec(m.sql);
+        if (fkOff) {
+          const broken = db.prepare("PRAGMA foreign_key_check").all();
+          if (broken.length) throw new StartupError("MIGRATION_FK", `Migration ${m.version} (${m.name}) would leave ${broken.length} broken reference(s); nothing was changed.`);
+        }
+        db.prepare("INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)").run(
+          m.version,
+          m.name,
+          now().toISOString()
+        );
+        recordChecksums(db, known);
+      }).immediate();
+    } finally {
+      if (fkWasOn) db.pragma("foreign_keys = ON");
+    }
     newlyApplied.push(m.version);
   }
   return { applied: newlyApplied, schemaVersion: migrations.length };
@@ -60114,8 +60265,8 @@ function migrate(db, migrations = loadMigrations(), now = () => /* @__PURE__ */ 
 function schemaVersion(db) {
   return maxVersion(appliedVersions(db));
 }
-function tableExists(db, name4) {
-  return db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name4) !== void 0;
+function tableExists(db, name5) {
+  return db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name5) !== void 0;
 }
 function appliedVersions(db) {
   if (!tableExists(db, "schema_migrations")) return [];
@@ -60149,7 +60300,7 @@ function removeSidecars(file2) {
 function verifyBackup(file2) {
   let db;
   try {
-    db = new Database(file2, { readonly: true, fileMustExist: true });
+    db = openSqlite(file2, { readonly: true, fileMustExist: true });
     const check2 = db.pragma("quick_check");
     const problems = check2.map((r) => r.quick_check).filter((m) => m !== "ok");
     const version2 = db.prepare("SELECT max(version) FROM schema_migrations").pluck().get() ?? 0;
@@ -60165,8 +60316,8 @@ function verifyBackup(file2) {
 }
 async function runBackup(db, dir, kind, now) {
   mkdirSync(dir, { recursive: true });
-  const name4 = `${kind}-${stamp(now)}.db`;
-  const file2 = path2.join(dir, name4);
+  const name5 = `${kind}-${stamp(now)}.db`;
+  const file2 = path2.join(dir, name5);
   const tmp = `${file2}.tmp`;
   await db.backup(tmp);
   const v = verifyBackup(tmp);
@@ -60175,7 +60326,7 @@ async function runBackup(db, dir, kind, now) {
     throw new Error(`backup failed its check: ${v.problems.join("; ")}`);
   }
   renameSync(tmp, file2);
-  return { file: name4, kind, at: now.toISOString(), bytes: statSync(file2).size };
+  return { file: name5, kind, at: now.toISOString(), bytes: statSync(file2).size };
 }
 function listBackups(dir) {
   let names;
@@ -60213,7 +60364,7 @@ function pruneBackups(dir, now) {
   return removed;
 }
 function copyToFolder(dir, file2, chosen, now) {
-  if (!existsSync(chosen)) throw new Error(`the folder ${chosen} is not available (is the USB drive plugged in?)`);
+  if (!existsSync2(chosen)) throw new Error(`the folder ${chosen} is not available (is the USB drive plugged in?)`);
   const dest = path2.join(chosen, COPY_FOLDER);
   mkdirSync(dest, { recursive: true });
   const tmp = path2.join(dest, `${file2}.tmp`);
@@ -60230,7 +60381,7 @@ function copyToFolder(dir, file2, chosen, now) {
 function stageRestore(dataDir, backupDir, file2, by, now) {
   if (!BACKUP_FILE.test(file2)) throw new Error("not a backup file name");
   const full = path2.join(backupDir, file2);
-  if (!existsSync(full)) throw new Error("that backup does not exist");
+  if (!existsSync2(full)) throw new Error("that backup does not exist");
   const v = verifyBackup(full);
   if (!v.ok) throw new Error(`that backup cannot be used: ${v.problems.join("; ")}`);
   const pending = { file: file2, requestedAt: now.toISOString(), requestedBy: by };
@@ -60239,7 +60390,7 @@ function stageRestore(dataDir, backupDir, file2, by, now) {
 }
 function applyPendingRestore(dataDir, dbFile, now) {
   const marker = path2.join(dataDir, PENDING_RESTORE);
-  if (!existsSync(marker)) return null;
+  if (!existsSync2(marker)) return null;
   const pending = JSON.parse(readFileSync2(marker, "utf8"));
   const backup = path2.join(dataDir, "backups", pending.file);
   const target2 = path2.join(dataDir, dbFile);
@@ -60251,7 +60402,7 @@ function applyPendingRestore(dataDir, dbFile, now) {
     if (!v.ok) throw new Error(`the backup failed its check: ${v.problems.join("; ")}`);
     mkdirSync(aside, { recursive: true });
     for (const suffix of ["", "-wal", "-shm"]) {
-      if (existsSync(target2 + suffix)) {
+      if (existsSync2(target2 + suffix)) {
         renameSync(target2 + suffix, path2.join(aside, dbFile + suffix));
         moved.push(suffix);
       }
@@ -60326,32 +60477,32 @@ function stable(v) {
   }
   return JSON.stringify(v);
 }
-function parseManifest(text2) {
+function parseManifest(text3) {
   let raw;
   try {
-    raw = JSON.parse(text2);
+    raw = JSON.parse(text3);
   } catch {
     throw new Error("manifest.json is not valid JSON.");
   }
   const m = raw;
-  const str2 = (k) => {
+  const str4 = (k) => {
     const v = m[k];
     return typeof v === "string" && v.length > 0;
   };
   if (!m || typeof m !== "object") throw new Error("manifest.json is empty.");
-  if (!str2("id") || !ADDON_ID.test(m.id)) throw new Error("The add-on id must be 2-20 lower-case letters or digits.");
-  if (!str2("name") || m.name.length > 60) throw new Error("The add-on needs a name (at most 60 characters).");
-  if (!str2("version") || !VERSION.test(m.version)) throw new Error("The add-on version must look like 1.2.3.");
-  if (!str2("minPosVersion") || !VERSION.test(m.minPosVersion)) throw new Error("minPosVersion must look like 0.1.0.");
-  if (!str2("commandPrefix") || !ADDON_PREFIX.test(m.commandPrefix)) throw new Error("commandPrefix must be a name such as TableQr.");
-  if (!str2("keyId")) throw new Error("The add-on does not say which key signed it.");
-  if (!str2("signature")) throw new Error("The add-on is not signed.");
+  if (!str4("id") || !ADDON_ID.test(m.id)) throw new Error("The add-on id must be 2-20 lower-case letters or digits.");
+  if (!str4("name") || m.name.length > 60) throw new Error("The add-on needs a name (at most 60 characters).");
+  if (!str4("version") || !VERSION.test(m.version)) throw new Error("The add-on version must look like 1.2.3.");
+  if (!str4("minPosVersion") || !VERSION.test(m.minPosVersion)) throw new Error("minPosVersion must look like 0.1.0.");
+  if (!str4("commandPrefix") || !ADDON_PREFIX.test(m.commandPrefix)) throw new Error("commandPrefix must be a name such as TableQr.");
+  if (!str4("keyId")) throw new Error("The add-on does not say which key signed it.");
+  if (!str4("signature")) throw new Error("The add-on is not signed.");
   if (m.description !== void 0 && (typeof m.description !== "string" || m.description.length > 300)) throw new Error("The description is too long.");
   if (m.rights !== void 0 && (!Array.isArray(m.rights) || !m.rights.every((r) => typeof r === "string" && isRight(r)))) throw new Error("The add-on asks for a right DinePOS does not have.");
   if (!m.files || typeof m.files !== "object" || Array.isArray(m.files)) throw new Error("The add-on lists no files.");
-  for (const [name4, sha] of Object.entries(m.files)) {
-    if (!FILE.test(name4) || name4.split("/").some((p) => p === ".." || p === ".") || name4 === "manifest.json") throw new Error(`Bad file name in the add-on: ${name4}`);
-    if (typeof sha !== "string" || !SHA.test(sha)) throw new Error(`Bad fingerprint for ${name4}.`);
+  for (const [name5, sha] of Object.entries(m.files)) {
+    if (!FILE.test(name5) || name5.split("/").some((p) => p === ".." || p === ".") || name5 === "manifest.json") throw new Error(`Bad file name in the add-on: ${name5}`);
+    if (typeof sha !== "string" || !SHA.test(sha)) throw new Error(`Bad fingerprint for ${name5}.`);
   }
   if (!m.files["backend.cjs"]) throw new Error("The add-on has no backend.cjs.");
   return m;
@@ -60368,16 +60519,16 @@ function compareVersions(a, b) {
 
 // ../../packages/shared/src/money.ts
 var BP_DENOMINATOR = 1e4;
-function assertInt(n2, label = "value") {
-  if (!Number.isSafeInteger(n2)) throw new RangeError(`${label} must be a safe integer, got ${String(n2)}`);
+function assertInt(n2, label2 = "value") {
+  if (!Number.isSafeInteger(n2)) throw new RangeError(`${label2} must be a safe integer, got ${String(n2)}`);
 }
-function assertNonNegative(n2, label = "value") {
-  assertInt(n2, label);
-  if (n2 < 0) throw new RangeError(`${label} must not be negative, got ${n2}`);
+function assertNonNegative(n2, label2 = "value") {
+  assertInt(n2, label2);
+  if (n2 < 0) throw new RangeError(`${label2} must not be negative, got ${n2}`);
 }
-function toSafe(b, label) {
+function toSafe(b, label2) {
   const n2 = Number(b);
-  if (!Number.isSafeInteger(n2) || BigInt(n2) !== b) throw new RangeError(`${label} overflows a safe integer`);
+  if (!Number.isSafeInteger(n2) || BigInt(n2) !== b) throw new RangeError(`${label2} overflows a safe integer`);
   return n2;
 }
 function roundBig(num2, den) {
@@ -60451,11 +60602,11 @@ function roundOff(amountPaise, step, tie = "up") {
 function formatINR(paise4, symbol2 = "\u20B9") {
   assertInt(paise4, "paise");
   const abs = Math.abs(paise4);
-  let rupees = String(Math.floor(abs / 100));
-  if (rupees.length > 3) {
-    rupees = `${rupees.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",")},${rupees.slice(-3)}`;
+  let rupees2 = String(Math.floor(abs / 100));
+  if (rupees2.length > 3) {
+    rupees2 = `${rupees2.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",")},${rupees2.slice(-3)}`;
   }
-  return `${paise4 < 0 ? "-" : ""}${symbol2}${rupees}.${String(abs % 100).padStart(2, "0")}`;
+  return `${paise4 < 0 ? "-" : ""}${symbol2}${rupees2}.${String(abs % 100).padStart(2, "0")}`;
 }
 
 // ../../packages/shared/src/tax.ts
@@ -60509,7 +60660,7 @@ function calculateBill(lines, opts = {}) {
   const discount = resolveDiscount(opts.discount, subtotal);
   const lineDiscounts = discount === 0 ? amounts.map(() => 0) : allocateLargestRemainder(discount, amounts);
   const nets = amounts.map((a, i) => a - lineDiscounts[i]);
-  const foodTax = nets.map((net2, i) => lineTax(net2, lines[i].taxRateBp, mode));
+  const foodTax = nets.map((net4, i) => lineTax(net4, lines[i].taxRateBp, mode));
   const scRate = opts.serviceChargeBp ?? 0;
   assertNonNegative(scRate, "serviceChargeBp");
   const scBase = foodTax.map((t) => t.taxable);
@@ -61377,10 +61528,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path13) {
-  if (!path13)
+function getElementAtPath(obj, path14) {
+  if (!path14)
     return obj;
-  return path13.reduce((acc, key) => acc?.[key], obj);
+  return path14.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -61395,14 +61546,14 @@ function promiseAllObject(promisesObj) {
 }
 function randomString(length = 10) {
   const chars = "abcdefghijklmnopqrstuvwxyz";
-  let str2 = "";
+  let str4 = "";
   for (let i = 0; i < length; i++) {
-    str2 += chars[Math.floor(Math.random() * chars.length)];
+    str4 += chars[Math.floor(Math.random() * chars.length)];
   }
-  return str2;
+  return str4;
 }
-function esc(str2) {
-  return JSON.stringify(str2);
+function esc(str4) {
+  return JSON.stringify(str4);
 }
 function slugify(input2) {
   return input2.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -61516,8 +61667,8 @@ var primitiveTypes = /* @__PURE__ */ new Set([
   "symbol",
   "undefined"
 ]);
-function escapeRegex(str2) {
-  return str2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegex(str4) {
+  return str4.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function clone(inst, def, params2) {
   const cl = new inst._zod.constr(def ?? inst._zod.def);
@@ -61679,12 +61830,12 @@ function merge(a, b) {
   });
   return clone(a, def);
 }
-function partial(Class2, schema, mask, name4 = "partial") {
+function partial(Class2, schema, mask, name5 = "partial") {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    throw new Error(`.${name4}() cannot be used on object schemas containing refinements`);
+    throw new Error(`.${name5}() cannot be used on object schemas containing refinements`);
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
@@ -61720,11 +61871,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path13, issues) {
+function prefixIssues(path14, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path13);
+    iss.path.unshift(path14);
     return iss;
   });
 }
@@ -61783,13 +61934,13 @@ function getSizableOrigin(input2) {
   return "unknown";
 }
 var highSurrogate = /[\uD800-\uDBFF]/;
-function codePointLength(str2) {
-  const units = str2.length;
-  if (!highSurrogate.test(str2))
+function codePointLength(str4) {
+  const units = str4.length;
+  if (!highSurrogate.test(str4))
     return units;
   let count = units;
   for (let i = 0; i < units - 1; i++) {
-    if ((str2.charCodeAt(i) & 64512) === 55296 && (str2.charCodeAt(i + 1) & 64512) === 56320) {
+    if ((str4.charCodeAt(i) & 64512) === 55296 && (str4.charCodeAt(i + 1) & 64512) === 56320) {
       count--;
       i++;
     }
@@ -61824,8 +61975,8 @@ function parsedType(data) {
   }
   return t;
 }
-function issue(...args) {
-  const [iss, input2, inst] = args;
+function issue(...args2) {
+  const [iss, input2, inst] = args2;
   if (typeof iss === "string") {
     return {
       message: iss,
@@ -62024,7 +62175,7 @@ function newError(Definition) {
   return new Definition();
 }
 // @__NO_SIDE_EFFECTS__
-function $constructor(name4, initializer3, proto, params2) {
+function $constructor(name5, initializer3, proto, params2) {
   const zodProto = {};
   function Internals(def) {
     this.def = def;
@@ -62042,10 +62193,10 @@ function $constructor(name4, initializer3, proto, params2) {
       } finally {
         _zodDesc.value = void 0;
       }
-    } else if (inst._zod.traits.has(name4)) {
+    } else if (inst._zod.traits.has(name5)) {
       return;
     }
-    inst._zod.traits.add(name4);
+    inst._zod.traits.add(name5);
     initializer3(inst, def);
     if (initialized) {
       const own2 = Object.getPrototypeOf(inst);
@@ -62071,7 +62222,7 @@ function $constructor(name4, initializer3, proto, params2) {
   const Parent = params2?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name4 });
+  Object.defineProperty(Definition, "name", { value: name5 });
   function _(def) {
     const inst = params2?.Parent ? newError(Definition) : this;
     init(inst, def);
@@ -62092,10 +62243,10 @@ function $constructor(name4, initializer3, proto, params2) {
     value: (inst) => {
       if (params2?.Parent && inst instanceof params2.Parent)
         return true;
-      return inst?._zod?.traits?.has(name4);
+      return inst?._zod?.traits?.has(name5);
     }
   });
-  Object.defineProperty(_, "name", { value: name4 });
+  Object.defineProperty(_, "name", { value: name5 });
   return _;
 }
 var $brand = /* @__PURE__ */ Symbol("zod_brand");
@@ -62105,8 +62256,8 @@ var $ZodAsyncError = class extends Error {
   }
 };
 var $ZodEncodeError = class extends Error {
-  constructor(name4) {
-    super(`Encountered unidirectional transform during encode: ${name4}`);
+  constructor(name5) {
+    super(`Encountered unidirectional transform during encode: ${name5}`);
     this.name = "ZodEncodeError";
   }
 };
@@ -62186,16 +62337,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path13 = []) => {
+  const processError = (error63, path14 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path13, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path14, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else {
-        const fullpath = [...path13, ...issue2.path];
+        const fullpath = [...path14, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -62234,17 +62385,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path13 = []) => {
+  const processError = (error63, path14 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path13, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path14, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else {
-        const fullpath = [...path13, ...issue2.path];
+        const fullpath = [...path14, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -62283,8 +62434,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path13 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path13) {
+  const path14 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path14) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -62590,20 +62741,20 @@ function anchor(source) {
   return new RegExp(`^${source}$`);
 }
 var date = /* @__PURE__ */ anchor(dateSource);
-function timeSource(args) {
-  const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
-  const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm}` : args.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args.precision}}` : args.seconds ? `${hhmm}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
+function timeSource(args2) {
+  const hhmm2 = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
+  const regex = typeof args2.precision === "number" ? args2.precision === -1 ? `${hhmm2}` : args2.precision === 0 ? `${hhmm2}:[0-5]\\d` : `${hhmm2}:[0-5]\\d\\.\\d{${args2.precision}}` : args2.seconds ? `${hhmm2}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm2}(?::[0-5]\\d(?:\\.\\d+)?)?`;
   return regex;
 }
-function time(args) {
-  return new RegExp(`^${timeSource(args)}$`);
+function time(args2) {
+  return new RegExp(`^${timeSource(args2)}$`);
 }
-function datetime(args) {
+function datetime(args2) {
   const opts = ["Z"];
-  if (args.offset)
+  if (args2.offset)
     opts.push(`([+-](?:[01]\\d|2[0-3]):[0-5]\\d)`);
-  const qualified = `${timeSource({ precision: args.precision, seconds: true })}(?:${opts.join("|")})`;
-  const timeRegex = args.local ? `${qualified}|${timeSource({ precision: args.precision })}` : qualified;
+  const qualified = `${timeSource({ precision: args2.precision, seconds: true })}(?:${opts.join("|")})`;
+  const timeRegex = args2.local ? `${qualified}|${timeSource({ precision: args2.precision })}` : qualified;
   return new RegExp(`^${dateSource}T(?:${timeRegex})$`);
 }
 var anyString = /^[\s\S]{0,}$/;
@@ -63120,10 +63271,10 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
 
 // ../../node_modules/zod/v4/core/doc.js
 var Doc = class {
-  constructor(args = [], closed = {}) {
+  constructor(args2 = [], closed = {}) {
     this.content = [];
     this.indent = 0;
-    this.args = args;
+    this.args = args2;
     this.closed = closed;
   }
   // the compiler catches a child's throw and keeps writing into this doc, so the indent has to unwind with it
@@ -65482,8 +65633,8 @@ var $ZodFunction = /* @__PURE__ */ $constructor("$ZodFunction", (inst, def) => {
     if (typeof func !== "function") {
       throw new Error("implement() must be called with a function");
     }
-    return Object.defineProperty(function(...args) {
-      const parsedArgs = inst._def.input ? parse(inst._def.input, args) : args;
+    return Object.defineProperty(function(...args2) {
+      const parsedArgs = inst._def.input ? parse(inst._def.input, args2) : args2;
       const result = Reflect.apply(func, this, parsedArgs);
       if (inst._def.output) {
         return parse(inst._def.output, result);
@@ -65495,8 +65646,8 @@ var $ZodFunction = /* @__PURE__ */ $constructor("$ZodFunction", (inst, def) => {
     if (typeof func !== "function") {
       throw new Error("implementAsync() must be called with a function");
     }
-    return Object.defineProperty(async function(...args) {
-      const parsedArgs = inst._def.input ? await parseAsync(inst._def.input, args) : args;
+    return Object.defineProperty(async function(...args2) {
+      const parsedArgs = inst._def.input ? await parseAsync(inst._def.input, args2) : args2;
       const result = await Reflect.apply(func, this, parsedArgs);
       if (inst._def.output) {
         return await parseAsync(inst._def.output, result);
@@ -65522,22 +65673,22 @@ var $ZodFunction = /* @__PURE__ */ $constructor("$ZodFunction", (inst, def) => {
     }
     return payload;
   };
-  inst.input = (...args) => {
+  inst.input = (...args2) => {
     const F = inst.constructor;
-    if (Array.isArray(args[0])) {
+    if (Array.isArray(args2[0])) {
       return new F({
         type: "function",
         input: new $ZodTuple({
           type: "tuple",
-          items: args[0],
-          rest: args[1]
+          items: args2[0],
+          rest: args2[1]
         }),
         output: inst._def.output
       });
     }
     return new F({
       type: "function",
-      input: args[0],
+      input: args2[0],
       output: inst._def.output
     });
   };
@@ -69910,8 +70061,8 @@ function ko_default() {
 }
 
 // ../../node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text2) => {
-  return text2.charAt(0).toUpperCase() + text2.slice(1);
+var capitalizeFirstCharacter = (text3) => {
+  return text3.charAt(0).toUpperCase() + text3.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -73633,13 +73784,13 @@ ${code}
   return fn;
 }
 function addConstant(ctx, value) {
-  for (const [name5, v] of ctx.constants) {
+  for (const [name6, v] of ctx.constants) {
     if (v === value)
-      return name5;
+      return name6;
   }
-  const name4 = `c${ctx.constantCounter++}`;
-  ctx.constants.set(name4, value);
-  return name4;
+  const name5 = `c${ctx.constantCounter++}`;
+  ctx.constants.set(name5, value);
+  return name5;
 }
 function addUserConstant(ctx, fn) {
   ctx.definite = false;
@@ -73781,9 +73932,9 @@ function codePointLengthVar(doc, ctx, accessor, inDoubt) {
   doc.write(`const ${v} = typeof ${accessor} === "string" && ${inDoubt} ? ${cpLen}(${accessor}) : ${accessor}.length;`);
   return v;
 }
-function numericOperand(value, label) {
+function numericOperand(value, label2) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new ZodCompileUnsupportedError(`${label} bound of type ${typeof value}`);
+    throw new ZodCompileUnsupportedError(`${label2} bound of type ${typeof value}`);
   }
   return `${value}`;
 }
@@ -73964,45 +74115,45 @@ var PATTERN_IS_COMPLETE = /* @__PURE__ */ new Set([
   "xid"
 ]);
 function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
-  const fmt = def.format;
-  if (fmt === "base64") {
+  const fmt2 = def.format;
+  if (fmt2 === "base64") {
     const validator = addConstant(ctx, isValidBase64);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "base64url") {
+  if (fmt2 === "base64url") {
     const validator = addConstant(ctx, isValidBase64URL);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "jwt") {
+  if (fmt2 === "jwt") {
     const validator = addConstant(ctx, isValidJWT);
     const alg = addConstant(ctx, def.alg ?? null);
     doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "ipv6") {
+  if (fmt2 === "ipv6") {
     const validator = addConstant(ctx, isValidIPv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "cidrv6") {
+  if (fmt2 === "cidrv6") {
     const validator = addConstant(ctx, isValidCIDRv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "credit_card") {
+  if (fmt2 === "credit_card") {
     const validator = addConstant(ctx, isValidCreditCard);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "iban") {
+  if (fmt2 === "iban") {
     const validator = addConstant(ctx, isValidIBAN);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
-  if (fmt === "url" || fmt === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
+  if (fmt2 === "url" || fmt2 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
     const parseConst = addConstant(ctx, validateURL);
     const defConst = addConstant(ctx, def);
     const trimVar = newVar(ctx);
@@ -74028,12 +74179,12 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
   const customFn = def.fn;
   if (customFn) {
     if (isAsyncFunction(customFn))
-      throw new ZodCompileUnsupportedError(`async string format ${fmt}`);
+      throw new ZodCompileUnsupportedError(`async string format ${fmt2}`);
     const fnConst = addConstant(ctx, customFn);
     doc.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (PATTERN_IS_COMPLETE.has(fmt) && def.pattern) {
+  if (PATTERN_IS_COMPLETE.has(fmt2) && def.pattern) {
     const patternConst = addConstant(ctx, def.pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
@@ -77900,11 +78051,11 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
     globalRegistry.add(cl, { description });
     return cl;
   },
-  meta(...args) {
-    if (args.length === 0)
+  meta(...args2) {
+    if (args2.length === 0)
       return globalRegistry.get(this);
     const cl = this.clone();
-    globalRegistry.add(cl, args[0]);
+    globalRegistry.add(cl, args2[0]);
     return cl;
   },
   isOptional() {
@@ -77913,8 +78064,8 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   isNullable() {
     return this.safeParse(null).success;
   },
-  apply(fn, ...args) {
-    return args.length === 0 ? fn(this) : fn(this, ...args);
+  apply(fn, ...args2) {
+    return args2.length === 0 ? fn(this) : fn(this, ...args2);
   },
   // Overrides core's `~standard` to add `jsonSchema`. Must stay a prototype entry: redefining it per instance demotes instances to dictionary mode.
   get "~standard"() {
@@ -78002,29 +78153,29 @@ var _ZodString = /* @__PURE__ */ $constructor(
     minLength: (inst) => aggregateChecks(inst).minimum ?? null,
     maxLength: (inst) => aggregateChecks(inst).maximum ?? null
   }, {
-    regex(...args) {
-      return this.check(_regex(...args));
+    regex(...args2) {
+      return this.check(_regex(...args2));
     },
-    includes(...args) {
-      return this.check(_includes(...args));
+    includes(...args2) {
+      return this.check(_includes(...args2));
     },
-    startsWith(...args) {
-      return this.check(_startsWith(...args));
+    startsWith(...args2) {
+      return this.check(_startsWith(...args2));
     },
-    endsWith(...args) {
-      return this.check(_endsWith(...args));
+    endsWith(...args2) {
+      return this.check(_endsWith(...args2));
     },
-    min(...args) {
-      return this.check(_minLength(...args));
+    min(...args2) {
+      return this.check(_minLength(...args2));
     },
-    max(...args) {
-      return this.check(_maxLength(...args));
+    max(...args2) {
+      return this.check(_maxLength(...args2));
     },
-    length(...args) {
-      return this.check(_length(...args));
+    length(...args2) {
+      return this.check(_length(...args2));
     },
-    nonempty(...args) {
-      return this.check(_minLength(1, ...args));
+    nonempty(...args2) {
+      return this.check(_minLength(1, ...args2));
     },
     lowercase(params2) {
       return this.check(_lowercase(params2));
@@ -78035,8 +78186,8 @@ var _ZodString = /* @__PURE__ */ $constructor(
     trim() {
       return this.check(_trim());
     },
-    normalize(...args) {
-      return this.check(_normalize(...args));
+    normalize(...args2) {
+      return this.check(_normalize(...args2));
     },
     toLowerCase() {
       return this.check(_toLowerCase());
@@ -78658,14 +78809,14 @@ var ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
   omit(mask) {
     return util_exports.omit(this, mask);
   },
-  partial(...args) {
-    return util_exports.partial(ZodOptional, this, args[0]);
+  partial(...args2) {
+    return util_exports.partial(ZodOptional, this, args2[0]);
   },
-  exactPartial(...args) {
-    return util_exports.partial(ZodExactOptional, this, args[0], "exactPartial");
+  exactPartial(...args2) {
+    return util_exports.partial(ZodExactOptional, this, args2[0], "exactPartial");
   },
-  required(...args) {
-    return util_exports.required(ZodNonOptional, this, args[0]);
+  required(...args2) {
+    return util_exports.required(ZodNonOptional, this, args2[0]);
   }
 });
 function object(shape, params2) {
@@ -78825,10 +78976,10 @@ var ZodMap = /* @__PURE__ */ $constructor("ZodMap", (inst, def) => {
   inst._zod.processJSONSchema = (ctx, json3, params2) => mapProcessor(inst, ctx, json3, params2);
   inst.keyType = def.keyType;
   inst.valueType = def.valueType;
-  inst.min = (...args) => inst.check(_minSize(...args));
+  inst.min = (...args2) => inst.check(_minSize(...args2));
   inst.nonempty = (params2) => inst.check(_minSize(1, params2));
-  inst.max = (...args) => inst.check(_maxSize(...args));
-  inst.size = (...args) => inst.check(_size(...args));
+  inst.max = (...args2) => inst.check(_maxSize(...args2));
+  inst.size = (...args2) => inst.check(_size(...args2));
 });
 function map(keyType, valueType, params2) {
   return new ZodMap({
@@ -78843,10 +78994,10 @@ var ZodSet = /* @__PURE__ */ $constructor("ZodSet", (inst, def) => {
   $ZodSet.init(inst, def);
   ZodType.init(inst, def);
   inst._zod.processJSONSchema = (ctx, json3, params2) => setProcessor(inst, ctx, json3, params2);
-  inst.min = (...args) => inst.check(_minSize(...args));
+  inst.min = (...args2) => inst.check(_minSize(...args2));
   inst.nonempty = (params2) => inst.check(_minSize(1, params2));
-  inst.max = (...args) => inst.check(_maxSize(...args));
-  inst.size = (...args) => inst.check(_size(...args));
+  inst.max = (...args2) => inst.check(_maxSize(...args2));
+  inst.size = (...args2) => inst.check(_size(...args2));
 });
 function set(valueType, params2) {
   return new ZodSet({
@@ -79252,11 +79403,11 @@ function _instanceof(cls, params2 = {}) {
   };
   return inst;
 }
-var stringbool = (...args) => _stringbool({
+var stringbool = (...args2) => _stringbool({
   Codec: ZodCodec,
   Boolean: ZodBoolean,
   String: ZodString
-}, ...args);
+}, ...args2);
 function json(params2) {
   const jsonSchema = lazy(() => {
     return union([string2(params2), number2(), boolean2(), _null3(), array(jsonSchema), record(string2(), jsonSchema)]);
@@ -79422,13 +79573,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path13 = ref.slice(1).split("/").filter(Boolean);
-  if (path13.length === 0) {
+  const path14 = ref.slice(1).split("/").filter(Boolean);
+  if (path14.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path13[0] === defsKey) {
-    const key = path13[1] === void 0 ? void 0 : decodeJSONPointerSegment(path13[1]);
+  if (path14[0] === defsKey) {
+    const key = path14[1] === void 0 ? void 0 : decodeJSONPointerSegment(path14[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -80298,7 +80449,12 @@ var billDisplaySchema = external_exports.object({
   /** "on <taxable amount>" after each GST line (80 mm). */
   showTaxableAmount: external_exports.boolean().default(true),
   /** "Items 5 · Qty 9" above the subtotal. */
-  showItemCount: external_exports.boolean().default(false)
+  showItemCount: external_exports.boolean().default(false),
+  /**
+   * A "Get this bill on WhatsApp" QR at the bottom (needs the PosiNext Cloud link, Settings › Online orders). The
+   * guest scans it and sends the message it opens; PosiNext Cloud answers with the bill as a PDF (free for the outlet).
+   */
+  whatsappQr: external_exports.boolean().default(false)
 }).strict();
 var DEFAULT_BILL_DISPLAY = billDisplaySchema.parse({});
 var LOGO_MAX_WIDTH = 384;
@@ -80340,8 +80496,8 @@ var billLogoSchema = external_exports.object({
 // ../../packages/shared/src/discovery.ts
 var DISCOVERY_PROBE = "DINEPOS-DISCOVER 1";
 var DISCOVERY_MAX_PROBE_BYTES = 64;
-function isDiscoveryProbe(text2) {
-  return text2.length <= DISCOVERY_MAX_PROBE_BYTES && text2.trim() === DISCOVERY_PROBE;
+function isDiscoveryProbe(text3) {
+  return text3.length <= DISCOVERY_MAX_PROBE_BYTES && text3.trim() === DISCOVERY_PROBE;
 }
 function encodeDiscoveryReply(r) {
   const reply = { service: "dinepos-server", v: 1, ...r };
@@ -80351,8 +80507,8 @@ function isDnsLabel(s) {
   return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(s);
 }
 function localNameUrl(hostname7, port) {
-  const label = hostname7.trim().toLowerCase();
-  return isDnsLabel(label) ? `http://${label}.local:${port}` : null;
+  const label2 = hostname7.trim().toLowerCase();
+  return isDnsLabel(label2) ? `http://${label2}.local:${port}` : null;
 }
 
 // ../../packages/shared/src/gstin.ts
@@ -80438,11 +80594,11 @@ function detectRoot() {
   return null;
 }
 function encodeRandom(len, prng) {
-  let str2 = "";
+  let str4 = "";
   for (; len > 0; len--) {
-    str2 = randomChar(prng) + str2;
+    str4 = randomChar(prng) + str4;
   }
-  return str2;
+  return str4;
 }
 function encodeTime(now, len = TIME_LEN) {
   if (isNaN(now)) {
@@ -80454,13 +80610,13 @@ function encodeTime(now, len = TIME_LEN) {
   } else if (Number.isInteger(now) === false) {
     throw new ULIDError(ULIDErrorCode.EncodeTimeValueMalformed, `Time must be an integer: ${now}`);
   }
-  let mod, str2 = "";
+  let mod, str4 = "";
   for (let currentLen = len; currentLen > 0; currentLen--) {
     mod = now % ENCODING_LEN;
-    str2 = ENCODING.charAt(mod) + str2;
+    str4 = ENCODING.charAt(mod) + str4;
     now = (now - mod) / ENCODING_LEN;
   }
-  return str2;
+  return str4;
 }
 function inWebWorker() {
   return typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
@@ -80476,6 +80632,9 @@ var ULID_RE = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 function newId() {
   return ulid3();
 }
+
+// ../../packages/shared/src/menu-channels.ts
+var MENU_CHANNELS = ["pos", "website", "app", "swiggy", "zomato"];
 
 // ../../packages/shared/src/schemas/envelope.ts
 var ulidSchema = external_exports.string().regex(ULID_RE, "must be a ULID");
@@ -80514,7 +80673,7 @@ var importMenuSchema = external_exports.object({
   importId: ulidSchema,
   items: external_exports.array(importMenuItemSchema).min(1).max(MENU_CSV_MAX_ROWS)
 }).strict();
-var categoryKey = (name4) => name4.trim().replace(/\s+/g, " ").toLowerCase();
+var categoryKey = (name5) => name5.trim().replace(/\s+/g, " ").toLowerCase();
 
 // ../../packages/shared/src/menu-photo.ts
 var MENU_PHOTO_MAX_BYTES = 6e5;
@@ -80525,6 +80684,64 @@ var setItemImageSchema = external_exports.object({
   dataBase64: external_exports.string().min(16).max(Math.ceil(MENU_PHOTO_MAX_BYTES / 3) * 4 + 4).regex(/^[A-Za-z0-9+/]+={0,2}$/)
 }).strict();
 var removeItemImageSchema = external_exports.object({ itemId: ulidSchema }).strict();
+
+// ../../packages/shared/src/menu-times.ts
+var hhmm = external_exports.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "a time like 07:30");
+var menuTimeWindowSchema = external_exports.object({
+  days: external_exports.array(external_exports.number().int().min(0).max(6)).min(1).max(7),
+  from: hhmm,
+  to: hhmm
+}).strict().refine((w) => w.from !== w.to, { message: "from and to cannot be the same time", path: ["to"] }).transform((w) => ({ ...w, days: [...new Set(w.days)].sort((a, b) => a - b) }));
+var menuTimesSchema = external_exports.array(menuTimeWindowSchema).min(1).max(6).nullable();
+var WEEKDAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+var fmt = /* @__PURE__ */ new Map();
+function localWeekMinute(at, timeZone) {
+  let f = fmt.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    fmt.set(timeZone, f);
+  }
+  const parts = Object.fromEntries(f.formatToParts(at).map((p) => [p.type, p.value]));
+  return { day: WEEKDAY[parts.weekday], minute: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+var toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+function withinMenuTimes(times, at, timeZone) {
+  if (!times || times.length === 0) return true;
+  const { day: day2, minute } = localWeekMinute(at, timeZone);
+  const yesterday = (day2 + 6) % 7;
+  return times.some((w) => {
+    const from = toMin(w.from);
+    const to = toMin(w.to);
+    if (from < to) return w.days.includes(day2) && minute >= from && minute < to;
+    return w.days.includes(day2) && minute >= from || w.days.includes(yesterday) && minute < to;
+  });
+}
+function itemTimes(item, categories2) {
+  const out = [];
+  if (item.times) out.push(item.times);
+  const byId = new Map(categories2.map((c) => [c.id, c]));
+  const seen = /* @__PURE__ */ new Set();
+  for (let c = byId.get(item.categoryId); c && !seen.has(c.id); c = c.parentId ? byId.get(c.parentId) : void 0) {
+    seen.add(c.id);
+    if (c.times) out.push(c.times);
+  }
+  return out;
+}
+function itemOnTime(item, categories2, at, timeZone) {
+  return itemTimes(item, categories2).every((t) => withinMenuTimes(t, at, timeZone));
+}
+var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function daysLabel(days) {
+  const d = [...new Set(days)].sort((a, b) => a - b);
+  if (d.length === 7) return "Every day";
+  const runStart = d.length >= 3 && d.every((v, i) => i === 0 || v === d[i - 1] + 1);
+  if (runStart) return `${DAY_SHORT[d[0]]}\u2013${DAY_SHORT[d[d.length - 1]]}`;
+  return d.map((v) => DAY_SHORT[v]).join(", ");
+}
+function menuTimesLabel(times) {
+  if (!times || times.length === 0) return "";
+  return times.map((w) => `${w.days.length === 7 ? "" : `${daysLabel(w.days)} `}${w.from}\u2013${w.to}`).join("; ");
+}
 
 // ../../packages/shared/src/stock.ts
 var STOCK_UNITS = ["kg", "g", "l", "ml", "pcs"];
@@ -80576,7 +80793,7 @@ var setRecipeSchema = external_exports.object({
   /** Replaces the whole recipe; an empty list removes it. Quantities are per one unit sold. */
   lines: external_exports.array(external_exports.object({ stockItemId: ulidSchema, qtyMilli: qty }).strict()).max(50).refine((ls) => new Set(ls.map((l) => l.stockItemId)).size === ls.length, { message: "an ingredient appears twice" })
 }).strict();
-var setItemAvailabilitySchema = external_exports.object({ itemId: ulidSchema, available: external_exports.boolean() }).strict();
+var setItemAvailabilitySchema = external_exports.object({ itemId: ulidSchema, available: external_exports.boolean(), channel: external_exports.enum(MENU_CHANNELS).optional() }).strict();
 
 // ../../packages/shared/src/recipe-csv.ts
 var MAX_LINES_PER_RECIPE = 50;
@@ -80665,6 +80882,28 @@ function addDays(date5, days) {
 var MAX_BILL_NO_LENGTH = 16;
 var DEFAULT_BILL_PREFIX = "B";
 var BILL_PREFIX_RE = /^[A-Z0-9]{1,3}$/;
+var BILL_NUMBER_STYLES = ["slash", "dash", "compact", "noyear"];
+var DEFAULT_BILL_NUMBER_FORMAT = { style: "slash", digits: 6 };
+function billNoPattern(prefix, fy, counter, style) {
+  const fy4 = fy.replace("-", "");
+  switch (style) {
+    case "dash":
+      return `${prefix}-${fy4}-${counter}`;
+    case "compact":
+      return `${prefix}${fy4}${counter}`;
+    case "noyear":
+      return `${prefix}/${counter}`;
+    case "slash":
+      return `${prefix}/${fy}/${counter}`;
+  }
+}
+function billNoLongest(prefix, fmt2) {
+  return billNoPattern(prefix, "26-27", "9".repeat(fmt2.digits), fmt2.style).length;
+}
+function billNumberProblem(prefix, fmt2) {
+  const n2 = billNoLongest(prefix, fmt2);
+  return n2 > MAX_BILL_NO_LENGTH ? `Bill numbers would be ${n2} characters long; GST allows ${MAX_BILL_NO_LENGTH}. Use fewer digits or a shorter prefix.` : null;
+}
 function financialYearOf(date5) {
   const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(date5);
   if (!m) throw new RangeError(`not a YYYY-MM-DD date: "${date5}"`);
@@ -80676,23 +80915,80 @@ function financialYearOf(date5) {
 function financialYearAt(at, timeZone) {
   return financialYearOf(localDate(at, timeZone));
 }
-function formatBillNo(prefix, fy, seq) {
+function formatBillNo(prefix, fy, seq, fmt2 = DEFAULT_BILL_NUMBER_FORMAT) {
   if (!BILL_PREFIX_RE.test(prefix)) throw new RangeError(`bill prefix must be 1 to 3 capital letters or digits, got "${prefix}"`);
   if (!/^\d{2}-\d{2}$/.test(fy)) throw new RangeError(`not a financial year: "${fy}"`);
-  if (!Number.isSafeInteger(seq) || seq < 1 || seq > 999999) throw new RangeError("bill number out of range (1..999999)");
-  const no = `${prefix}/${fy}/${String(seq).padStart(6, "0")}`;
+  if (!Number.isSafeInteger(seq) || seq < 1 || seq > 99999999) throw new RangeError("bill number out of range (1..99999999)");
+  const no = billNoPattern(prefix, fy, String(seq).padStart(fmt2.digits, "0"), fmt2.style);
   if (no.length > MAX_BILL_NO_LENGTH) throw new RangeError(`bill number "${no}" exceeds ${MAX_BILL_NO_LENGTH} characters`);
   return no;
 }
 
-// ../../packages/shared/src/schemas/commands/admin.ts
+// ../../packages/shared/src/combos.ts
 var name2 = external_exports.string().trim().min(1).max(80);
+var comboSchema = external_exports.object({
+  groups: external_exports.array(
+    external_exports.object({
+      id: ulidSchema,
+      name: name2,
+      fixed: external_exports.boolean(),
+      minSelect: external_exports.number().int().min(0).max(20).default(1),
+      maxSelect: external_exports.number().int().min(1).max(20).default(1),
+      options: external_exports.array(
+        external_exports.object({
+          id: ulidSchema,
+          itemId: ulidSchema,
+          variantId: ulidSchema.nullable().default(null),
+          qty: external_exports.number().int().min(1).max(20).default(1),
+          extraPaise: external_exports.number().int().min(0).max(1e8).default(0)
+        }).strict()
+      ).min(1).max(30)
+    }).strict().refine((g) => g.fixed || g.minSelect <= g.maxSelect, { message: "choose at least cannot be more than at most", path: ["minSelect"] }).refine((g) => g.fixed || g.minSelect <= g.options.length, { message: "not enough dishes to choose from", path: ["minSelect"] })
+  ).min(1).max(10)
+}).strict().refine((c) => new Set(c.groups.flatMap((g) => g.options.map((o) => o.id))).size === c.groups.reduce((n2, g) => n2 + g.options.length, 0), {
+  message: "option ids must be unique",
+  path: ["groups"]
+});
+function pickCombo(groups, chosenOptionIds) {
+  if (new Set(chosenOptionIds).size !== chosenOptionIds.length) return { problem: "A dish is chosen twice." };
+  const chosen = new Set(chosenOptionIds);
+  const components = [];
+  let extraPaise = 0;
+  let used = 0;
+  for (const g of groups) {
+    if (g.fixed) {
+      for (const o of g.options) {
+        if (chosen.has(o.id)) return { problem: `${o.name} always comes with it; it is not chosen.` };
+        components.push({ option: o, groupId: g.id });
+      }
+      continue;
+    }
+    const picked = g.options.filter((o) => chosen.has(o.id));
+    used += picked.length;
+    if (picked.length < g.minSelect || picked.length > g.maxSelect) {
+      const want = g.minSelect === g.maxSelect ? `${g.minSelect}` : `${g.minSelect} to ${g.maxSelect}`;
+      return { problem: `${g.name}: choose ${want}.` };
+    }
+    for (const o of picked) {
+      components.push({ option: o, groupId: g.id });
+      extraPaise += o.extraPaise;
+    }
+  }
+  if (used !== chosen.size) return { problem: "That choice is not part of this combo." };
+  return { components, extraPaise };
+}
+var comboLine = (qty3, name5) => qty3 > 1 ? `${qty3} x ${name5}` : name5;
+var ONLINE_COMBO_GROUP = "cmbg:";
+var ONLINE_COMBO_OPTION = "cmb:";
+
+// ../../packages/shared/src/schemas/commands/admin.ts
+var name3 = external_exports.string().trim().min(1).max(80);
 var sort = external_exports.number().int().min(0).max(1e6).default(0);
 var paise = external_exports.number().int().min(0).max(1e11);
 var taxRateBp = external_exports.number().int().min(0).max(2800);
 var upsertAreaSchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   sort,
   priceListId: ulidSchema.nullable().default(null),
   taxProfileId: ulidSchema.nullable().default(null)
@@ -80708,47 +81004,66 @@ var upsertTableSchema = external_exports.object({
 }).strict();
 var upsertPrinterSchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
-  transport: external_exports.enum(["tcp", "usb", "fake"]),
+  name: name3,
+  /** tcp: network · usb: a Windows printer · usbdirect: USB with no driver · serial: Bluetooth / COM · fake: screen only. */
+  transport: external_exports.enum(["tcp", "usb", "usbdirect", "serial", "fake"]),
   host: external_exports.string().trim().min(1).max(253).nullable().default(null),
   port: external_exports.number().int().min(1).max(65535).default(9100),
   windowsName: external_exports.string().trim().min(1).max(200).nullable().default(null),
+  /** usbdirect: vendor:product[:serial] (as detected); serial: COM5 or COM5:115200. */
+  device: external_exports.string().trim().min(1).max(80).nullable().default(null),
   widthMm: external_exports.union([external_exports.literal(58), external_exports.literal(80)]).default(80),
   bitmapText: external_exports.boolean().default(false),
   copies: external_exports.number().int().min(1).max(5).default(1),
   cutter: external_exports.boolean().default(true),
   backupPrinterId: ulidSchema.nullable().default(null),
-  role: external_exports.enum(["kot", "bill", "both"]).default("kot")
+  role: external_exports.enum(["kot", "bill", "both"]).default("kot"),
+  /** 'slow_buffer': smaller pieces, for cheap or Bluetooth printers that cut long tickets short. */
+  profile: external_exports.enum(["generic", "slow_buffer"]).default("generic"),
+  /** Off: nothing new is sent to it (kept for its history). */
+  active: external_exports.boolean().default(true),
+  /** Opens the cash drawer plugged into it when a bill is settled with cash (bill printers). */
+  drawer: external_exports.boolean().default(false),
+  /** The stations whose KOTs it prints (replaces this printer's station list). Left out: unchanged. */
+  stationIds: external_exports.array(ulidSchema).max(50).optional()
 }).strict().refine((p) => p.transport !== "tcp" || p.host !== null, { message: "a TCP printer needs host", path: ["host"] }).refine((p) => p.transport !== "usb" || p.windowsName !== null, {
   message: "a USB printer needs windowsName",
   path: ["windowsName"]
+}).refine((p) => p.transport !== "usbdirect" || /^[0-9a-f]{4}:[0-9a-f]{4}(:[0-9a-z._-]{1,64})?$/i.test(p.device ?? ""), {
+  message: "a USB printer with no driver needs its USB id (vendor:product)",
+  path: ["device"]
+}).refine((p) => p.transport !== "serial" || /^COM[1-9]\d{0,2}(:(9600|19200|38400|57600|115200))?$/i.test(p.device ?? "") || /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(p.device ?? ""), {
+  message: "a Bluetooth / COM printer needs its COM port (like COM5) or, on Android, its Bluetooth address",
+  path: ["device"]
 }).refine((p) => p.backupPrinterId !== p.id, { message: "a printer cannot back itself up", path: ["backupPrinterId"] });
 var upsertStationSchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   hasKds: external_exports.boolean().default(false),
   /** Replaces the station's printer links. */
   printerIds: external_exports.array(ulidSchema).max(10).default([])
 }).strict();
 var upsertCategorySchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   parentId: ulidSchema.nullable().default(null),
   stationId: ulidSchema.nullable().default(null),
-  sort
+  sort,
+  /** Menu timings: null = all day; left out = unchanged. */
+  times: menuTimesSchema.optional()
 }).strict().refine((c) => c.parentId !== c.id, { message: "a category cannot be its own parent", path: ["parentId"] });
 var upsertAddonGroupSchema = external_exports.object({
   id: ulidSchema,
-  name: name2,
+  name: name3,
   minSelect: external_exports.number().int().min(0).max(20).default(0),
   maxSelect: external_exports.number().int().min(1).max(20).default(1),
   /** Upserted by id; addons left out are kept (never deleted). */
-  addons: external_exports.array(external_exports.object({ id: ulidSchema, name: name2, pricePaise: paise }).strict()).max(50).default([])
+  addons: external_exports.array(external_exports.object({ id: ulidSchema, name: name3, pricePaise: paise }).strict()).max(50).default([])
 }).strict().refine((g) => g.minSelect <= g.maxSelect, { message: "minSelect cannot exceed maxSelect", path: ["minSelect"] });
 var upsertMenuItemSchema = external_exports.object({
   id: ulidSchema,
   categoryId: ulidSchema,
-  name: name2,
+  name: name3,
   shortCode: external_exports.string().trim().regex(/^[A-Za-z0-9]{1,8}$/, "letters and digits, up to 8").transform((s) => s.toUpperCase()).nullable().default(null),
   veg: external_exports.boolean(),
   basePricePaise: paise,
@@ -80759,13 +81074,66 @@ var upsertMenuItemSchema = external_exports.object({
   active: external_exports.boolean().default(true),
   sort,
   /** Upserted by id; variants left out are kept (never deleted). */
-  variants: external_exports.array(external_exports.object({ id: ulidSchema, name: name2, pricePaise: paise, sort }).strict()).max(20).default([]),
+  variants: external_exports.array(external_exports.object({ id: ulidSchema, name: name3, pricePaise: paise, sort }).strict()).max(20).default([]),
+  /** Menu timings: null = all day; left out = unchanged. */
+  times: menuTimesSchema.optional(),
+  /** A combo's dishes and choices: null = an ordinary dish; left out = unchanged. */
+  combo: comboSchema.nullable().optional(),
   /** Replaces the item's addon-group links. */
   addonGroupIds: external_exports.array(ulidSchema).max(10).default([])
 }).strict();
+var setItemStationsSchema = external_exports.object({ itemIds: external_exports.array(ulidSchema).min(1).max(2e3), stationId: ulidSchema.nullable() }).strict();
 var createPrintAgentSchema = external_exports.object({ id: ulidSchema, name: external_exports.string().trim().min(1).max(40), keyHash: external_exports.string().regex(/^[0-9a-f]{64}$/, "must be a SHA-256 hash") }).strict();
 var revokePrintAgentSchema = external_exports.object({ agentId: ulidSchema }).strict();
 var setPrinterAgentSchema = external_exports.object({ printerId: ulidSchema, agentId: ulidSchema.nullable() }).strict();
+var removePrinterSchema = external_exports.object({ printerId: ulidSchema }).strict();
+var retryPrintJobsSchema = external_exports.object({ jobIds: external_exports.array(ulidSchema).min(1).max(50) }).strict();
+
+// ../../packages/shared/src/coupons.ts
+var COUPON_CODE_RE = /^[A-Z0-9-]{3,20}$/;
+var MAX_PAISE = 1e9;
+var day = external_exports.iso.date();
+var couponCodeSchema = external_exports.string().trim().transform((s) => s.toUpperCase()).pipe(external_exports.string().regex(COUPON_CODE_RE, "a coupon code is 3 to 20 letters, numbers or dashes (for example SAVE10)"));
+var upsertCouponSchema = external_exports.object({
+  /** Absent: a new coupon. */
+  couponId: ulidSchema.optional(),
+  code: couponCodeSchema,
+  description: external_exports.string().trim().max(80).nullable().default(null),
+  /** pct: basis points (1000 = 10%); amount: paise. */
+  kind: external_exports.enum(["pct", "amount"]),
+  value: external_exports.number().int().min(1).max(MAX_PAISE),
+  /** A percent coupon's most it takes off, in paise (null = no limit). */
+  maxDiscountPaise: external_exports.number().int().min(1).max(MAX_PAISE).nullable().default(null),
+  /** The bill total before the coupon must be at least this (0 = any bill). */
+  minBillPaise: external_exports.number().int().min(0).max(MAX_PAISE).default(0),
+  validFrom: day.nullable().default(null),
+  validTo: day.nullable().default(null),
+  /** Bills it can be used on (null = no limit); a void bill gives its use back. */
+  maxUses: external_exports.number().int().min(1).max(1e6).nullable().default(null),
+  active: external_exports.boolean().default(true)
+}).strict().refine((c) => c.kind !== "pct" || c.value <= 1e4, { message: "a percent coupon can take off at most 100%", path: ["value"] }).refine((c) => !c.validFrom || !c.validTo || c.validFrom <= c.validTo, { message: "the end date is before the start date", path: ["validTo"] }).transform((c) => ({ ...c, description: c.description || null, maxDiscountPaise: c.kind === "pct" ? c.maxDiscountPaise : null }));
+function couponStatus(c, uses, today) {
+  if (!c.active) return "off";
+  if (c.validFrom && today < c.validFrom) return "not_started";
+  if (c.validTo && today > c.validTo) return "expired";
+  if (c.maxUses !== null && uses >= c.maxUses) return "used_up";
+  return "active";
+}
+var rupees = (p) => `\u20B9${(p / 100).toFixed(2)}`;
+function couponProblem(c, uses, today, billTotalPaise) {
+  const s = couponStatus(c, uses, today);
+  if (s === "off") return `Coupon ${c.code} is switched off.`;
+  if (s === "not_started") return `Coupon ${c.code} starts on ${c.validFrom}.`;
+  if (s === "expired") return `Coupon ${c.code} ended on ${c.validTo}.`;
+  if (s === "used_up") return `Coupon ${c.code} has been used the most times allowed.`;
+  if (billTotalPaise < c.minBillPaise) return `Coupon ${c.code} needs a bill of at least ${rupees(c.minBillPaise)}.`;
+  return null;
+}
+function couponOff(c, subtotalPaise) {
+  let off = c.kind === "pct" ? mulDivRound(subtotalPaise, c.value, 1e4) : c.value;
+  if (c.kind === "pct" && c.maxDiscountPaise !== null) off = Math.min(off, c.maxDiscountPaise);
+  return Math.max(0, Math.min(off, subtotalPaise));
+}
 
 // ../../packages/shared/src/schemas/commands/tenders.ts
 var TENDER_MODES = ["cash", "card", "upi", "due", "complimentary", "other"];
@@ -80796,6 +81164,8 @@ var HUB_ORDER_STATES = [
   "CANCELLED"
 ];
 var REJECT_REASONS = ["ITEM_UNAVAILABLE", "TOO_BUSY", "CLOSING", "OUT_OF_DELIVERY_AREA", "OTHER"];
+var isPlatformOrder = (o) => o.channel === "swiggy" || o.channel === "zomato";
+var cashAtDoor = (o) => o.payment === "COD" && (!isPlatformOrder(o) || o.external?.deliveredBy === "store");
 var paise2 = external_exports.number().int().min(0).max(1e6);
 var time3 = external_exports.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "a time like 10:00");
 var slots = external_exports.array(external_exports.object({ open: time3, close: time3 }).strict()).max(2);
@@ -80821,32 +81191,59 @@ var DEFAULT_SERVICEABILITY = {
   hours: everyDay("12:00", "23:00"),
   roadFactor: 1.3
 };
+var SALES_CHANNELS = ["app", "website", "swiggy", "zomato"];
+var channelSyncSchema = external_exports.object({
+  mode: external_exports.enum(["all", "exclude", "include"]),
+  items: external_exports.array(external_exports.string().min(1).max(60)).max(2e3),
+  pricing: external_exports.enum(["same", "custom"]),
+  /** -50% … +100%, in basis points (1500 = +15%). */
+  markupBp: external_exports.number().int().min(-5e3).max(1e4),
+  prices: external_exports.record(external_exports.string().min(1).max(120), external_exports.number().int().min(0).max(1e6))
+}).strict();
+var menuSyncSchema = external_exports.object({ app: channelSyncSchema, website: channelSyncSchema, swiggy: channelSyncSchema, zomato: channelSyncSchema }).strict();
+var everything = { mode: "all", items: [], pricing: "same", markupBp: 0, prices: {} };
+var DEFAULT_MENU_SYNC = { app: everything, website: everything, swiggy: everything, zomato: everything };
+var channelLists = (s, menuItemId) => s.mode === "all" || (s.mode === "include" ? s.items.includes(menuItemId) : !s.items.includes(menuItemId));
+function channelPrice(onlineItemId2, posPricePaise, s) {
+  if (s.pricing !== "custom") return posPricePaise;
+  const own2 = s.prices[onlineItemId2];
+  if (own2 !== void 0 && Number.isSafeInteger(own2) && own2 >= 0) return own2;
+  if (!s.markupBp) return posPricePaise;
+  const raised = mulDivRound(posPricePaise, 1e4 + s.markupBp, 1e4);
+  return Math.max(0, raised + 50 - (raised + 50) % 100);
+}
 var onlineSettingsSchema = external_exports.object({
   enabled: external_exports.boolean(),
   acceptMode: external_exports.enum(["manual", "auto"]),
   acceptTimeoutMin: external_exports.number().int().min(2).max(15),
-  channels: external_exports.object({ app: external_exports.boolean(), website: external_exports.boolean() }).strict(),
+  /** Where the outlet sells (Swiggy / Zomato through UrbanPiper on the hub, P6-06): all on unless switched off; settings saved before keep loading. */
+  channels: external_exports.object({ app: external_exports.boolean(), website: external_exports.boolean(), swiggy: external_exports.boolean().default(true), zomato: external_exports.boolean().default(true) }).strict(),
   fulfilment: external_exports.object({ pickup: external_exports.boolean(), delivery: external_exports.boolean() }).strict(),
   payments: external_exports.object({ online: external_exports.boolean(), cod: external_exports.boolean() }).strict(),
-  /** GST on delivery and packaging charges (basis points). Null: no fees can be charged (the hub refuses them). */
+  /** GST on delivery and packaging charges (basis points); 0% (exempt) unless chosen. Null ("Not set"): no fees can be charged (the hub refuses them). */
   feeTaxBp: external_exports.number().int().min(0).max(2800).nullable(),
   /** Kitchen time used when accepting without changing it. */
   prepMinutes: external_exports.number().int().min(1).max(180),
+  /** What prints when an order is accepted (by staff or automatically); the rest can be printed from the order card. */
+  printOnAccept: external_exports.object({ bill: external_exports.boolean(), kot: external_exports.boolean() }).strict().default({ bill: true, kot: true }),
   serviceability: serviceabilitySchema
 }).strict();
+var setChannelSellingSchema = external_exports.object({ channel: external_exports.enum(["website", "app", "swiggy", "zomato"]), on: external_exports.boolean() }).strict();
 var DEFAULT_ONLINE_SETTINGS = {
   enabled: false,
   acceptMode: "manual",
   acceptTimeoutMin: 5,
-  channels: { app: true, website: true },
+  channels: { app: true, website: true, swiggy: true, zomato: true },
   fulfilment: { pickup: true, delivery: false },
   payments: { online: true, cod: true },
-  feeTaxBp: null,
+  feeTaxBp: 0,
   prepMinutes: 20,
+  printOnAccept: { bill: true, kot: true },
   serviceability: DEFAULT_SERVICEABILITY
 };
 var onlineOrderId = external_exports.string().min(1).max(100);
 var reasonText = external_exports.string().trim().min(1).max(200);
+var printOnlineOrderSchema = external_exports.object({ onlineOrderId, what: external_exports.enum(["bill", "kot"]) }).strict();
 var acceptOnlineOrderSchema = external_exports.object({ onlineOrderId, prepMinutes: external_exports.number().int().min(1).max(180).optional(), acceptPriceChange: external_exports.boolean().default(false) }).strict();
 var rejectOnlineOrderSchema = external_exports.object({ onlineOrderId, reason: external_exports.enum(REJECT_REASONS), reasonText: reasonText.nullable().default(null) }).strict();
 var advanceOnlineOrderSchema = external_exports.object({
@@ -80879,8 +81276,10 @@ var printBillSchema = external_exports.object({
     name: text(60).nullable().default(null),
     phone: external_exports.string().trim().regex(/^\+?[0-9 -]{6,16}$/, "not a phone number").nullable().default(null),
     gstin: gstin.nullable().default(null)
-  }).strict().nullable().default(null)
-}).strict();
+  }).strict().nullable().default(null),
+  /** A coupon code (Settings › Coupons / Offers): becomes the bill discount, so `discount` must be empty. */
+  coupon: couponCodeSchema.nullable().default(null)
+}).strict().refine((p) => !p.coupon || !p.discount || p.discount.value === 0, { message: "a coupon replaces the discount: give one or the other", path: ["coupon"] });
 var settleSchema = external_exports.object({
   billId: ulidSchema,
   tenders: tendersSchema
@@ -80902,7 +81301,10 @@ var voidBillSchema = external_exports.object({ billId: ulidSchema, reason: cashR
 var payInSchema = external_exports.object({ amountPaise: external_exports.number().int().min(1).max(1e9), reason: cashReason }).strict();
 var payOutSchema = payInSchema;
 var openDrawerSchema = external_exports.object({ reason: cashReason }).strict();
-var dayEndSchema = external_exports.object({ cashCountedPaise: paise3 }).strict();
+var dayEndSchema = external_exports.object({ cashCountedPaise: paise3, print: external_exports.boolean().optional() }).strict();
+var startDaySchema = external_exports.object({ openingCashPaise: paise3 }).strict();
+var printSalesReportSchema = external_exports.object({ from: external_exports.iso.date(), to: external_exports.iso.date() }).strict().refine((p) => p.from <= p.to, { message: "from must not be after to", path: ["to"] });
+var printZReportSchema = external_exports.object({ businessDate: external_exports.iso.date().optional(), cashCountedPaise: paise3.optional() }).strict().refine((p) => p.businessDate === void 0 !== (p.cashCountedPaise === void 0), "Send the closed date, or the cash counted for today.");
 var configSchemas = {
   "outlet.name": text(60),
   "outlet.addressLines": external_exports.array(text(48)).max(4),
@@ -80910,6 +81312,8 @@ var configSchemas = {
   "outlet.fssai": external_exports.string().trim().regex(/^\d{14}$/, "FSSAI licence numbers have 14 digits").nullable(),
   "outlet.phone": external_exports.string().trim().max(32).nullable(),
   "bill.prefix": external_exports.string().trim().regex(BILL_PREFIX_RE, "1 to 3 capital letters or digits"),
+  /** How bill numbers are written: a preset style and the counter's digits (with the prefix, at most 16 characters). */
+  "bill.numberFormat": external_exports.object({ style: external_exports.enum(BILL_NUMBER_STYLES), digits: external_exports.number().int().min(4).max(8) }).strict(),
   "bill.footerLines": external_exports.array(text(48)).max(3),
   "bill.roundOffStep": external_exports.union([external_exports.literal(0), external_exports.literal(50), external_exports.literal(100)]),
   "bill.roundOffTie": external_exports.enum(["up", "down"]),
@@ -80923,12 +81327,18 @@ var configSchemas = {
   /** P4-02: a kitchen ticket turns amber, then red, after this many minutes without being bumped. */
   "kds.amberMin": external_exports.number().int().min(1).max(120),
   "kds.redMin": external_exports.number().int().min(2).max(240),
+  /** The outlet uses kitchen screens: the order screen says "Kitchen" (else "Print KOT"). Stations still say which have a screen. */
+  "kds.enabled": external_exports.boolean(),
+  /** With kitchen screens on: also print paper KOTs at stations that have a screen (stations without one always print). */
+  "kds.printPaper": external_exports.boolean(),
   /** P4-04: a booking holds its tables from this many minutes before its time… */
   "reservation.holdMin": external_exports.number().int().min(0).max(240),
   /** …until this many minutes after it (a no-show then stops blocking the table). */
   "reservation.graceMin": external_exports.number().int().min(0).max(120),
   /** P4-06: online orders through the order hub (the hub link and its device key are not here). */
   "online.settings": onlineSettingsSchema,
+  /** Menu sync per channel (Settings › Online orders › a channel's Menu sync): which dishes each lists, at what price. */
+  "online.menuSync": menuSyncSchema,
   /** P2-08: a second folder for backup copies (USB drive, another disk), an absolute path; null = none. */
   "backup.copyDir": external_exports.string().trim().max(260).regex(/^([A-Za-z]:[\\/]|\\\\|\/)/, "use a full folder path, like E:\\ or D:\\Backups").nullable(),
   /**
@@ -80953,6 +81363,15 @@ var openTableSchema = external_exports.object({
   /** P4-04: seat a walk-in on a table held for a booking anyway (the person was told whose booking it is). */
   ignoreReservation: external_exports.boolean().default(false)
 }).strict();
+var openCounterOrderSchema = external_exports.object({
+  type: external_exports.enum(["takeaway", "delivery"]),
+  /** Client-made id; the server makes one when omitted. */
+  orderId: ulidSchema.optional(),
+  // the same limits as the guest on PrintBill, so the bill dialog can carry them over
+  customerName: external_exports.string().trim().max(60).nullable().default(null),
+  customerPhone: external_exports.string().trim().regex(/^(\+?[0-9 -]{6,16})?$/, "not a phone number").nullable().default(null),
+  address: external_exports.string().trim().max(300).nullable().default(null)
+}).strict().refine((p) => p.type !== "delivery" || !!p.customerPhone, { message: "a delivery needs a phone number", path: ["customerPhone"] }).refine((p) => p.type !== "delivery" || !!p.address, { message: "a delivery needs an address", path: ["address"] });
 var addItemsSchema = external_exports.object({
   items: external_exports.array(
     external_exports.object({
@@ -80963,7 +81382,9 @@ var addItemsSchema = external_exports.object({
       qty: qty2,
       addons: external_exports.array(orderAddonSchema).max(20).default([]),
       note: note.nullable().default(null),
-      course: course.default(1)
+      course: course.default(1),
+      /** A combo: the options chosen in its choice groups (fixed dishes come by themselves). */
+      combo: external_exports.array(ulidSchema).max(30).default([])
     }).strict()
   ).min(1).max(100)
 }).strict().refine((p) => new Set(p.items.map((i) => i.id)).size === p.items.length, { message: "item ids must be unique", path: ["items"] });
@@ -81055,6 +81476,7 @@ var upsertRoleSchema = external_exports.object({
   rights: external_exports.array(external_exports.object({ right: external_exports.enum(RIGHTS), needsPin: external_exports.boolean().default(false) }).strict()).max(RIGHTS.length).refine((r) => new Set(r.map((x) => x.right)).size === r.length, "a right is listed twice")
 }).strict();
 var loginSchema = external_exports.object({ userId: ulidSchema, pin: pinSchema }).strict();
+var unlockSchema = external_exports.object({ pin: pinSchema }).strict();
 var pairDeviceSchema = external_exports.object({ code: external_exports.string().regex(/^\d{6}$/, "the 6-digit code shown on the new device"), name: external_exports.string().trim().min(1).max(40).optional() }).strict();
 var revokeDeviceSchema = external_exports.object({ deviceId: ulidSchema }).strict();
 var setCaptainSectionSchema = external_exports.object({
@@ -81079,7 +81501,7 @@ function splitBreakup(whole, weights, step, interState = false) {
     if (w.length !== parts || w.some((x) => !Number.isSafeInteger(x) || x < 0) || w.every((x) => x === 0)) {
       throw new RangeError(`line ${l.id}: weights must be whole numbers, at least one above 0`);
     }
-    const net2 = share(l.net, w);
+    const net4 = share(l.net, w);
     const discount = share(l.discount, w);
     const tax = share(l.tax, w);
     const sc = share(l.serviceCharge, w);
@@ -81089,10 +81511,10 @@ function splitBreakup(whole, weights, step, interState = false) {
       lines[p].push({
         id: l.id,
         taxRateBp: l.taxRateBp,
-        amount: net2[p] + discount[p],
+        amount: net4[p] + discount[p],
         discount: discount[p],
-        net: net2[p],
-        taxable: whole.pricingMode === "inclusive" ? net2[p] - tax[p] : net2[p],
+        net: net4[p],
+        taxable: whole.pricingMode === "inclusive" ? net4[p] - tax[p] : net4[p],
         tax: tax[p],
         serviceCharge: sc[p],
         serviceChargeTax: scTax[p]
@@ -81188,6 +81610,7 @@ var envSchema = (defaultMode) => external_exports.object({
 function defaultDataDir(mode, env, cwd, platform2) {
   if (mode !== "production") return path3.resolve(cwd, "data");
   if (platform2 === "win32") return path3.win32.join(env.ProgramData ?? "C:\\ProgramData", "DinePOS");
+  if (platform2 === "darwin") return "/Users/Shared/DinePOS";
   return "/var/lib/dinepos";
 }
 function loadConfig(env = process.env, cwd = process.cwd(), platform2 = process.platform, bundled = IS_BUNDLED) {
@@ -81213,8 +81636,8 @@ function loadConfig(env = process.env, cwd = process.cwd(), platform2 = process.
 }
 
 // src/server.ts
-import { createWriteStream, mkdirSync as mkdirSync3 } from "node:fs";
-import path11 from "node:path";
+import { createWriteStream, mkdirSync as mkdirSync4 } from "node:fs";
+import path12 from "node:path";
 
 // ../../packages/printing/src/escpos.ts
 var ESC = 27;
@@ -81222,7 +81645,7 @@ var GS = 29;
 var LF = 10;
 var COLUMNS = { 58: 32, 80: 48 };
 function sanitize(s) {
-  return s.replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/₹/g, "Rs").replace(/[\t\r\n]+/g, " ").replace(/[^\x20-\x7e]/g, "?");
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[–—·•]/g, "-").replace(/×/g, "x").replace(/…/g, "...").replace(/\u00a0/g, " ").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/₹/g, "Rs").replace(/[\t\r\n]+/g, " ").replace(/[^\x20-\x7e]/g, "?");
 }
 function wrapText(s, width) {
   const out = [];
@@ -81272,9 +81695,9 @@ var EscPos = class {
     return Math.floor(this.cols / this.widthMul);
   }
   line(s = "") {
-    const text2 = sanitize(s).slice(0, this.width());
-    for (const ch of text2) this.buf.push(ch.charCodeAt(0));
-    this.previewLines.push(text2);
+    const text3 = sanitize(s).slice(0, this.width());
+    for (const ch of text3) this.buf.push(ch.charCodeAt(0));
+    this.previewLines.push(text3);
     return this.raw(LF);
   }
   /**
@@ -81323,7 +81746,7 @@ var EscPos = class {
     return this.raw(ESC, 97, center ? 1 : 0);
   }
   /** Native QR code (model 2, GS ( k), centred. The preview shows `[label]`. */
-  qr(data, label = "QR code", size = 6) {
+  qr(data, label2 = "QR code", size = 6) {
     const d = sanitize(data);
     if (d.length === 0 || d.length > 400) throw new RangeError("QR data must be 1 to 400 characters");
     this.align(true);
@@ -81336,7 +81759,7 @@ var EscPos = class {
     this.raw(GS, 40, 107, 3, 0, 49, 81, 48);
     this.raw(LF).align(false);
     const w = this.width();
-    const tag = `[${label}]`;
+    const tag = `[${label2}]`;
     this.previewLines.push(" ".repeat(Math.max(0, Math.floor((w - tag.length) / 2))) + tag);
     return this;
   }
@@ -81426,15 +81849,17 @@ function renderBill(doc, opts) {
   if (doc.tableLabel && d.showTable) p.twoCol(`Table ${doc.tableLabel}${doc.areaName ? ` (${doc.areaName})` : ""}`, covers);
   else if (doc.tableLabel) {
     if (covers) p.line(covers);
-  } else if (doc.orderRef) p.wrapped(`Online order ${doc.orderRef}`);
+  } else if (doc.orderRef) p.wrapped(`${doc.orderType === "takeaway" ? "Takeaway" : doc.orderType === "delivery" ? "Delivery" : "Online order"} ${doc.orderRef}`);
   else p.line(doc.orderType === "takeaway" ? "Takeaway" : doc.orderType === "delivery" ? "Delivery" : "Online order");
   const captain = doc.captainName && d.showCaptain ? `Captain: ${doc.captainName}` : "";
   const cashier = doc.cashierName && d.showCashier ? `Cashier: ${doc.cashierName}` : "";
   if (captain || cashier) p.twoCol(captain, cashier);
   if (d.showGuest && (doc.customer?.name || doc.customer?.phone)) p.line(`Guest: ${[doc.customer.name, doc.customer.phone].filter(Boolean).join(", ")}`);
+  if (doc.customer?.address) p.wrapped(`Deliver to: ${doc.customer.address}`);
   if (doc.customer?.gstin) p.line(`Guest GSTIN: ${doc.customer.gstin}`);
   p.rule();
   const addons = (l) => {
+    for (const dish of l.includes ?? []) p.twoCol(`  - ${dish}`, "");
     for (const a of l.addons ?? []) {
       if (a.amountPaise || d.showFreeChoices) p.twoCol(`  + ${a.qty > 1 ? `${a.qty} x ` : ""}${a.name}`, a.amountPaise ? money(a.amountPaise) : "");
     }
@@ -81485,6 +81910,10 @@ function renderBill(doc, opts) {
   if (doc.upi && b.total > 0) {
     p.center("Scan to pay with any UPI app");
     p.qr(upiUri(doc.upi.vpa, doc.upi.payeeName, b.total, `Bill ${doc.billNo}`), "UPI QR");
+  }
+  if (doc.whatsappQr && !doc.voided) {
+    p.center("Get this bill on WhatsApp");
+    p.qr(doc.whatsappQr.url, "WhatsApp QR");
   }
   for (const f of doc.outlet.footerLines ?? []) p.center(f);
   if (doc.sample) p.bold(true).center(SAMPLE).bold(false);
@@ -81544,6 +81973,7 @@ function renderKot(t, opts) {
       if (l.note) p.wrapped(`! ${l.note}`, 5);
     }
   }
+  if (t.orderNote) p.bold(true).wrapped(`NOTE: ${t.orderNote}`).bold(false);
   p.rule();
   if (t.reason) p.wrapped(`Reason: ${t.reason}`);
   p.feed(opts.feed ?? 3).cut();
@@ -81552,43 +81982,111 @@ function renderKot(t, opts) {
 
 // ../../packages/printing/src/templates/zreport.ts
 var signed = (p) => `${p < 0 ? "-" : p > 0 ? "+" : ""}${money(Math.abs(p))}`;
+var MODE = { cash: "Cash", card: "Card", upi: "UPI", online: "Paid online", due: "Due (credit)", complimentary: "Complimentary", other: "Other" };
+var hourText = (h) => `${String(h).padStart(2, "0")}:00-${String((h + 1) % 24).padStart(2, "0")}:00`;
+var pct = (bp) => `${bp / 100}%`;
+var avg = (total, n2) => n2 > 0 ? Math.round(total / n2) : 0;
 function renderZReport(z2, opts) {
   const p = new EscPos(opts.paper).init();
-  p.bold(true).size(1, 2).center("Z REPORT").size(1, 1).bold(false);
+  const head = (title) => p.bold(true).line(title).bold(false);
+  p.bold(true).size(1, 2).center("DAILY SALES REPORT").size(1, 1).bold(false);
+  p.center("(Z report)");
   p.center(z2.outletName);
-  p.twoCol(`Business date ${z2.businessDate}`, "");
-  p.twoCol("Closed", z2.closedAt);
+  if (z2.toDate) p.twoCol("Business dates", `${z2.businessDate} to ${z2.toDate}`);
+  else p.twoCol("Business date", z2.businessDate);
+  p.twoCol(z2.asOf ? "Printed" : "Closed", z2.asOf ?? z2.closedAt);
+  if (z2.billRange) p.twoCol("Bill nos", `${z2.billRange.first} to ${z2.billRange.last}`);
   p.rule();
   p.twoCol("Bills", String(z2.bills));
   p.twoCol("Covers", String(z2.covers));
   p.twoCol("KOTs", String(z2.kots));
+  p.twoCol("Average bill", money(avg(z2.netSalesPaise, z2.bills)));
+  if (z2.covers) p.twoCol("Per cover", money(avg(z2.netSalesPaise, z2.covers)));
   p.rule();
+  head("Sales");
   p.twoCol("Gross sales", money(z2.grossSalesPaise));
-  p.twoCol("Discounts", `-${money(z2.discountPaise)}`);
-  p.twoCol("Service charge", money(z2.serviceChargePaise));
+  for (const c of z2.charges ?? []) p.twoCol(`  incl. ${c.name}`, money(c.amountPaise));
+  p.twoCol("Discounts", z2.discountPaise ? `-${money(z2.discountPaise)}` : money(0));
+  if (z2.serviceChargePaise) p.twoCol("Service charge", money(z2.serviceChargePaise));
   if (z2.igstPaise) p.twoCol("IGST", money(z2.igstPaise));
   p.twoCol("CGST", money(z2.cgstPaise));
   p.twoCol("SGST", money(z2.sgstPaise));
   p.twoCol("Round off", signed(z2.roundOffPaise));
   p.bold(true).twoCol("NET SALES", money(z2.netSalesPaise)).bold(false);
+  if (z2.byTaxRate?.length) {
+    p.rule();
+    head("GST by rate");
+    for (const t of z2.byTaxRate) {
+      p.twoCol(`  ${pct(t.rateBp)} on ${money(t.taxablePaise)}`, money(t.cgstPaise + t.sgstPaise + t.igstPaise));
+      if (t.rateBp > 0) p.twoCol(t.igstPaise ? `    IGST ${money(t.igstPaise)}` : `    CGST ${money(t.cgstPaise)} SGST ${money(t.sgstPaise)}`, "");
+    }
+  }
   p.rule();
-  p.bold(true).line("Payments").bold(false);
-  for (const m of z2.byMode) p.twoCol(`  ${m.mode.toUpperCase()}`, money(m.amountPaise));
-  p.bold(true).line("Areas").bold(false);
-  for (const a of z2.byArea) p.twoCol(`  ${a.name} (${a.bills})`, money(a.amountPaise));
-  p.bold(true).line("Categories (before discount)").bold(false);
-  for (const c of z2.byCategory) p.twoCol(`  ${c.name} x${c.qty}`, money(c.amountPaise));
+  if (z2.byOrderType?.length) {
+    head("Order types");
+    for (const t of z2.byOrderType) p.twoCol(`  ${t.name} (${t.bills})`, money(t.amountPaise));
+  }
+  head("Payments");
+  for (const m of z2.byMode) p.twoCol(`  ${MODE[m.mode] ?? m.mode.toUpperCase()}${m.count !== void 0 ? ` (${m.count})` : ""}`, money(m.amountPaise));
+  if (z2.byArea.length) {
+    head("Areas");
+    for (const a of z2.byArea) p.twoCol(`  ${a.name} (${a.bills})`, money(a.amountPaise));
+  }
+  if (z2.byCaptain?.length) {
+    head("Captains");
+    for (const c of z2.byCaptain) p.twoCol(`  ${c.name} (${c.bills})`, money(c.amountPaise));
+  }
   p.rule();
-  p.twoCol("Cancelled after KOT", String(z2.cancelledAfterFire));
+  if (z2.byCategory.length) {
+    head("Categories (before discount)");
+    for (const c of z2.byCategory) p.twoCol(`  ${c.name} x${c.qty}`, money(c.amountPaise));
+  }
+  if (z2.topItems?.length) {
+    head(z2.allItems ? "Dishes sold" : "Top dishes");
+    for (const t of z2.topItems) p.twoCol(`  ${t.name} x${t.qty}`, money(t.amountPaise));
+  }
+  if (z2.byHour?.length) {
+    head("Sales by hour");
+    for (const h of z2.byHour) p.twoCol(`  ${hourText(h.hour)} (${h.bills})`, money(h.amountPaise));
+  }
+  p.rule();
+  if (z2.discounts?.bills) {
+    head(`Discounts (${z2.discounts.bills} ${z2.discounts.bills === 1 ? "bill" : "bills"})`);
+    for (const d of z2.discounts.byReason) p.twoCol(`  ${d.reason} (${d.bills})`, `-${money(d.amountPaise)}`);
+    if (z2.discounts.coupons.length) {
+      p.line("  Coupons");
+      for (const c of z2.discounts.coupons) p.twoCol(`    ${c.code} x${c.uses}`, `-${money(c.amountPaise)}`);
+    }
+  }
+  if (z2.cancelledItems?.length) {
+    head(`Cancelled after KOT (${z2.cancelledItems.length})`);
+    for (const c of z2.cancelledItems) {
+      p.twoCol(`  ${c.name} x${c.qty}`, money(c.amountPaise));
+      if (c.reason) p.twoCol(`    ${c.reason}`, "");
+    }
+  } else p.twoCol("Cancelled after KOT", String(z2.cancelledAfterFire));
   if (z2.voids?.length) {
     p.bold(true).twoCol(`VOID bills (${z2.voids.length})`, money(z2.voids.reduce((s, v) => s + v.amountPaise, 0))).bold(false);
-    for (const v of z2.voids) p.twoCol(`  ${v.billNo} VOID`, money(v.amountPaise));
+    for (const v of z2.voids) {
+      p.twoCol(`  ${v.billNo} VOID`, money(v.amountPaise));
+      if (v.reason) p.twoCol(`    ${v.reason}`, "");
+    }
   }
-  if (z2.payInPaise) p.twoCol("Cash paid in", money(z2.payInPaise));
-  if (z2.payOutPaise) p.twoCol("Cash paid out", `-${money(z2.payOutPaise)}`);
-  p.twoCol("Cash expected", money(z2.cashExpectedPaise));
-  p.twoCol("Cash counted", money(z2.cashCountedPaise));
-  p.bold(true).twoCol("Difference", signed(z2.cashCountedPaise - z2.cashExpectedPaise)).bold(false);
+  if (z2.reprints) p.twoCol("Bill reprints", String(z2.reprints));
+  p.rule();
+  head("Cash");
+  if (z2.openingCashPaise) p.twoCol("  Opening cash", money(z2.openingCashPaise));
+  const cashSales = z2.byMode.find((m) => m.mode === "cash")?.amountPaise ?? 0;
+  p.twoCol("  Cash sales", money(cashSales));
+  if (z2.payInPaise) p.twoCol("  Paid in", money(z2.payInPaise));
+  if (z2.payOutPaise) p.twoCol("  Paid out", `-${money(z2.payOutPaise)}`);
+  p.twoCol("  Expected in drawer", money(z2.cashExpectedPaise));
+  if (z2.cashNotCounted) p.twoCol("  Counted", "at day end");
+  else {
+    p.twoCol("  Counted", money(z2.cashCountedPaise));
+    const diff = z2.cashCountedPaise - z2.cashExpectedPaise;
+    p.bold(true).twoCol(diff < 0 ? "SHORT" : diff > 0 ? "EXCESS" : "Difference", signed(diff)).bold(false);
+  }
   p.feed(opts.feed ?? 3).cut();
   return { bytes: p.bytes(), preview: p.preview() };
 }
@@ -81680,22 +82178,22 @@ function probeTcp(printer, timeoutMs) {
     socket.once("error", (e) => done(new Error(describe3(printer.name, host, port, e))));
   });
 }
-function describe3(name4, host, port, e) {
+function describe3(name5, host, port, e) {
   switch (e.code) {
     case "ECONNREFUSED":
-      return `Printer "${name4}" (${host}:${port}) refused the connection. Check the printer's IP address and port.`;
+      return `Printer "${name5}" (${host}:${port}) refused the connection. Check the printer's IP address and port.`;
     case "EHOSTUNREACH":
     case "ENETUNREACH":
     case "ETIMEDOUT":
-      return `Printer "${name4}" (${host}:${port}) cannot be reached. Check the network cable or Wi-Fi.`;
+      return `Printer "${name5}" (${host}:${port}) cannot be reached. Check the network cable or Wi-Fi.`;
     case "ENOTFOUND":
-      return `Printer "${name4}": the address "${host}" was not found.`;
+      return `Printer "${name5}": the address "${host}" was not found.`;
     case "ECONNRESET":
     case "EPIPE":
-      return `Printer "${name4}" dropped the connection while printing. The ticket will be sent again.`;
+      return `Printer "${name5}" dropped the connection while printing. The ticket will be sent again.`;
     case void 0:
     default:
-      return `Printer "${name4}" (${host}:${port}) failed: ${e.code ?? e.message}.`;
+      return `Printer "${name5}" (${host}:${port}) failed: ${e.code ?? e.message}.`;
   }
 }
 
@@ -81766,16 +82264,16 @@ try {
 [Console]::Out.Write(('STATE {0} {1} {2} {3} {4}' -f [int][bool]$p.WorkOffline, [int]$p.PrinterStatus, [int]$p.ExtendedPrinterStatus, [int]$p.DetectedErrorState, $present))
 `;
 var BLOCKING_ERRORS = { 4: "is out of paper", 7: "has its cover open", 8: "is jammed", 9: "is offline" };
-function parseProbe(out, name4) {
+function parseProbe(out, name5) {
   const s = out.trim();
-  if (s === "MISSING") return `Printer "${name4}" was not found in Windows. Check the printer name in Settings, Printers.`;
+  if (s === "MISSING") return `Printer "${name5}" was not found in Windows. Check the printer name in Settings, Printers.`;
   const m = /^STATE (\d+) (\d+) (\d+) (\d+) (\d+)$/.exec(s);
   if (!m) return null;
   const [offline2, status, extended2, error62, present] = m.slice(1).map(Number);
-  if (present === 0) return `Printer "${name4}" is not connected. Check its USB cable and power.`;
-  if (offline2 === 1 || status === 7 || extended2 === 7) return `Printer "${name4}" is offline. Check that it is on and connected.`;
+  if (present === 0) return `Printer "${name5}" is not connected. Check its USB cable and power.`;
+  if (offline2 === 1 || status === 7 || extended2 === 7) return `Printer "${name5}" is offline. Check that it is on and connected.`;
   const blocking = BLOCKING_ERRORS[error62];
-  return blocking ? `Printer "${name4}" ${blocking}.` : null;
+  return blocking ? `Printer "${name5}" ${blocking}.` : null;
 }
 function powershellPath(env = process.env) {
   const root = env.SystemRoot ?? env.windir ?? "C:\\Windows";
@@ -81784,6 +82282,7 @@ function powershellPath(env = process.env) {
 function powershellRunner(timeoutMs = 3e4, script = SPOOLER_SCRIPT) {
   const encoded = Buffer.from(script, "utf16le").toString("base64");
   return (r) => new Promise((resolve) => {
+    if (process.platform !== "win32") return resolve({ code: 1, stdout: "", stderr: "USB, Bluetooth and Windows-installed printers print from Windows only. On a Mac, use a network (Wi-Fi or LAN) printer, or a print agent on a Windows PC." });
     const child = spawn(powershellPath(), ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded], {
       env: { ...process.env, DINEPOS_SPOOL_PRINTER: r.printerName, DINEPOS_SPOOL_DOC: r.docName },
       windowsHide: true,
@@ -81835,25 +82334,25 @@ var WindowsSpoolerTransport = class {
   /** Asks Windows whether the queue's printer is plugged in, online and ready (prints nothing). */
   async probe(printer) {
     if (this.platform !== "win32") return;
-    const name4 = printer.windowsName?.trim();
-    if (!name4) throw new Error(`Printer "${printer.name}" needs its Windows printer name. Set it in Settings, Printers.`);
+    const name5 = printer.windowsName?.trim();
+    if (!name5) throw new Error(`Printer "${printer.name}" needs its Windows printer name. Set it in Settings, Printers.`);
     this.check ??= powershellRunner(2e4, PROBE_SCRIPT);
-    const res = await this.check({ printerName: name4, docName: "status", bytes: new Uint8Array() });
+    const res = await this.check({ printerName: name5, docName: "status", bytes: new Uint8Array() });
     if (res.timedOut || res.code !== 0) return;
-    const problem = parseProbe(res.stdout, name4);
+    const problem = parseProbe(res.stdout, name5);
     if (problem) throw new Error(problem);
   }
   async send({ printer, bytes }) {
     if (this.platform !== "win32") throw new Error("USB printers are only supported on Windows.");
-    const name4 = printer.windowsName?.trim();
-    if (!name4) throw new Error(`Printer "${printer.name}" needs its Windows printer name. Set it in Settings, Printers.`);
+    const name5 = printer.windowsName?.trim();
+    if (!name5) throw new Error(`Printer "${printer.name}" needs its Windows printer name. Set it in Settings, Printers.`);
     this.run ??= powershellRunner(this.timeoutMs);
-    const res = await this.run({ printerName: name4, docName: `DinePOS ${printer.name}`.slice(0, 60), bytes });
-    if (res.timedOut) throw new Error(`Printer "${name4}" timed out. Check that it is on and its Windows queue is not paused.`);
+    const res = await this.run({ printerName: name5, docName: `DinePOS ${printer.name}`.slice(0, 60), bytes });
+    if (res.timedOut) throw new Error(`Printer "${name5}" timed out. Check that it is on and its Windows queue is not paused.`);
     const out = res.stdout.trim();
     const ok = /^OK (\d+)$/.exec(out);
     if (ok && res.code === 0) {
-      if (Number(ok[1]) !== bytes.length) throw new Error(`Printer "${name4}" accepted only part of the ticket. It will be sent again.`);
+      if (Number(ok[1]) !== bytes.length) throw new Error(`Printer "${name5}" accepted only part of the ticket. It will be sent again.`);
       return;
     }
     const err = /^ERR (\w+) (\d+)$/.exec(out);
@@ -81861,13 +82360,607 @@ var WindowsSpoolerTransport = class {
       const stage = err[1];
       const code = Number(err[2]);
       const hint = WIN32_HINTS[code];
-      if (hint) throw new Error(`Printer "${name4}" ${hint}.`);
-      if (stage === "write") throw new Error(`Printer "${name4}" stopped while printing (Windows error ${code}). Check the cable and power.`);
-      throw new Error(`Printer "${name4}" could not start a print job (Windows error ${code} at ${stage}).`);
+      if (hint) throw new Error(`Printer "${name5}" ${hint}.`);
+      if (stage === "write") throw new Error(`Printer "${name5}" stopped while printing (Windows error ${code}). Check the cable and power.`);
+      throw new Error(`Printer "${name5}" could not start a print job (Windows error ${code} at ${stage}).`);
     }
     throw new Error("DinePOS could not start the Windows print helper. Check that antivirus is not blocking PowerShell.");
   }
 };
+
+// ../../packages/printing/src/detect.ts
+import net2 from "node:net";
+import { networkInterfaces } from "node:os";
+
+// ../../packages/printing/src/transports/powershell.ts
+import { spawn as spawn2 } from "node:child_process";
+var NOT_WINDOWS = "USB, Bluetooth and Windows-installed printers print from Windows only. On a Mac, use a network (Wi-Fi or LAN) printer, or a print agent on a Windows PC.";
+var runPowerShell = (r) => new Promise((resolve) => {
+  if (process.platform !== "win32") return resolve({ code: 1, stdout: "", stderr: NOT_WINDOWS });
+  const encoded = Buffer.from(r.script, "utf16le").toString("base64");
+  const max = r.maxOutput ?? 4096;
+  const child = spawn2(powershellPath(), ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded], {
+    env: { ...process.env, ...r.env ?? {} },
+    windowsHide: true,
+    stdio: ["pipe", "pipe", "pipe"]
+  });
+  let stdout = "";
+  let stderr = "";
+  let settled = false;
+  const finish = (res) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    resolve(res);
+  };
+  const timer = setTimeout(() => {
+    child.kill();
+    finish({ code: null, stdout, stderr, timedOut: true });
+  }, r.timeoutMs ?? 3e4);
+  child.stdout.setEncoding("utf8").on("data", (d) => {
+    if (stdout.length < max) stdout += d;
+  });
+  child.stderr.setEncoding("utf8").on("data", (d) => {
+    if (stderr.length < 4096) stderr += d;
+  });
+  child.on("error", (e) => finish({ code: null, stdout, stderr: String(e.message) }));
+  child.on("close", (code) => finish({ code, stdout, stderr }));
+  child.stdin.on("error", () => void 0);
+  child.stdin.end(r.stdin ?? "");
+});
+var PROFILES = { generic: { chunk: 1024 }, slow_buffer: { chunk: 256 } };
+var chunkFor = (profile) => profile === "slow_buffer" ? PROFILES.slow_buffer.chunk : PROFILES.generic.chunk;
+
+// ../../packages/printing/src/detect.ts
+var str = (v) => typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
+function classifyPort(portName) {
+  const p = portName.trim();
+  if (/^(nul:|PORTPROMPT:|FILE:|XPSPort:|SHRFAX:|ONENOTE)/i.test(p) || /^[A-Z]:\\/i.test(p) || /\.(pdf|xps|oxps|prn)$/i.test(p)) return "virtual";
+  if (/^USB\d+/i.test(p)) return "usb";
+  if (/^BTH/i.test(p) || /bluetooth/i.test(p)) return "bluetooth";
+  if (/^COM\d+:?$/i.test(p)) return "serial";
+  if (/^(IP_)?\d{1,3}(\.\d{1,3}){3}(_\d+)?$/.test(p) || /^WSD-/i.test(p) || /^TCPIP/i.test(p) || /^\\\\/.test(p)) return "network";
+  return "other";
+}
+var PRINTERS_SCRIPT = `$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$list = @(Get-CimInstance -ClassName Win32_Printer | ForEach-Object { [pscustomobject]@{ Name = [string]$_.Name; PortName = [string]$_.PortName; DriverName = [string]$_.DriverName; WorkOffline = [bool]$_.WorkOffline } })
+[Console]::Out.Write((ConvertTo-Json -InputObject $list -Compress))
+`;
+var PORTS_SCRIPT = `$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$out = @()
+foreach ($d in @(Get-CimInstance -ClassName Win32_PnPEntity -Filter "Name LIKE '%(COM%)'")) { $out += [pscustomobject]@{ Name = [string]$d.Name; Id = [string]$d.PNPDeviceID; Port = '' } }
+foreach ($n in [System.IO.Ports.SerialPort]::GetPortNames()) { $out += [pscustomobject]@{ Name = ''; Id = ''; Port = [string]$n } }
+[Console]::Out.Write((ConvertTo-Json -InputObject $out -Compress))
+`;
+function parseJsonList(stdout) {
+  const t = stdout.trim();
+  if (!t) return [];
+  const v = JSON.parse(t);
+  return (Array.isArray(v) ? v : [v]).filter((x) => !!x && typeof x === "object");
+}
+async function listWindowsPrinters(o = {}) {
+  if ((o.platform ?? process.platform) !== "win32") return [];
+  const res = await (o.run ?? runPowerShell)({ script: PRINTERS_SCRIPT, timeoutMs: 2e4, maxOutput: 256 * 1024 });
+  if (res.code !== 0 || res.timedOut) throw new Error("Windows could not list the installed printers. Try again, or type the printer name.");
+  return parseJsonList(res.stdout).map((r) => {
+    const port = str(r.PortName);
+    return { name: str(r.Name), port, driver: str(r.DriverName), offline: r.WorkOffline === true, connection: classifyPort(port) };
+  }).filter((p) => p.name).sort((a, b) => a.name.localeCompare(b.name));
+}
+async function listSerialPorts(o = {}) {
+  if ((o.platform ?? process.platform) !== "win32") return [];
+  const res = await (o.run ?? runPowerShell)({ script: PORTS_SCRIPT, timeoutMs: 2e4, maxOutput: 128 * 1024 });
+  if (res.code !== 0 || res.timedOut) throw new Error("Windows could not list the COM ports. Try again, or type the COM port.");
+  const byPort = /* @__PURE__ */ new Map();
+  for (const r of parseJsonList(res.stdout)) {
+    const name5 = str(r.Name);
+    const fromName = /\((COM\d+)\)/i.exec(name5)?.[1]?.toUpperCase();
+    const port = fromName ?? str(r.Port).toUpperCase();
+    if (!/^COM\d+$/.test(port)) continue;
+    const bluetooth = /^BTHENUM\\/i.test(str(r.Id)) || /bluetooth/i.test(name5);
+    const prev = byPort.get(port);
+    if (!prev || !prev.bluetooth && bluetooth || prev.name === prev.port) byPort.set(port, { port, name: name5 || port, bluetooth: bluetooth || !!prev?.bluetooth });
+  }
+  return [...byPort.values()].sort((a, b) => Number(a.port.slice(3)) - Number(b.port.slice(3)));
+}
+function isPrivate(ip) {
+  const [a, b] = ip.split(".").map(Number);
+  return a === 10 || a === 172 && b >= 16 && b <= 31 || a === 192 && b === 168;
+}
+function candidateHosts(ifaces = networkInterfaces()) {
+  const out = /* @__PURE__ */ new Set();
+  const own2 = /* @__PURE__ */ new Set();
+  for (const list of Object.values(ifaces)) {
+    for (const i of list ?? []) {
+      if (i.family !== "IPv4" || i.internal || !isPrivate(i.address)) continue;
+      own2.add(i.address);
+      const base = i.address.split(".").slice(0, 3).join(".");
+      for (let h = 1; h <= 254; h++) out.add(`${base}.${h}`);
+    }
+  }
+  for (const o of own2) out.delete(o);
+  return [...out];
+}
+function probe(host, port, timeoutMs) {
+  return new Promise((resolve) => {
+    const s = net2.createConnection({ host, port });
+    const done = (ok) => {
+      s.destroy();
+      resolve(ok);
+    };
+    s.setTimeout(timeoutMs, () => done(false));
+    s.once("connect", () => done(true));
+    s.once("error", () => done(false));
+  });
+}
+var ipKey = (ip) => ip.split(".").reduce((n2, x) => n2 * 256 + Number(x), 0);
+async function scanHosts(hosts, port = 9100, timeoutMs = 400, concurrency = 64) {
+  const found = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < hosts.length) {
+      const h = hosts[next++];
+      if (await probe(h, port, timeoutMs)) found.push(h);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, hosts.length) }, worker));
+  return found.sort((a, b) => ipKey(a) - ipKey(b));
+}
+async function discoverNetworkPrinters(o = {}) {
+  const port = o.port ?? 9100;
+  const hosts = candidateHosts(o.ifaces).slice(0, 2048);
+  const found = await scanHosts(hosts, port);
+  return { scanned: hosts.length, port, found: found.map((host) => ({ host, address: `${host}:${port}` })) };
+}
+
+// ../../packages/printing/src/transports/android.ts
+import net3 from "node:net";
+var BRIDGE_USB = /^usb:([0-9a-f]{4}):([0-9a-f]{4})(?::([A-Za-z0-9._-]{1,64}))?$/;
+var BRIDGE_BT = /^bt:((?:[0-9A-F]{2}:){5}[0-9A-F]{2})$/;
+var text2 = (v, fallback) => typeof v === "string" && v ? v : fallback;
+var BLUETOOTH_MAC = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i;
+function bridgeConfig(env = process.env) {
+  const m = /^(\d{1,5}):([A-Za-z0-9_-]{20,})$/.exec(env.DINEPOS_ANDROID_BRIDGE ?? "");
+  return m ? { port: Number(m[1]), token: m[2] } : null;
+}
+function bridgeAddress(transport, device) {
+  const d = (device ?? "").trim();
+  if (transport === "usbdirect") {
+    const m = /^([0-9a-f]{4}):([0-9a-f]{4})(?::([0-9A-Za-z._-]{1,64}))?$/i.exec(d);
+    return m ? `usb:${m[1].toLowerCase()}:${m[2].toLowerCase()}${m[3] ? `:${m[3]}` : ""}` : null;
+  }
+  if (transport === "serial" && BLUETOOTH_MAC.test(d)) return `bt:${d.toUpperCase()}`;
+  return null;
+}
+function fromBridgeAddress(address) {
+  const u = BRIDGE_USB.exec(address);
+  if (u) return { transport: "usbdirect", device: `${u[1].toUpperCase()}:${u[2].toUpperCase()}${u[3] ? `:${u[3]}` : ""}` };
+  const b = BRIDGE_BT.exec(address);
+  return b ? { transport: "serial", device: b[1] } : null;
+}
+function call(cfg, req, payload, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const socket = net3.createConnection({ host: "127.0.0.1", port: cfg.port });
+    let buf = "";
+    let settled = false;
+    const done = (e, v) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      if (e) reject(e);
+      else resolve(v);
+    };
+    socket.setTimeout(timeoutMs, () => done(new Error("The printer did not answer in time.")));
+    socket.on("error", () => done(new Error("The printer service of the app is not available. Close DinePOS and open it again.")));
+    socket.on("connect", () => {
+      socket.write(JSON.stringify({ ...req, token: cfg.token, length: payload?.length ?? 0 }) + "\n");
+      if (payload) socket.write(payload);
+    });
+    socket.setEncoding("utf8");
+    socket.on("data", (c) => {
+      buf += c;
+      const i = buf.indexOf("\n");
+      if (i < 0) return;
+      try {
+        done(null, JSON.parse(buf.slice(0, i)));
+      } catch {
+        done(new Error("The printer service of the app answered something unexpected."));
+      }
+    });
+    socket.on("end", () => done(new Error("The printer service of the app closed the connection.")));
+  });
+}
+async function listAndroidPrinters(env = process.env) {
+  const cfg = bridgeConfig(env);
+  if (!cfg) return [];
+  const r = await call(cfg, { op: "list" }, null, 8e3);
+  if (r.ok !== true) throw new Error(text2(r.error, "Printers could not be listed."));
+  const out = [];
+  for (const raw of Array.isArray(r.printers) ? r.printers : []) {
+    const p = raw;
+    const at = typeof p.address === "string" ? fromBridgeAddress(p.address) : null;
+    if (!at) continue;
+    out.push({ ...at, name: text2(p.name, "Printer").slice(0, 60), detail: text2(p.detail, "").slice(0, 120), builtin: p.builtin === true, allowed: p.allowed !== false });
+  }
+  return out;
+}
+var AndroidTransport = class {
+  constructor(env = process.env) {
+    this.env = env;
+  }
+  env;
+  async send({ printer: target2, bytes }) {
+    const cfg = bridgeConfig(this.env);
+    if (!cfg) throw new Error("This printer prints only from the DinePOS app on the phone or tablet it was set up on.");
+    const address = bridgeAddress(target2.transport, target2.device);
+    if (!address) throw new Error("This printer address is not one Android knows (USB VID:PID, or a Bluetooth address).");
+    const r = await call(cfg, { op: "print", address, slow: target2.profile === "slow_buffer" }, bytes, 3e4);
+    if (r.ok !== true) throw new Error(text2(r.error, "The printer did not print."));
+  }
+};
+
+// ../../packages/printing/src/transports/serial.ts
+var BAUDS = [9600, 19200, 38400, 57600, 115200];
+function parseSerialAddress(address) {
+  const m = /^COM([1-9]\d{0,2})(?::(\d+))?$/i.exec((address ?? "").trim());
+  if (!m) return null;
+  const baud = m[2] ? Number(m[2]) : 9600;
+  if (!BAUDS.includes(baud)) return null;
+  return { port: `COM${m[1]}`, baud };
+}
+function serialScript() {
+  return `$ErrorActionPreference = 'Stop'
+function Fail($stage, $err) {
+  $e = $err.Exception
+  while ($e.InnerException) { $e = $e.InnerException }
+  [Console]::Out.Write('ERR ' + $stage + ' ' + $e.GetType().Name)
+  exit 1
+}
+$data = [Convert]::FromBase64String([Console]::In.ReadToEnd().Trim())
+$chunk = [int]$env:POS_SERIAL_CHUNK
+try {
+  $p = New-Object System.IO.Ports.SerialPort($env:POS_SERIAL_PORT, [int]$env:POS_SERIAL_BAUD, [System.IO.Ports.Parity]::None, 8, [System.IO.Ports.StopBits]::One)
+  $p.Handshake = [System.IO.Ports.Handshake]::None
+  $p.WriteTimeout = 15000
+  $p.Open()
+} catch { Fail 'open' $_ }
+try {
+  for ($i = 0; $i -lt $data.Length; $i += $chunk) {
+    $p.Write($data, $i, [Math]::Min($chunk, $data.Length - $i))
+  }
+  $deadline = [DateTime]::UtcNow.AddSeconds(15)
+  while ($p.BytesToWrite -gt 0 -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 50 }
+  if ($p.BytesToWrite -gt 0) { $p.Close(); [Console]::Out.Write('ERR timeout'); exit 1 }
+  Start-Sleep -Milliseconds 300
+  $p.Close()
+  [Console]::Out.Write('OK ' + $data.Length)
+} catch {
+  try { $p.Close() } catch { }
+  Fail 'write' $_
+}
+`;
+}
+var NOT_FOUND = ["IOException", "ArgumentException", "ArgumentOutOfRangeException", "FileNotFoundException", "InvalidOperationException"];
+var SerialTransport = class {
+  platform;
+  run;
+  timeoutMs;
+  constructor(o = {}) {
+    this.platform = o.platform ?? process.platform;
+    this.run = o.run ?? runPowerShell;
+    this.timeoutMs = o.timeoutMs ?? 45e3;
+  }
+  async send({ printer: p, bytes }) {
+    if (this.platform !== "win32") throw new Error("Bluetooth and COM port printers are only available on Windows.");
+    const a = parseSerialAddress(p.device);
+    if (!a) throw new Error("This printer needs a COM port as its address, like COM5 (see Bluetooth settings, COM Ports).");
+    const chunk = chunkFor(p.profile);
+    const res = await this.run({
+      script: serialScript(),
+      stdin: Buffer.from(bytes).toString("base64"),
+      timeoutMs: this.timeoutMs,
+      env: { POS_SERIAL_PORT: a.port, POS_SERIAL_BAUD: String(a.baud), POS_SERIAL_CHUNK: String(chunk) }
+    });
+    explain(a.port, res, bytes.length);
+  }
+};
+function explain(port, res, expected) {
+  const slow = `Printer on ${port} did not accept the data in time. Check that it is on, paired and within range.`;
+  if (res.timedOut) throw new Error(slow);
+  const out = res.stdout.trim();
+  const ok = /^OK (\d+)$/.exec(out);
+  if (ok && res.code === 0) {
+    const n2 = Number(ok[1]);
+    if (n2 !== expected) throw new Error(`Printer on ${port} accepted ${n2} of ${expected} bytes. The job will be retried.`);
+    return;
+  }
+  if (out === "ERR timeout") throw new Error(slow);
+  const err = /^ERR (open|write) (\w+)$/.exec(out);
+  if (err) {
+    const [, stage, type] = err;
+    if (type === "TimeoutException") throw new Error(slow);
+    if (stage === "open" && type === "UnauthorizedAccessException") throw new Error(`${port} is in use by another program (or the Bluetooth link is busy). Close other printing apps and try again.`);
+    if (stage === "open" && NOT_FOUND.includes(type)) throw new Error(`${port} was not found or the printer is off. Check it is paired in Windows Bluetooth settings and use its Outgoing COM port.`);
+    if (stage === "write") throw new Error(`The connection to ${port} dropped while printing (${type}). Check the printer is on and in range.`);
+    throw new Error(`${port} could not be opened (${type}).`);
+  }
+  throw new Error("The app could not start the Windows print helper. Check that antivirus is not blocking PowerShell.");
+}
+
+// ../../packages/printing/src/transports/usb-direct.ts
+var str2 = (v) => typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
+var VENDORS = {
+  "0416": "Winbond (common in 58/80 mm POS printers)",
+  "04b8": "Epson",
+  "0519": "Star Micronics",
+  "0dd4": "Custom",
+  "1504": "Bixolon",
+  "0483": "STMicroelectronics (common in POS printers)",
+  "1fc9": "NXP (common in POS printers)",
+  "28e9": "GigaDevice (common in POS printers)",
+  "0fe6": "ICS (common in POS printers)",
+  "154f": "SNBC",
+  "0b00": "Ingenico",
+  "0525": "Netchip (common in POS printers)",
+  "2d37": "Xprinter",
+  "6868": "Xprinter/Rongta",
+  "1a86": "QinHeng (USB-serial / POS printers)",
+  "0485": "Nokia/TVS",
+  "0d3a": "Posiflex"
+};
+function parseUsbAddress(address) {
+  const m = /^([0-9a-fA-F]{4}):([0-9a-fA-F]{4})(?::([0-9A-Za-z._-]{1,64}))?$/.exec((address ?? "").trim());
+  if (!m) return null;
+  return { vid: m[1].toLowerCase(), pid: m[2].toLowerCase(), serial: m[3] ? m[3].toLowerCase() : null };
+}
+function idFromInterfacePath(path14) {
+  const m = /^\\\\\?\\usb#vid_([0-9a-f]{4})&pid_([0-9a-f]{4})(?:&[^#]*)?#([^#]+)#\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/i.exec(path14.trim());
+  if (!m) return null;
+  const inst = m[3];
+  const serial = inst.includes("&") || !/^[0-9A-Za-z._-]{1,64}$/.test(inst) ? null : inst.toLowerCase();
+  return { vid: m[1].toLowerCase(), pid: m[2].toLowerCase(), serial };
+}
+var CSHARP = `
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class PosUsb {
+  [StructLayout(LayoutKind.Sequential)] struct SP_DEVICE_INTERFACE_DATA { public int cbSize; public Guid InterfaceClassGuid; public int Flags; public IntPtr Reserved; }
+  [StructLayout(LayoutKind.Sequential)] struct SP_DEVINFO_DATA { public int cbSize; public Guid ClassGuid; public int DevInst; public IntPtr Reserved; }
+  [DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr SetupDiGetClassDevs(ref Guid g, IntPtr enumerator, IntPtr hwnd, int flags);
+  [DllImport("setupapi.dll", SetLastError = true)] static extern bool SetupDiEnumDeviceInterfaces(IntPtr set, IntPtr dev, ref Guid g, int index, ref SP_DEVICE_INTERFACE_DATA d);
+  [DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool SetupDiGetDeviceInterfaceDetail(IntPtr set, ref SP_DEVICE_INTERFACE_DATA d, IntPtr detail, int size, out int required, ref SP_DEVINFO_DATA info);
+  [DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool SetupDiGetDeviceRegistryProperty(IntPtr set, ref SP_DEVINFO_DATA info, int prop, out int regType, byte[] buf, int size, out int required);
+  [DllImport("setupapi.dll")] static extern bool SetupDiDestroyDeviceInfoList(IntPtr set);
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateFile(string name, uint access, uint share, IntPtr sec, uint disposition, uint flags, IntPtr template);
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool WriteFile(IntPtr h, byte[] buf, int n, out int written, IntPtr overlapped);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [StructLayout(LayoutKind.Sequential, Pack = 1)] struct USB_INTERFACE_DESCRIPTOR { public byte bLength, bDescriptorType, bInterfaceNumber, bAlternateSetting, bNumEndpoints, bInterfaceClass, bInterfaceSubClass, bInterfaceProtocol, iInterface; }
+  [StructLayout(LayoutKind.Sequential)] struct WINUSB_PIPE_INFORMATION { public int PipeType; public byte PipeId; public ushort MaximumPacketSize; public byte Interval; }
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "CreateFile")] static extern Microsoft.Win32.SafeHandles.SafeFileHandle OpenDevice(string name, uint access, uint share, IntPtr sec, uint disposition, uint flags, IntPtr template);
+  [DllImport("winusb.dll", SetLastError = true)] static extern bool WinUsb_Initialize(Microsoft.Win32.SafeHandles.SafeFileHandle h, out IntPtr ih);
+  [DllImport("winusb.dll", SetLastError = true)] static extern bool WinUsb_Free(IntPtr ih);
+  [DllImport("winusb.dll", SetLastError = true)] static extern bool WinUsb_QueryInterfaceSettings(IntPtr ih, byte alt, out USB_INTERFACE_DESCRIPTOR d);
+  [DllImport("winusb.dll", SetLastError = true)] static extern bool WinUsb_QueryPipe(IntPtr ih, byte alt, byte index, out WINUSB_PIPE_INFORMATION p);
+  [DllImport("winusb.dll", SetLastError = true)] static extern bool WinUsb_SetPipePolicy(IntPtr ih, byte pipe, uint policy, uint len, ref uint value);
+  [DllImport("winusb.dll", SetLastError = true)] static extern bool WinUsb_WritePipe(IntPtr ih, byte pipe, byte[] buf, int len, out int written, IntPtr overlapped);
+
+  static Guid USBPRINT = new Guid("28d78fad-5a12-11d1-ae5b-0000f8031c4f");
+  const int DIGCF_PRESENT = 0x2, DIGCF_DEVICEINTERFACE = 0x10, SPDRP_DEVICEDESC = 0x0, SPDRP_FRIENDLYNAME = 0xC;
+
+  static string Prop(IntPtr set, ref SP_DEVINFO_DATA info, int prop) {
+    int t, req; byte[] b = new byte[1024];
+    if (!SetupDiGetDeviceRegistryProperty(set, ref info, prop, out t, b, b.Length, out req) || req < 2) return null;
+    return Encoding.Unicode.GetString(b, 0, req - 2).TrimEnd('\\0');
+  }
+
+  /** Interface paths of present devices with this interface class. */
+  static List<string[]> Interfaces(Guid g) {
+    var found = new List<string[]>();
+    IntPtr set = SetupDiGetClassDevs(ref g, IntPtr.Zero, IntPtr.Zero, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
+    if (set == new IntPtr(-1)) return found;
+    try {
+      for (int i = 0; i < 64; i++) {
+        var d = new SP_DEVICE_INTERFACE_DATA(); d.cbSize = Marshal.SizeOf(d);
+        if (!SetupDiEnumDeviceInterfaces(set, IntPtr.Zero, ref g, i, ref d)) break;
+        var info = new SP_DEVINFO_DATA(); info.cbSize = Marshal.SizeOf(info);
+        int req;
+        SetupDiGetDeviceInterfaceDetail(set, ref d, IntPtr.Zero, 0, out req, ref info);
+        if (req <= 0) continue;
+        IntPtr buf = Marshal.AllocHGlobal(req);
+        try {
+          Marshal.WriteInt32(buf, IntPtr.Size == 8 ? 8 : 6); // cbSize of SP_DEVICE_INTERFACE_DETAIL_DATA_W
+          if (!SetupDiGetDeviceInterfaceDetail(set, ref d, buf, req, out req, ref info)) continue;
+          string path = Marshal.PtrToStringUni(new IntPtr(buf.ToInt64() + 4));
+          string name = Prop(set, ref info, SPDRP_FRIENDLYNAME) ?? Prop(set, ref info, SPDRP_DEVICEDESC) ?? "";
+          found.Add(new string[] { path, name });
+        } finally { Marshal.FreeHGlobal(buf); }
+      }
+    } finally { SetupDiDestroyDeviceInfoList(set); }
+    return found;
+  }
+
+  /** [path, name, kind]: usbprint printers, then printer-class devices (USB class 07) running the WinUSB driver. */
+  public static List<string[]> List() {
+    var found = new List<string[]>();
+    foreach (var p in Interfaces(USBPRINT)) found.Add(new string[] { p[0], p[1], "usbprint" });
+    var guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    try {
+      using (var usb = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\\CurrentControlSet\\Enum\\USB")) { // \\ in this template literal is one backslash in C#
+        if (usb != null) foreach (var dev in usb.GetSubKeyNames()) {
+          using (var dk = usb.OpenSubKey(dev)) { if (dk == null) continue;
+            foreach (var inst in dk.GetSubKeyNames()) {
+              using (var ik = dk.OpenSubKey(inst)) { if (ik == null) continue;
+                var service = ik.GetValue("Service") as string;
+                var compat = ik.GetValue("CompatibleIDs") as string[];
+                if (service == null || !service.Equals("WinUSB", StringComparison.OrdinalIgnoreCase) || compat == null) continue;
+                bool printer = false;
+                foreach (var c in compat) if (c.IndexOf("Class_07", StringComparison.OrdinalIgnoreCase) >= 0) printer = true;
+                if (!printer) continue;
+                using (var pk = ik.OpenSubKey("Device Parameters")) { if (pk == null) continue;
+                  var many = pk.GetValue("DeviceInterfaceGUIDs") as string[];
+                  if (many != null) foreach (var x in many) guids.Add(x);
+                  var one = pk.GetValue("DeviceInterfaceGUID") as string;
+                  if (one != null) guids.Add(one);
+                }
+              }
+            }
+          }
+        }
+      }
+    } catch (Exception) { /* registry not readable: usbprint printers are still listed */ }
+    foreach (var gs in guids) {
+      Guid g;
+      try { g = new Guid(gs); } catch (Exception) { continue; }
+      foreach (var p in Interfaces(g)) found.Add(new string[] { p[0], p[1], "winusb" });
+    }
+    return found;
+  }
+
+  /** Writes through WinUSB to the first bulk OUT endpoint. probeOnly: open and find the endpoint, send nothing. */
+  static string SendWinUsb(string path, byte[] data, int chunk, bool probeOnly) {
+    using (var h = OpenDevice(path, 0xC0000000, 0x3, IntPtr.Zero, 3, 0x40000000, IntPtr.Zero)) { // read/write, overlapped (WinUSB needs it)
+      if (h.IsInvalid) return "ERR open " + Marshal.GetLastWin32Error();
+      IntPtr ih;
+      if (!WinUsb_Initialize(h, out ih)) return "ERR init " + Marshal.GetLastWin32Error();
+      try {
+        USB_INTERFACE_DESCRIPTOR d;
+        if (!WinUsb_QueryInterfaceSettings(ih, 0, out d)) return "ERR init " + Marshal.GetLastWin32Error();
+        byte pipe = 0;
+        for (byte i = 0; i < d.bNumEndpoints; i++) {
+          WINUSB_PIPE_INFORMATION p;
+          if (WinUsb_QueryPipe(ih, 0, i, out p) && p.PipeType == 2 && (p.PipeId & 0x80) == 0) { pipe = p.PipeId; break; } // bulk, host to printer
+        }
+        if (pipe == 0) return "ERR init 50";
+        if (probeOnly) return "OK probe " + pipe;
+        uint timeout = 10000;
+        WinUsb_SetPipePolicy(ih, pipe, 0x03, 4, ref timeout); // PIPE_TRANSFER_TIMEOUT: a printer out of paper must not hang the queue
+        int off = 0;
+        while (off < data.Length) {
+          int n = Math.Min(chunk, data.Length - off);
+          byte[] part = new byte[n];
+          Buffer.BlockCopy(data, off, part, 0, n);
+          int w;
+          if (!WinUsb_WritePipe(ih, pipe, part, n, out w, IntPtr.Zero)) return "ERR write " + Marshal.GetLastWin32Error();
+          if (w <= 0) return "ERR write 0";
+          off += w;
+        }
+        return "OK " + off;
+      } finally { WinUsb_Free(ih); }
+    }
+  }
+
+  public static string Send(string vid, string pid, string serial, byte[] data, int chunk, bool probeOnly) {
+    string want = "vid_" + vid + "&pid_" + pid;
+    string path = null, kind = null;
+    foreach (var p in List()) {
+      string lp = p[0].ToLowerInvariant();
+      if (lp.IndexOf(want, StringComparison.Ordinal) < 0) continue;
+      if (!string.IsNullOrEmpty(serial) && lp.IndexOf("#" + serial + "#", StringComparison.Ordinal) < 0) continue;
+      path = p[0]; kind = p[2]; break;
+    }
+    if (path == null) return "ERR notfound";
+    if (kind == "winusb") return SendWinUsb(path, data, chunk, probeOnly);
+    if (probeOnly) return "OK probe usbprint";
+    IntPtr h = CreateFile(path, 0x40000000, 0x3, IntPtr.Zero, 3, 0, IntPtr.Zero); // GENERIC_WRITE, share read/write, OPEN_EXISTING
+    if (h == new IntPtr(-1)) return "ERR open " + Marshal.GetLastWin32Error();
+    try {
+      int off = 0;
+      while (off < data.Length) {
+        int n = Math.Min(chunk, data.Length - off);
+        byte[] part = new byte[n];
+        Buffer.BlockCopy(data, off, part, 0, n);
+        int w;
+        if (!WriteFile(h, part, n, out w, IntPtr.Zero)) return "ERR write " + Marshal.GetLastWin32Error();
+        if (w <= 0) return "ERR write 0";
+        off += w;
+      }
+      return "OK " + off;
+    } finally { CloseHandle(h); }
+  }
+}
+`;
+function usbScript() {
+  return `$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+Add-Type -TypeDefinition @'
+${CSHARP}
+'@
+if ($env:POS_USB_MODE -eq 'send') {
+  $data = [Convert]::FromBase64String([Console]::In.ReadToEnd().Trim())
+  [Console]::Out.Write([PosUsb]::Send($env:POS_USB_VID, $env:POS_USB_PID, $env:POS_USB_SERIAL, $data, [int]$env:POS_USB_CHUNK, $false))
+} elseif ($env:POS_USB_MODE -eq 'probe') {
+  [Console]::Out.Write([PosUsb]::Send($env:POS_USB_VID, $env:POS_USB_PID, $env:POS_USB_SERIAL, [byte[]]@(), 1, $true))
+} else {
+  $out = @()
+  foreach ($p in [PosUsb]::List()) { $out += [pscustomobject]@{ Path = [string]$p[0]; Name = [string]$p[1]; Kind = [string]$p[2] } }
+  [Console]::Out.Write((ConvertTo-Json -InputObject $out -Compress))
+}
+`;
+}
+async function listUsbPrinters(o = {}) {
+  if ((o.platform ?? process.platform) !== "win32") return [];
+  const res = await (o.run ?? runPowerShell)({ script: usbScript(), env: { POS_USB_MODE: "list" }, timeoutMs: 3e4, maxOutput: 64 * 1024 });
+  if (res.code !== 0 || res.timedOut) throw new Error("Windows could not list the USB printers. Try again.");
+  const t = res.stdout.trim();
+  if (!t) return [];
+  const raw = JSON.parse(t);
+  const out = [];
+  for (const r of Array.isArray(raw) ? raw : [raw]) {
+    const id = idFromInterfacePath(str2(r?.Path));
+    if (!id) continue;
+    out.push({ id: [id.vid, id.pid, id.serial].filter(Boolean).join(":"), vid: id.vid, pid: id.pid, serial: id.serial, name: str2(r.Name).trim() || "USB printer", vendor: VENDORS[id.vid] ?? null, driver: r.Kind === "winusb" ? "winusb" : "usbprint" });
+  }
+  return out;
+}
+var UsbDirectTransport = class {
+  platform;
+  run;
+  timeoutMs;
+  constructor(o = {}) {
+    this.platform = o.platform ?? process.platform;
+    this.run = o.run ?? runPowerShell;
+    this.timeoutMs = o.timeoutMs ?? 45e3;
+  }
+  async send({ printer: p, bytes }) {
+    if (this.platform !== "win32") throw new Error("Direct USB printing is only available on Windows.");
+    const a = parseUsbAddress(p.device);
+    if (!a) throw new Error("This printer needs its USB printer id (vendor:product), set when it was detected.");
+    const chunk = chunkFor(p.profile);
+    const res = await this.run({
+      script: usbScript(),
+      stdin: Buffer.from(bytes).toString("base64"),
+      timeoutMs: this.timeoutMs,
+      env: { POS_USB_MODE: "send", POS_USB_VID: a.vid, POS_USB_PID: a.pid, POS_USB_SERIAL: a.serial ?? "", POS_USB_CHUNK: String(chunk) }
+    });
+    explain2(p.name, res, bytes.length);
+  }
+};
+function explain2(name5, res, expected) {
+  if (res.timedOut) throw new Error(`USB printer "${name5}" did not take the receipt. Check that it has paper, the cover is closed and it is switched on.`);
+  const out = res.stdout.trim();
+  const ok = /^OK (\d+)$/.exec(out);
+  if (ok && res.code === 0) {
+    const n2 = Number(ok[1]);
+    if (n2 !== expected) throw new Error(`USB printer "${name5}" accepted ${n2} of ${expected} bytes. The job will be retried.`);
+    return;
+  }
+  if (out === "ERR notfound") throw new Error(`USB printer "${name5}" is not connected. Check the USB cable and that the printer is switched on.`);
+  const err = /^ERR (open|write|init) (\d+)$/.exec(out);
+  if (err) {
+    const stage = err[1], code = Number(err[2]);
+    if (stage === "init") throw new Error(`USB printer "${name5}" could not be opened (Windows error ${code}). Unplug it, plug it back in and try again.`);
+    if (stage === "write" && code === 121) throw new Error(`USB printer "${name5}" did not take the receipt. Check that it has paper, the cover is closed and it is switched on.`);
+    if (stage === "open" && (code === 5 || code === 32)) throw new Error(`USB printer "${name5}" is in use by another program or a Windows print job. Wait a moment; it will retry.`);
+    if (stage === "open") throw new Error(`USB printer "${name5}" is not connected (Windows error ${code}). Check the USB cable.`);
+    if (code === 1167 || code === 22) throw new Error(`USB printer "${name5}" was unplugged while printing. Plug it back in; the bill will print again.`);
+    throw new Error(`USB printer "${name5}" stopped while printing (Windows error ${code}). Check paper and power.`);
+  }
+  throw new Error("The app could not start the Windows print helper. Check that antivirus is not blocking PowerShell.");
+}
 
 // src/core/business-day.ts
 function currentBusinessDate(db) {
@@ -81897,6 +82990,7 @@ var CONFIG_DEFAULTS = {
   "outlet.fssai": null,
   "outlet.phone": null,
   "bill.prefix": DEFAULT_BILL_PREFIX,
+  "bill.numberFormat": DEFAULT_BILL_NUMBER_FORMAT,
   "bill.footerLines": ["Thank you! Please visit again."],
   "bill.roundOffStep": 100,
   "bill.roundOffTie": "up",
@@ -81909,8 +83003,11 @@ var CONFIG_DEFAULTS = {
   "kot.default_station_id": null,
   "kds.amberMin": 10,
   "kds.redMin": 20,
+  "kds.enabled": false,
+  "kds.printPaper": true,
   "reservation.holdMin": 30,
   "online.settings": DEFAULT_ONLINE_SETTINGS,
+  "online.menuSync": DEFAULT_MENU_SYNC,
   "reservation.graceMin": 15,
   "backup.copyDir": null,
   "cloud.remoteDevices": false
@@ -81975,8 +83072,430 @@ function floorChanged(ctx, data) {
   ctx.emit("floor", "floor.changed", data);
 }
 
-// src/queries/menu.ts
+// src/commands/menu-times-support.ts
+function timesByRef(db, kind) {
+  const out = /* @__PURE__ */ new Map();
+  for (const r of db.prepare("SELECT ref_id, windows_json FROM menu_times WHERE kind = ?").all(kind)) {
+    try {
+      const parsed = menuTimesSchema.safeParse(JSON.parse(r.windows_json));
+      if (parsed.success && parsed.data) out.set(r.ref_id, parsed.data);
+    } catch {
+    }
+  }
+  return out;
+}
+function saveTimes(ctx, kind, refId, times) {
+  if (times === void 0) return false;
+  const before = timesByRef(ctx.db, kind).get(refId) ?? null;
+  if (JSON.stringify(before) === JSON.stringify(times)) return false;
+  if (times) {
+    ctx.db.prepare("INSERT INTO menu_times (kind, ref_id, windows_json) VALUES (?, ?, ?) ON CONFLICT(kind, ref_id) DO UPDATE SET windows_json = excluded.windows_json").run(kind, refId, JSON.stringify(times));
+  } else ctx.db.prepare("DELETE FROM menu_times WHERE kind = ? AND ref_id = ?").run(kind, refId);
+  ctx.audit({ entity: kind === "item" ? "menu_item" : "category", entityId: refId, action: `${kind === "item" ? "menu_item" : "category"}.times`, before: { times: before }, after: { times } });
+  return true;
+}
+function offTimeReason(db, item, at, timeZone) {
+  const itemTimes2 = timesByRef(db, "item");
+  const catTimes = timesByRef(db, "category");
+  if (itemTimes2.size === 0 && catTimes.size === 0) return null;
+  const categories2 = db.prepare("SELECT id, parent_id FROM category").all().map((c) => ({
+    id: c.id,
+    parentId: c.parent_id,
+    times: catTimes.get(c.id) ?? null
+  }));
+  const dish = { categoryId: item.category_id, times: itemTimes2.get(item.id) ?? null };
+  if (itemOnTime(dish, categories2, at, timeZone)) return null;
+  const own2 = dish.times ? menuTimesLabel(dish.times) : "";
+  const cat = categories2.find((c) => c.id === item.category_id);
+  const when = own2 || (cat?.times ? menuTimesLabel(cat.times) : "");
+  return `${item.name} is not served at this time${when ? ` (served ${when})` : ""}.`;
+}
+
+// src/queries/order-snapshot.ts
 var opt = (v) => v === null ? void 0 : v;
+function counterCustomer(order) {
+  if (order.type !== "takeaway" && order.type !== "delivery") return {};
+  const c = { name: opt(order.customer_name ?? null), phone: opt(order.customer_phone ?? null), address: opt(order.delivery_address ?? null) };
+  const customer = Object.fromEntries(Object.entries(c).filter(([, v]) => v !== void 0));
+  return Object.keys(customer).length ? { customer } : {};
+}
+function loadOrderRow(db, orderId) {
+  return db.prepare('SELECT * FROM "order" WHERE id = ?').get(orderId);
+}
+function getOrderSnapshot(db, orderId) {
+  const order = loadOrderRow(db, orderId);
+  if (!order) return void 0;
+  const table = order.table_id ? db.prepare(
+    `SELECT t.id, t.label, t.area_id, tp.pricing_mode FROM dining_table t
+           JOIN area a ON a.id = t.area_id LEFT JOIN tax_profile tp ON tp.id = a.tax_profile_id
+           WHERE t.id = ?`
+  ).get(order.table_id) : void 0;
+  const itemRows = db.prepare(
+    `SELECT oi.*, k.kot_no FROM order_item oi LEFT JOIN kot k ON k.id = oi.kot_id
+       WHERE oi.order_id = ? ORDER BY oi.added_at, oi.rowid`
+  ).all(orderId);
+  const addonRows = db.prepare(
+    `SELECT a.* FROM order_item_addon a JOIN order_item oi ON oi.id = a.order_item_id
+       WHERE oi.order_id = ? ORDER BY a.order_item_id, a.addon_id`
+  ).all(orderId);
+  const addonsByItem = /* @__PURE__ */ new Map();
+  for (const a of addonRows) addonsByItem.set(a.order_item_id, [...addonsByItem.get(a.order_item_id) ?? [], a]);
+  const comboLinks = new Map(
+    db.prepare("SELECT c.order_item_id, c.parent_id FROM order_item_combo c JOIN order_item oi ON oi.id = c.order_item_id WHERE oi.order_id = ?").all(orderId).map((l) => [l.order_item_id, l.parent_id])
+  );
+  const dishesOf = /* @__PURE__ */ new Map();
+  for (const r of itemRows) {
+    const parent = comboLinks.get(r.id);
+    if (parent) dishesOf.set(parent, [...dishesOf.get(parent) ?? [], { name: r.name_snapshot, qty: r.qty, status: r.status, ...r.kot_no ? { kotNo: r.kot_no } : {} }]);
+  }
+  const items2 = itemRows.filter((r) => !comboLinks.has(r.id)).map((r) => ({
+    id: r.id,
+    itemId: r.item_id,
+    variantId: opt(r.variant_id),
+    name: r.name_snapshot,
+    qty: r.qty,
+    unitPricePaise: r.unit_price_paise,
+    taxRateBp: r.tax_rate_bp,
+    addons: (addonsByItem.get(r.id) ?? []).map((a) => ({
+      addonId: a.addon_id,
+      name: a.name_snapshot,
+      qty: a.qty,
+      pricePaise: a.price_paise
+    })),
+    note: opt(r.note),
+    course: r.course,
+    stationId: opt(r.station_id),
+    status: r.status,
+    kotId: opt(r.kot_id),
+    kotNo: opt(r.kot_no),
+    ...dishesOf.has(r.id) ? { comboItems: dishesOf.get(r.id) } : {}
+  }));
+  const kots = db.prepare("SELECT id, kot_no, station_id, kind, fired_at, ready_at, served_at FROM kot WHERE order_id = ? ORDER BY fired_at, kot_no").all(orderId).map((k) => ({
+    id: k.id,
+    kotNo: k.kot_no,
+    stationId: k.station_id,
+    kind: k.kind,
+    firedAt: k.fired_at,
+    readyAt: opt(k.ready_at),
+    servedAt: opt(k.served_at)
+  }));
+  const bills = db.prepare(
+    `SELECT b.id, b.bill_no, b.fy, b.split_no, b.total_paise, b.state,
+                COALESCE((SELECT sum(p.amount_paise) FROM payment p WHERE p.bill_id = b.id), 0) AS paid_paise,
+                (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS bill_no_text
+         FROM bill b WHERE b.order_id = ? ORDER BY b.fy, b.bill_no, b.split_no, b.id`
+  ).all(orderId).map((b) => ({
+    id: b.id,
+    billNo: opt(b.bill_no),
+    billNoText: opt(b.bill_no_text),
+    fy: b.fy,
+    splitNo: b.split_no,
+    totalPaise: b.total_paise,
+    state: b.state,
+    paidPaise: b.paid_paise
+  }));
+  const live = items2.filter((i) => i.status !== "cancelled");
+  const calc = calculateBill(
+    live.map((i) => ({ id: i.id, qty: i.qty, unitPricePaise: i.unitPricePaise, taxRateBp: i.taxRateBp, addons: i.addons })),
+    { pricingMode: table?.pricing_mode ?? "exclusive", roundOffStep: 0 }
+  );
+  return {
+    id: order.id,
+    version: order.version,
+    state: order.state,
+    type: order.type,
+    businessDate: order.business_date,
+    table: table ? { id: table.id, label: table.label, areaId: table.area_id } : void 0,
+    ...order.ticket_no ? { ticketNo: order.ticket_no } : {},
+    ...counterCustomer(order),
+    covers: order.covers ?? 0,
+    captainId: opt(order.captain_id),
+    openedAt: order.opened_at,
+    lastKotAt: opt(order.last_kot_at),
+    billPrintedAt: opt(order.bill_printed_at),
+    ...billRequestOf(db, order.id),
+    items: items2,
+    kots,
+    bills,
+    totals: { subtotalPaise: calc.subtotal, taxPaise: calc.totalTax, totalPaise: calc.total }
+  };
+}
+function billRequestOf(db, orderId) {
+  const r = db.prepare("SELECT r.requested_at, u.name FROM bill_request r LEFT JOIN app_user u ON u.id = r.requested_by WHERE r.order_id = ?").get(orderId);
+  return r ? { billRequest: { at: r.requested_at, ...r.name ? { byName: r.name } : {} } } : {};
+}
+
+// src/queries/kitchen-status.ts
+function screenStations(db, now) {
+  const since = new Date(now.getTime() - 7 * 864e5).toISOString();
+  return new Set(
+    db.prepare(`SELECT id FROM station WHERE has_kds = 1 UNION SELECT DISTINCT station_id FROM kot WHERE ready_at >= @since OR served_at >= @since`).pluck().all({ since })
+  );
+}
+function kitchenCounts(db, orderId, stations) {
+  const kots = db.prepare(
+    `SELECT station_id, fired_at, ready_at, served_at FROM kot
+       WHERE kind = 'new' AND id IN (SELECT kot_id FROM order_item WHERE order_id = ? AND status = 'fired' AND kot_id IS NOT NULL)`
+  ).all(orderId);
+  if (kots.length === 0) return null;
+  const c = { cooking: 0, ready: 0, served: 0, unknown: 0, cookingSince: null };
+  for (const k of kots) {
+    if (!stations.has(k.station_id)) c.unknown++;
+    else if (k.served_at) c.served++;
+    else if (k.ready_at) c.ready++;
+    else {
+      c.cooking++;
+      if (!c.cookingSince || k.fired_at < c.cookingSince) c.cookingSince = k.fired_at;
+    }
+  }
+  return c;
+}
+function tableKitchen(c, now, limits) {
+  if (!c || c.cooking === 0 && c.ready === 0) return null;
+  const waitingMin = c.cookingSince ? Math.max(0, Math.floor((now.getTime() - Date.parse(c.cookingSince)) / 6e4)) : null;
+  return { cooking: c.cooking, ready: c.ready, cookingSince: c.cookingSince, waitingMin, level: kitchenLevel(waitingMin, limits), ...limits };
+}
+
+// src/commands/order-support.ts
+function requireEditable(order) {
+  if (order.state !== "open" && order.state !== "billed") {
+    throw new PosError("INVALID_STATE", `This order is ${order.state}; it can no longer be changed.`, { state: order.state });
+  }
+}
+function reopenIfBilled(ctx, order) {
+  if (order.state !== "billed") return;
+  if (ctx.db.prepare(`SELECT 1 FROM bill WHERE order_id = ? AND state = 'settled'`).get(order.id)) {
+    throw new PosError("INVALID_STATE", "Part of this bill is already paid. Settle the other parts first; changes go on a new order.", { orderId: order.id });
+  }
+  ctx.db.prepare(`UPDATE "order" SET state = 'open', bill_printed_at = NULL WHERE id = ?`).run(order.id);
+  const bills = ctx.db.prepare(`SELECT id FROM bill WHERE order_id = ? AND state = 'printed'`).pluck().all(order.id);
+  ctx.db.prepare(`UPDATE bill SET state = 'superseded' WHERE order_id = ? AND state = 'printed'`).run(order.id);
+  ctx.audit({ entity: "order", entityId: order.id, action: "order.reopen", before: { state: "billed" }, after: { state: "open", supersededBills: bills } });
+}
+function orderItemContext(db, order) {
+  if (!order.table_id) return { areaId: null, priceListId: null };
+  const row = db.prepare("SELECT a.id AS area_id, a.price_list_id FROM dining_table t JOIN area a ON a.id = t.area_id WHERE t.id = ?").get(order.table_id);
+  return { areaId: row?.area_id ?? null, priceListId: row?.price_list_id ?? null };
+}
+function priceItem(db, ictx, itemId, variantId) {
+  const item = db.prepare("SELECT * FROM menu_item WHERE id = ?").get(itemId);
+  if (!item || item.active !== 1) throw new PosError("NOT_FOUND", "Menu item not found.", { itemId });
+  if (item.available !== 1) throw new PosError("INVALID_STATE", `${item.name} is not available right now.`, { itemId });
+  if (!ictx.online && db.prepare("SELECT 1 FROM menu_item_channel_off WHERE item_id = ? AND channel = 'pos'").get(itemId))
+    throw new PosError("INVALID_STATE", `${item.name} is switched off at the POS right now.`, { itemId });
+  if (ictx.at) {
+    const closed = offTimeReason(db, item, ictx.at.now, ictx.at.timeZone);
+    if (closed) throw new PosError("INVALID_STATE", closed, { itemId, reason: "menu_times" });
+  }
+  const override = (vId) => ictx.priceListId ? db.prepare("SELECT price_paise FROM price_list_entry WHERE price_list_id = ? AND item_id = ? AND variant_id IS ?").pluck().get(ictx.priceListId, itemId, vId) : void 0;
+  if (variantId) {
+    const v = db.prepare("SELECT name, price_paise FROM variant WHERE id = ? AND item_id = ?").get(variantId, itemId);
+    if (!v) throw new PosError("NOT_FOUND", `That option does not exist for ${item.name}.`, { itemId, variantId });
+    return {
+      itemId,
+      variantId,
+      nameSnapshot: `${item.name} (${v.name})`,
+      unitPricePaise: override(variantId) ?? v.price_paise,
+      taxRateBp: item.tax_rate_bp
+    };
+  }
+  const hasVariants = db.prepare("SELECT 1 FROM variant WHERE item_id = ? LIMIT 1").get(itemId);
+  if (hasVariants) throw new PosError("VALIDATION", `Choose an option for ${item.name}.`, { itemId, field: "variantId" });
+  return { itemId, variantId: null, nameSnapshot: item.name, unitPricePaise: override(null) ?? item.base_price_paise, taxRateBp: item.tax_rate_bp };
+}
+function priceAddons(db, itemId, addons) {
+  const ids = addons.map((a) => a.addonId);
+  if (new Set(ids).size !== ids.length) throw new PosError("VALIDATION", "An addon is listed twice.", { itemId });
+  const groups = db.prepare(
+    `SELECT g.id, g.name, g.min_select, g.max_select FROM item_addon_group l JOIN addon_group g ON g.id = l.group_id
+       WHERE l.item_id = ?`
+  ).all(itemId);
+  const byGroup = new Map(groups.map((g) => [g.id, 0]));
+  const addonRow = db.prepare("SELECT id, group_id, name, price_paise FROM addon WHERE id = ?");
+  const priced = addons.map((a) => {
+    const row = addonRow.get(a.addonId);
+    if (!row || !byGroup.has(row.group_id)) {
+      throw new PosError("VALIDATION", "That addon is not offered for this item.", { itemId, addonId: a.addonId });
+    }
+    byGroup.set(row.group_id, byGroup.get(row.group_id) + 1);
+    return { addonId: row.id, nameSnapshot: row.name, qty: a.qty, pricePaise: row.price_paise };
+  });
+  for (const g of groups) {
+    const n2 = byGroup.get(g.id) ?? 0;
+    const min = g.min_select ?? 0;
+    const max = g.max_select ?? 1;
+    if (n2 < min || n2 > max) {
+      throw new PosError("VALIDATION", `${g.name}: choose ${min === max ? min : `${min} to ${max}`}.`, { itemId, groupId: g.id, min, max, chosen: n2 });
+    }
+  }
+  return priced;
+}
+function writeAddons(db, orderItemId, addons) {
+  db.prepare("DELETE FROM order_item_addon WHERE order_item_id = ?").run(orderItemId);
+  const ins = db.prepare("INSERT INTO order_item_addon (order_item_id, addon_id, name_snapshot, qty, price_paise) VALUES (?, ?, ?, ?, ?)");
+  for (const a of addons) ins.run(orderItemId, a.addonId, a.nameSnapshot, a.qty, a.pricePaise);
+}
+function resolveStation(db, areaId, itemId) {
+  const item = db.prepare("SELECT category_id, station_id FROM menu_item WHERE id = ?").get(itemId);
+  if (!item) return null;
+  const parentOf = db.prepare("SELECT parent_id, station_id FROM category WHERE id = ?");
+  const override = db.prepare("SELECT station_id FROM area_station_override WHERE area_id = ? AND category_id = ?").pluck();
+  if (areaId) {
+    const seen2 = /* @__PURE__ */ new Set();
+    for (let c = item.category_id; c && !seen2.has(c); ) {
+      seen2.add(c);
+      const s = override.get(areaId, c);
+      if (s) return s;
+      c = parentOf.get(c)?.parent_id ?? null;
+    }
+  }
+  if (item.station_id) return item.station_id;
+  const seen = /* @__PURE__ */ new Set();
+  for (let c = item.category_id; c && !seen.has(c); ) {
+    seen.add(c);
+    const row = parentOf.get(c);
+    if (row?.station_id) return row.station_id;
+    c = row?.parent_id ?? null;
+  }
+  return getConfig(db)["kot.default_station_id"];
+}
+function nextCounter(db, name5) {
+  db.prepare("INSERT INTO counter (name, value) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET value = value + 1").run(name5);
+  return db.prepare("SELECT value FROM counter WHERE name = ?").pluck().get(name5);
+}
+function emitTableState(ctx, tableId) {
+  if (!tableId) return emitCounterOrders(ctx, null);
+  const t = ctx.db.prepare("SELECT status, open_order_id FROM dining_table WHERE id = ?").get(tableId);
+  if (!t) return;
+  const order = t.open_order_id ? ctx.db.prepare('SELECT * FROM "order" WHERE id = ?').get(t.open_order_id) : void 0;
+  const hasKot = order ? ctx.db.prepare(`SELECT 1 FROM kot WHERE order_id = @id UNION ALL SELECT 1 FROM order_item WHERE order_id = @id AND (kot_id IS NOT NULL OR status = 'fired') LIMIT 1`).get({ id: order.id }) !== void 0 : false;
+  const kitchen2 = order && hasKot ? kitchenCounts(ctx.db, order.id, screenStations(ctx.db, ctx.now)) : null;
+  const state = deriveTableState(
+    { status: t.status },
+    order ? { hasFiredKot: hasKot, lastKotAt: order.last_kot_at, billPrintedAt: order.bill_printed_at, kitchen: kitchen2 } : null
+  );
+  ctx.emit("floor", "table.state", {
+    tableId,
+    state,
+    since: order?.opened_at ?? null,
+    amountPaise: order ? getOrderSnapshot(ctx.db, order.id)?.totals.totalPaise ?? 0 : 0,
+    captainId: order?.captain_id ?? null
+  });
+}
+function emitCounterOrders(ctx, orderId) {
+  ctx.emit("floor", "counter.changed", { orderId });
+}
+
+// src/commands/combo-support.ts
+function combosByItem(db, onlyItemId) {
+  const groups = db.prepare(`SELECT * FROM combo_group ${onlyItemId ? "WHERE combo_item_id = ?" : ""} ORDER BY sort, rowid`).all(...onlyItemId ? [onlyItemId] : []);
+  if (groups.length === 0) return /* @__PURE__ */ new Map();
+  const options = db.prepare(
+    `SELECT o.*, m.name AS item_name, v.name AS variant_name FROM combo_option o
+       LEFT JOIN menu_item m ON m.id = o.item_id LEFT JOIN variant v ON v.id = o.variant_id
+       WHERE o.group_id IN (SELECT value FROM json_each(?)) ORDER BY o.sort, o.rowid`
+  ).all(JSON.stringify(groups.map((g) => g.id)));
+  const byGroup = /* @__PURE__ */ new Map();
+  for (const o of options) byGroup.set(o.group_id, [...byGroup.get(o.group_id) ?? [], o]);
+  const out = /* @__PURE__ */ new Map();
+  for (const g of groups) {
+    const opts = (byGroup.get(g.id) ?? []).map((o) => ({
+      id: o.id,
+      itemId: o.item_id,
+      ...o.variant_id ? { variantId: o.variant_id } : {},
+      name: o.variant_name ? `${o.item_name ?? "Dish"} (${o.variant_name})` : o.item_name ?? "Dish",
+      qty: o.qty,
+      extraPaise: o.extra_paise
+    }));
+    const group2 = { id: g.id, name: g.name, fixed: g.fixed === 1, minSelect: g.fixed ? opts.length : g.min_select, maxSelect: g.fixed ? opts.length : g.max_select, options: opts };
+    out.set(g.combo_item_id, [...out.get(g.combo_item_id) ?? [], group2]);
+  }
+  return out;
+}
+var comboOf = (db, itemId) => combosByItem(db, itemId).get(itemId) ?? null;
+function saveCombo(ctx, itemId, combo, has) {
+  if (combo === void 0) return false;
+  const { db } = ctx;
+  const before = comboOf(db, itemId);
+  if (combo) {
+    if (has.variants) throw new PosError("VALIDATION", "A combo has one price: remove its options (sizes) first.", { field: "variants" });
+    if (has.addonGroups) throw new PosError("VALIDATION", "A combo cannot have add-on groups.", { field: "addonGroupIds" });
+    const inside = db.prepare("SELECT m.name FROM combo_option o JOIN combo_group g ON g.id = o.group_id JOIN menu_item m ON m.id = g.combo_item_id WHERE o.item_id = ? LIMIT 1").pluck().get(itemId);
+    if (inside) throw new PosError("VALIDATION", `This dish is part of the combo ${inside}, so it cannot be a combo itself.`, { itemId });
+    const item = db.prepare("SELECT id, name FROM menu_item WHERE id = ?");
+    const variantOf = db.prepare("SELECT item_id FROM variant WHERE id = ?").pluck();
+    const hasVariants = db.prepare("SELECT 1 FROM variant WHERE item_id = ? LIMIT 1");
+    const isCombo = db.prepare("SELECT 1 FROM combo_group WHERE combo_item_id = ? LIMIT 1");
+    const groupOwner = db.prepare("SELECT combo_item_id FROM combo_group WHERE id = ?").pluck();
+    const optionOwner = db.prepare("SELECT g.combo_item_id FROM combo_option o JOIN combo_group g ON g.id = o.group_id WHERE o.id = ?").pluck();
+    for (const g of combo.groups) {
+      const gOwner = groupOwner.get(g.id);
+      if (gOwner !== void 0 && gOwner !== itemId) throw new PosError("INVALID_STATE", "That combo group belongs to another combo.", { groupId: g.id });
+      for (const o of g.options) {
+        const oOwner = optionOwner.get(o.id);
+        if (oOwner !== void 0 && oOwner !== itemId) throw new PosError("INVALID_STATE", "That combo choice belongs to another combo.", { optionId: o.id });
+        const dish = item.get(o.itemId);
+        if (!dish) throw new PosError("NOT_FOUND", "A dish in the combo is not on the menu.", { itemId: o.itemId });
+        if (o.itemId === itemId || isCombo.get(o.itemId)) throw new PosError("VALIDATION", `${dish.name} is a combo; a combo brings ordinary dishes only.`, { itemId: o.itemId });
+        if (o.variantId && variantOf.get(o.variantId) !== o.itemId) throw new PosError("VALIDATION", `That size is not one of ${dish.name}'s.`, { itemId: o.itemId });
+        if (!o.variantId && hasVariants.get(o.itemId)) throw new PosError("VALIDATION", `Choose a size of ${dish.name} for the combo.`, { itemId: o.itemId });
+      }
+    }
+  }
+  db.prepare("DELETE FROM combo_option WHERE group_id IN (SELECT id FROM combo_group WHERE combo_item_id = ?)").run(itemId);
+  db.prepare("DELETE FROM combo_group WHERE combo_item_id = ?").run(itemId);
+  if (combo) {
+    const insG = db.prepare("INSERT INTO combo_group (id, combo_item_id, name, fixed, min_select, max_select, sort) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    const insO = db.prepare("INSERT INTO combo_option (id, group_id, item_id, variant_id, qty, extra_paise, sort) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    combo.groups.forEach((g, gi) => {
+      insG.run(g.id, itemId, g.name, g.fixed ? 1 : 0, g.fixed ? 0 : g.minSelect, g.fixed ? 0 : g.maxSelect, gi);
+      g.options.forEach((o, oi) => insO.run(o.id, g.id, o.itemId, o.variantId, o.qty, g.fixed ? 0 : o.extraPaise, oi));
+    });
+  }
+  const after = comboOf(db, itemId);
+  if (JSON.stringify(before) === JSON.stringify(after)) return false;
+  ctx.audit({ entity: "menu_item", entityId: itemId, action: "menu_item.combo", before: { combo: before }, after: { combo: after } });
+  return true;
+}
+function resolveCombo(db, itemId, chosen) {
+  const groups = comboOf(db, itemId);
+  if (!groups) {
+    if (chosen.length) throw new PosError("VALIDATION", "That dish is not a combo.", { itemId });
+    return null;
+  }
+  const pick2 = pickCombo(groups, chosen);
+  if ("problem" in pick2) throw new PosError("VALIDATION", pick2.problem, { itemId });
+  return {
+    groups,
+    components: pick2.components.map((c) => ({ optionId: c.option.id, itemId: c.option.itemId, variantId: c.option.variantId ?? null, qty: c.option.qty })),
+    extraPaise: pick2.extraPaise
+  };
+}
+function insertComponents(ctx, ictx, orderId, parent, components) {
+  const ins = ctx.db.prepare(
+    `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp, note, course, status, added_by, added_at)
+     VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)`
+  );
+  const link = ctx.db.prepare("INSERT INTO order_item_combo (order_item_id, parent_id, option_id, qty_per) VALUES (?, ?, ?, ?)");
+  return components.map((c) => {
+    const priced = priceItem(ctx.db, ictx, c.itemId, c.variantId);
+    const id = newId();
+    ins.run(id, orderId, priced.itemId, priced.variantId, priced.nameSnapshot, parent.qty * c.qty, parent.taxRateBp, parent.note ?? null, parent.course, parent.status ?? "held", ctx.actor.userId, ctx.nowIso);
+    link.run(id, parent.id, c.optionId, c.qty);
+    return id;
+  });
+}
+function componentsOf(db, parentId) {
+  return db.prepare("SELECT c.order_item_id AS id, c.qty_per AS qtyPer, i.status FROM order_item_combo c JOIN order_item i ON i.id = c.order_item_id WHERE c.parent_id = ? ORDER BY i.rowid").all(parentId);
+}
+var comboParentOf = (db, orderItemId) => db.prepare("SELECT parent_id FROM order_item_combo WHERE order_item_id = ?").pluck().get(orderItemId) ?? null;
+var isComboLine = (db, orderItemId) => db.prepare("SELECT 1 FROM order_item_combo WHERE parent_id = ? LIMIT 1").get(orderItemId) !== void 0;
+function refuseComponent(db, orderItemId, what) {
+  if (comboParentOf(db, orderItemId)) throw new PosError("INVALID_STATE", `This dish is part of a combo: ${what} the combo instead.`, { orderItemId, reason: "combo_component" });
+}
+
+// src/queries/menu.ts
+var opt2 = (v) => v === null ? void 0 : v;
 function getMenu(db, q = {}) {
   const menuVersion = currentMenuVersion(db);
   if (q.since !== void 0 && q.since === menuVersion) return { menuVersion, unchanged: true };
@@ -81997,7 +83516,13 @@ function getMenu(db, q = {}) {
   const stations = db.prepare("SELECT id, name, has_kds FROM station ORDER BY name COLLATE NOCASE").all().map(
     (s) => ({ id: s.id, name: s.name, hasKds: s.has_kds === 1 })
   );
-  const categories2 = db.prepare("SELECT id, name, parent_id, station_id, sort FROM category ORDER BY sort, name COLLATE NOCASE").all().map((c) => ({ id: c.id, name: c.name, parentId: opt(c.parent_id), stationId: opt(c.station_id), sort: c.sort ?? 0 }));
+  const combos = combosByItem(db);
+  const catTimes = timesByRef(db, "category");
+  const itemTimes2 = timesByRef(db, "item");
+  const categories2 = db.prepare("SELECT id, name, parent_id, station_id, sort FROM category ORDER BY sort, name COLLATE NOCASE").all().map((c) => {
+    const times = catTimes.get(c.id);
+    return { id: c.id, name: c.name, parentId: opt2(c.parent_id), stationId: opt2(c.station_id), sort: c.sort ?? 0, ...times ? { times } : {} };
+  });
   const addonsByGroup = /* @__PURE__ */ new Map();
   for (const a of db.prepare("SELECT id, group_id, name, price_paise FROM addon ORDER BY rowid").all()) {
     addonsByGroup.set(a.group_id, [...addonsByGroup.get(a.group_id) ?? [], { id: a.id, name: a.name, pricePaise: a.price_paise }]);
@@ -82014,17 +83539,24 @@ function getMenu(db, q = {}) {
   for (const l of db.prepare("SELECT item_id, group_id FROM item_addon_group ORDER BY group_id").all()) {
     groupsByItem.set(l.item_id, [...groupsByItem.get(l.item_id) ?? [], l.group_id]);
   }
+  const offByItem = /* @__PURE__ */ new Map();
+  for (const o of db.prepare("SELECT item_id, channel FROM menu_item_channel_off ORDER BY channel").all()) {
+    offByItem.set(o.item_id, [...offByItem.get(o.item_id) ?? [], o.channel]);
+  }
   const items2 = db.prepare("SELECT m.*, mi.image_name FROM menu_item m LEFT JOIN menu_item_image mi ON mi.item_id = m.id WHERE m.active = 1 ORDER BY m.sort, m.name COLLATE NOCASE").all().map((i) => ({
     id: i.id,
     categoryId: i.category_id,
     name: i.name,
-    shortCode: opt(i.short_code),
+    shortCode: opt2(i.short_code),
     veg: i.veg === 1,
     pricePaise: price(i.id, null, i.base_price_paise),
     taxRateBp: i.tax_rate_bp,
-    hsnSac: opt(i.hsn_sac),
-    stationId: opt(i.station_id),
+    hsnSac: opt2(i.hsn_sac),
+    stationId: opt2(i.station_id),
     available: i.available === 1,
+    offChannels: offByItem.get(i.id) ?? [],
+    ...itemTimes2.get(i.id) ? { times: itemTimes2.get(i.id) } : {},
+    ...combos.has(i.id) ? { combo: combos.get(i.id) } : {},
     sort: i.sort ?? 0,
     variants: variantsByItem.get(i.id) ?? [],
     addonGroupIds: groupsByItem.get(i.id) ?? [],
@@ -82041,24 +83573,43 @@ function parseOnlineItemId(id) {
 }
 function publishedMenu(db, settings, cfg) {
   const menu = getMenu(db);
-  const channels = ["app", "website"].filter((c) => settings.channels[c]);
+  const sync = cfg["online.menuSync"];
+  const on = SALES_CHANNELS.filter((c) => settings.channels[c]);
   const items2 = [];
   for (const i of menu.items) {
-    const base = { categoryId: i.categoryId, unit: "nos", isVeg: i.veg, rateBp: i.taxRateBp, cessBp: 0, priceIncludesTax: false, modifierGroupIds: i.addonGroupIds, available: i.available, channels: [...channels], image: i.image ?? null };
-    if (i.variants.length === 0) items2.push({ ...base, id: i.id, name: i.name, price: i.pricePaise });
-    else for (const v of i.variants) items2.push({ ...base, id: onlineItemId(i.id, v.id), name: `${i.name} (${v.name})`, price: v.pricePaise });
+    const channels = on.filter((c) => channelLists(sync[c], i.id));
+    const soldOutOn = channels.filter((c) => (i.offChannels ?? []).includes(c));
+    const comboGroupIds = (i.combo ?? []).filter((g) => !g.fixed).map((g) => `${ONLINE_COMBO_GROUP}${g.id}`);
+    const base = { categoryId: i.categoryId, unit: "nos", isVeg: i.veg, rateBp: i.taxRateBp, cessBp: 0, priceIncludesTax: false, modifierGroupIds: [...i.addonGroupIds, ...comboGroupIds], available: i.available, channels, image: i.image ?? null, ...soldOutOn.length ? { soldOutOn } : {} };
+    const sized = i.variants.length === 0 ? [{ id: i.id, name: i.name, price: i.pricePaise }] : i.variants.map((v) => ({ id: onlineItemId(i.id, v.id), name: `${i.name} (${v.name})`, price: v.pricePaise }));
+    for (const s of sized) {
+      const prices = channelPrices(sync, channels, s.id, s.price);
+      items2.push({ ...base, ...s, ...prices ? { prices } : {} });
+    }
   }
   const body2 = {
     storeName: cfg["outlet.name"],
     categories: menu.categories.map((c, i) => ({ id: c.id, name: c.name, sort: i })),
     items: items2,
-    modifierGroups: menu.addonGroups.map((g) => ({ id: g.id, name: g.name, minSelect: g.minSelect, maxSelect: g.maxSelect, modifiers: g.addons.map((a) => ({ id: a.id, name: a.name, price: a.pricePaise })) })),
+    modifierGroups: [
+      ...menu.addonGroups.map((g) => ({ id: g.id, name: g.name, minSelect: g.minSelect, maxSelect: g.maxSelect, modifiers: g.addons.map((a) => ({ id: a.id, name: a.name, price: a.pricePaise })) })),
+      // combos (2026-12-01): each choice group is an option group of the combo; an option is a dish at its extra price
+      ...menu.items.flatMap(
+        (i) => (i.combo ?? []).filter((g) => !g.fixed).map((g) => ({
+          id: `${ONLINE_COMBO_GROUP}${g.id}`,
+          name: g.name,
+          minSelect: g.minSelect,
+          maxSelect: g.maxSelect,
+          modifiers: g.options.map((o) => ({ id: `${ONLINE_COMBO_OPTION}${o.id}`, name: o.qty > 1 ? `${o.qty} x ${o.name}` : o.name, price: o.extraPaise }))
+        }))
+      )
+    ],
     roundToRupee: cfg["bill.roundOffStep"] === 100,
     feeTax: settings.feeTaxBp === null ? null : { rateBp: settings.feeTaxBp, cessBp: 0, priceIncludesTax: false },
     options: {
       acceptMode: settings.acceptMode,
       acceptTimeoutMin: settings.acceptTimeoutMin,
-      channels: { app: settings.channels.app, website: settings.channels.website, swiggy: false, zomato: false },
+      channels: { app: settings.channels.app, website: settings.channels.website, swiggy: settings.channels.swiggy, zomato: settings.channels.zomato },
       fulfilment: settings.fulfilment,
       payments: settings.payments
     },
@@ -82066,7 +83617,16 @@ function publishedMenu(db, settings, cfg) {
   };
   return { body: body2, hash: createHash2("sha256").update(JSON.stringify(body2)).digest("hex") };
 }
+function channelPrices(sync, channels, id, posPrice) {
+  const out = {};
+  for (const c of channels) {
+    const p = channelPrice(id, posPrice, sync[c]);
+    if (p !== posPrice) out[c] = p;
+  }
+  return Object.keys(out).length ? out : void 0;
+}
 function feesFor(order, itemsTotal, s) {
+  if (isPlatformOrder(order)) return { deliveryFee: order.deliveryFee, packagingFee: order.packagingFee, problem: null };
   if (order.fulfilment === "PICKUP") return { deliveryFee: 0, packagingFee: s.packagingFee, problem: null };
   const km = order.distanceKm;
   const zone = km === null ? void 0 : s.zones.find((z2) => km <= z2.upToKm);
@@ -82085,12 +83645,20 @@ function priceOnlineOrder(db, order, settings, cfg) {
     const variant = variantId ? item?.variants.find((v) => v.id === variantId) : void 0;
     if (!item || variantId && !variant) throw new PosError("INVALID_STATE", `${l.name} is no longer on the menu. Reject the order, or ask the guest.`, { itemId: l.itemId });
     if (l.qtyMilli % 1e3 !== 0) throw new PosError("INVALID_STATE", `${l.name}: part quantities are not sold here.`, { itemId: l.itemId });
-    const addons = l.modifiers.map((m) => {
+    const combo = l.modifiers.filter((m) => m.id.startsWith(ONLINE_COMBO_OPTION)).map((m) => m.id.slice(ONLINE_COMBO_OPTION.length));
+    let comboExtra = 0;
+    if (item.combo || combo.length) {
+      const pick2 = item.combo ? pickCombo(item.combo, combo) : { problem: `${l.name} is no longer a combo.` };
+      if ("problem" in pick2) throw new PosError("INVALID_STATE", `${l.name}: ${pick2.problem} The combo changed since the order was placed. Reject the order, or ask the guest.`, { itemId: l.itemId });
+      comboExtra = pick2.extraPaise;
+    }
+    const addons = l.modifiers.filter((m) => !m.id.startsWith(ONLINE_COMBO_OPTION)).map((m) => {
       const a = addonById.get(m.id);
       if (!a) throw new PosError("INVALID_STATE", `The option ${m.name} for ${l.name} is no longer on the menu.`, { addonId: m.id });
       return { addonId: a.id, name: a.name, qty: 1, pricePaise: a.pricePaise };
     });
-    lines.push({ itemId, variantId, name: variant ? `${item.name} (${variant.name})` : item.name, qty: l.qtyMilli / 1e3, unitPricePaise: variant?.pricePaise ?? item.pricePaise, taxRateBp: item.taxRateBp, addons, note: l.note });
+    const unitPricePaise = channelPrice(l.itemId, variant?.pricePaise ?? item.pricePaise, cfg["online.menuSync"][order.channel]);
+    lines.push({ itemId, variantId, name: variant ? `${item.name} (${variant.name})` : item.name, qty: l.qtyMilli / 1e3, unitPricePaise: unitPricePaise + comboExtra, taxRateBp: item.taxRateBp, addons, note: l.note, combo });
   }
   const itemsCalc = calculateBill(
     lines.map((l, i) => ({ id: String(i), qty: l.qty, unitPricePaise: l.unitPricePaise, taxRateBp: l.taxRateBp, addons: l.addons })),
@@ -82128,6 +83696,7 @@ function setOnlineState(ctx, id, state, patch = {}) {
   const next = {
     ...order,
     state,
+    ...patch.etaAt !== void 0 ? { etaAt: patch.etaAt } : {},
     ...patch.rider !== void 0 ? { rider: patch.rider } : {},
     ...patch.reasonText !== void 0 ? { reasonText: patch.reasonText } : {},
     ...patch.prepMinutes !== void 0 ? { prepMinutes: patch.prepMinutes } : {}
@@ -82155,8 +83724,18 @@ function onlineView(db, o) {
     billNo,
     posTotalPaise: o.pos_total_paise,
     prepMinutes: o.prep_minutes,
-    alert: o.alert
+    alert: o.alert,
+    billPrinted: o.bill_id ? !!db.prepare("SELECT 1 FROM print_job WHERE doc_kind = 'bill' AND ref_id = ?").get(o.bill_id) : false,
+    kotPrinted: o.local_order_id ? unprintedKots(db, o.local_order_id).length === 0 : false
   };
+}
+function unprintedKots(db, localOrderId) {
+  return db.prepare(
+    `SELECT k.id FROM kot k WHERE k.order_id = ? AND k.kind = 'new'
+         AND NOT EXISTS (SELECT 1 FROM print_job j WHERE j.doc_kind = 'kot' AND j.ref_id = k.id)
+         AND EXISTS (SELECT 1 FROM station_printer sp JOIN printer p ON p.id = sp.printer_id WHERE sp.station_id = k.station_id AND p.active = 1)
+       ORDER BY k.kot_no`
+  ).pluck().all(localOrderId);
 }
 function onlineRef(db, localOrderId) {
   const r = db.prepare("SELECT number, order_json FROM online_order WHERE local_order_id = ?").get(localOrderId);
@@ -82164,6 +83743,11 @@ function onlineRef(db, localOrderId) {
   const o = JSON.parse(r.order_json);
   const pay = o.payment === "COD" ? o.fulfilment === "DELIVERY" ? "CASH ON DELIVERY" : "PAY AT PICKUP" : "PAID ONLINE";
   return `${r.number} \xB7 ${o.fulfilment === "DELIVERY" ? "DELIVERY" : "PICKUP"} \xB7 ${pay}`;
+}
+function onlineNote(db, localOrderId) {
+  const json3 = db.prepare("SELECT order_json FROM online_order WHERE local_order_id = ?").pluck().get(localOrderId);
+  const note3 = json3 ? JSON.parse(json3).note?.trim() : null;
+  return note3 ? note3.slice(0, 300) : null;
 }
 
 // src/online/connector.ts
@@ -82210,6 +83794,7 @@ var OnlineConnector = class {
       lastError: this.lastError,
       lastEventAt: this.lastEventAt,
       accepting: this.accepting(),
+      notAcceptingReason: !this.settings().enabled ? "online-off" : currentBusinessDate(this.o.db) === null ? "no-business-day" : null,
       pendingActions: pending,
       menuVersion: link.menu_version
     };
@@ -82283,8 +83868,8 @@ var OnlineConnector = class {
   headers(extra = {}) {
     return { authorization: `Bearer ${linkRow(this.o.db).device_key ?? ""}`, ...extra };
   }
-  url(path13) {
-    return `${linkRow(this.o.db).hub_url ?? ""}${path13}`;
+  url(path14) {
+    return `${linkRow(this.o.db).hub_url ?? ""}${path14}`;
   }
   async stream(onOpen) {
     this.abort = new AbortController();
@@ -82315,10 +83900,10 @@ var OnlineConnector = class {
           const block = buf.slice(0, i);
           buf = buf.slice(i + 2);
           const lines = block.split("\n");
-          const name4 = lines.find((l) => l.startsWith("event:"))?.slice(6).trim();
+          const name5 = lines.find((l) => l.startsWith("event:"))?.slice(6).trim();
           const data = lines.filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trimStart()).join("\n");
           if (!data) continue;
-          if (name4 === "guest.request") void this.answerGuest(JSON.parse(data));
+          if (name5 === "guest.request") void this.answerGuest(JSON.parse(data));
           else this.handle(JSON.parse(data));
         }
       }
@@ -82417,11 +84002,11 @@ var OnlineConnector = class {
     if (!r.ok) throw new Error(`the hub did not list its photos (${r.status})`);
     const have = new Set((await r.json()).names ?? []);
     const read = this.o.db.prepare("SELECT bytes FROM menu_image WHERE name = ?").pluck();
-    for (const name4 of want) {
-      if (have.has(name4) || !this.running) continue;
-      const bytes = read.get(name4);
+    for (const name5 of want) {
+      if (have.has(name5) || !this.running) continue;
+      const bytes = read.get(name5);
       if (!bytes) continue;
-      const up = await this.o.fetch(this.url(`/v1/pos/images/${encodeURIComponent(name4)}`), {
+      const up = await this.o.fetch(this.url(`/v1/pos/images/${encodeURIComponent(name5)}`), {
         method: "PUT",
         headers: this.headers({ "content-type": "application/json" }),
         body: JSON.stringify({ dataBase64: bytes.toString("base64") }),
@@ -82510,7 +84095,7 @@ function verifyPin(pin, stored2) {
 // src/auth/sessions.ts
 var MAX_PIN_FAILURES = 5;
 var LOCK_MINUTES = 5;
-var SESSION_HOURS = 12;
+var NEVER_EXPIRES = "9999-12-31T23:59:59.999Z";
 var tokenHash = (token) => createHash3("sha256").update(token).digest("hex");
 function audit(db, at, userId, action, after) {
   db.prepare(`INSERT INTO audit_event (ts, user_id, device_id, entity, entity_id, action, after_json) VALUES (?, ?, ?, 'user', ?, ?, ?)`).run(
@@ -82543,28 +84128,34 @@ function sessionInfo(db, userId, expiresAt) {
     expiresAt
   };
 }
+function checkPin(db, u, pin, now, wrongPin = "Wrong name or PIN.") {
+  const at = now.toISOString();
+  if (u.locked_until && u.locked_until > at) {
+    const minutes = Math.max(1, Math.ceil((Date.parse(u.locked_until) - now.getTime()) / 6e4));
+    return new PosError("UNAUTHENTICATED", `Too many wrong PINs. Try again in ${minutes} minute${minutes > 1 ? "s" : ""}, or ask a manager.`, { locked: true });
+  }
+  if (!verifyPin(pin, u.pin_hash)) {
+    const fails = u.failed_attempts + 1;
+    const lockedUntil = fails >= MAX_PIN_FAILURES ? new Date(now.getTime() + LOCK_MINUTES * 6e4).toISOString() : null;
+    db.prepare("UPDATE app_user SET failed_attempts = ?, locked_until = ? WHERE id = ?").run(lockedUntil ? 0 : fails, lockedUntil, u.id);
+    audit(db, at, u.id, lockedUntil ? "auth.lock" : "auth.fail", { fails });
+    return new PosError("UNAUTHENTICATED", lockedUntil ? `Too many wrong PINs. ${u.name} is locked for ${LOCK_MINUTES} minutes.` : wrongPin, {
+      locked: lockedUntil !== null,
+      attemptsLeft: lockedUntil ? 0 : MAX_PIN_FAILURES - fails
+    });
+  }
+  db.prepare("UPDATE app_user SET failed_attempts = 0, locked_until = NULL WHERE id = ?").run(u.id);
+  return null;
+}
 function login(db, userId, pin, now, deviceId = UNPAIRED_DEVICE_ID) {
   const at = now.toISOString();
   const result = db.transaction(() => {
     const u = db.prepare("SELECT * FROM app_user WHERE id = ?").get(userId);
     if (!u || u.active !== 1) return new PosError("UNAUTHENTICATED", "Wrong name or PIN.");
-    if (u.locked_until && u.locked_until > at) {
-      const minutes = Math.max(1, Math.ceil((Date.parse(u.locked_until) - now.getTime()) / 6e4));
-      return new PosError("UNAUTHENTICATED", `Too many wrong PINs. Try again in ${minutes} minute${minutes > 1 ? "s" : ""}, or ask a manager.`, { locked: true });
-    }
-    if (!verifyPin(pin, u.pin_hash)) {
-      const fails = u.failed_attempts + 1;
-      const lockedUntil = fails >= MAX_PIN_FAILURES ? new Date(now.getTime() + LOCK_MINUTES * 6e4).toISOString() : null;
-      db.prepare("UPDATE app_user SET failed_attempts = ?, locked_until = ? WHERE id = ?").run(lockedUntil ? 0 : fails, lockedUntil, u.id);
-      audit(db, at, u.id, lockedUntil ? "auth.lock" : "auth.fail", { fails });
-      return new PosError("UNAUTHENTICATED", lockedUntil ? `Too many wrong PINs. ${u.name} is locked for ${LOCK_MINUTES} minutes.` : "Wrong name or PIN.", {
-        locked: lockedUntil !== null,
-        attemptsLeft: lockedUntil ? 0 : MAX_PIN_FAILURES - fails
-      });
-    }
-    db.prepare("UPDATE app_user SET failed_attempts = 0, locked_until = NULL WHERE id = ?").run(u.id);
+    const refused = checkPin(db, u, pin, now);
+    if (refused) return refused;
     const token = randomBytes2(32).toString("base64url");
-    const expiresAt = new Date(now.getTime() + SESSION_HOURS * 36e5).toISOString();
+    const expiresAt = NEVER_EXPIRES;
     db.prepare("INSERT INTO user_session (token_hash, user_id, device_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)").run(
       tokenHash(token),
       u.id,
@@ -82583,13 +84174,40 @@ function resolveSession(db, token, now) {
   if (!token) throw new PosError("UNAUTHENTICATED", "Please sign in.");
   const at = now.toISOString();
   const row = db.prepare(
-    `SELECT s.user_id, s.expires_at FROM user_session s JOIN app_user u ON u.id = s.user_id
+    `SELECT s.user_id, s.expires_at, s.locked_at, u.name FROM user_session s JOIN app_user u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ? AND u.active = 1`
   ).get(tokenHash(token), at);
   if (!row) throw new PosError("UNAUTHENTICATED", "Your session has ended. Please sign in again.");
-  const expiresAt = new Date(now.getTime() + SESSION_HOURS * 36e5).toISOString();
-  db.prepare("UPDATE user_session SET expires_at = ? WHERE token_hash = ?").run(expiresAt, tokenHash(token));
-  return sessionInfo(db, row.user_id, expiresAt);
+  if (row.locked_at) throw new PosError("UNAUTHENTICATED", `Locked. ${row.name}, enter your PIN to continue.`, { sessionLocked: true, userId: row.user_id, name: row.name });
+  if (row.expires_at !== NEVER_EXPIRES) db.prepare("UPDATE user_session SET expires_at = ? WHERE token_hash = ?").run(NEVER_EXPIRES, tokenHash(token));
+  return sessionInfo(db, row.user_id, NEVER_EXPIRES);
+}
+function lockSession(db, token, now) {
+  resolveSession(db, token, now);
+  const at = now.toISOString();
+  db.transaction(() => {
+    const row = db.prepare("SELECT user_id FROM user_session WHERE token_hash = ?").get(tokenHash(token));
+    db.prepare("UPDATE user_session SET locked_at = ? WHERE token_hash = ?").run(at, tokenHash(token));
+    audit(db, at, row.user_id, "auth.session_lock", {});
+  }).immediate();
+}
+function unlockSession(db, token, pin, now) {
+  if (!token) throw new PosError("UNAUTHENTICATED", "Please sign in.");
+  const at = now.toISOString();
+  const result = db.transaction(() => {
+    const row = db.prepare("SELECT s.user_id, s.locked_at FROM user_session s WHERE s.token_hash = ? AND s.expires_at > ?").get(tokenHash(token), at);
+    const u = row && db.prepare("SELECT * FROM app_user WHERE id = ?").get(row.user_id);
+    if (!row || !u || u.active !== 1) return new PosError("UNAUTHENTICATED", "Your session has ended. Please sign in again.", { sessionEnded: true });
+    const refused = checkPin(db, u, pin, now, "Wrong PIN. Try again.");
+    if (refused) return refused;
+    if (row.locked_at) {
+      db.prepare("UPDATE user_session SET locked_at = NULL WHERE token_hash = ?").run(tokenHash(token));
+      audit(db, at, u.id, "auth.unlock", {});
+    }
+    return null;
+  }).immediate();
+  if (result) throw result;
+  return resolveSession(db, token, now);
 }
 function logout(db, token, now) {
   if (!token) return;
@@ -82643,6 +84261,16 @@ function onlineRoutes(app, deps) {
     void reply.header("cache-control", "no-store").send({ orders });
     return reply;
   });
+  app.post("/v1/online/menu/publish", async (req) => {
+    requireRight(db, req, "admin", now());
+    const before = deps.connector.status();
+    if (!before.paired) throw new PosError("INVALID_STATE", "Connect to the order hub first (Settings \u203A Online orders \u203A Order hub).");
+    if (before.connection !== "connected") throw new PosError("INVALID_STATE", "The order hub is not connected right now. The menu goes to it as soon as it is.");
+    await deps.connector.publish(true);
+    const after = deps.connector.status();
+    if (after.lastError) throw new PosError("INVALID_STATE", `The order hub did not take the menu: ${after.lastError}`);
+    return { menuVersion: after.menuVersion };
+  });
   app.post("/v1/online/pair", async (req) => {
     requireRight(db, req, "admin", now());
     const link = req.body?.link;
@@ -82681,10 +84309,25 @@ function syncRoutes(app, deps) {
   });
 }
 
+// src/cloud/whatsapp-bill.ts
+import { createHmac } from "node:crypto";
+
 // src/sync/sync-support.ts
 function syncStream(db) {
   const r = db.prepare("SELECT stream_id, started_at FROM sync_state WHERE id = 1").get();
   return { streamId: r.stream_id, startedAt: r.started_at };
+}
+function stockSnapshot(db, sinceDate) {
+  return {
+    items: db.prepare("SELECT id, name, unit, on_hand_milli AS onHandMilli, reorder_level_milli AS reorderMilli, last_unit_cost_paise AS unitCostPaise FROM stock_item WHERE active = 1 ORDER BY id").all(),
+    usage: db.prepare(
+      `SELECT m.business_date AS date,
+                max(0, sum(CASE WHEN m.kind = 'sale' THEN -m.delta_milli * COALESCE(s.last_unit_cost_paise, 0) ELSE 0 END) / 1000) AS usedPaise,
+                max(0, sum(CASE WHEN m.kind = 'wastage' THEN -m.delta_milli * COALESCE(s.last_unit_cost_paise, 0) ELSE 0 END) / 1000) AS wastePaise
+         FROM stock_movement m JOIN stock_item s ON s.id = m.stock_item_id
+         WHERE m.business_date >= ? AND m.kind IN ('sale', 'wastage') GROUP BY m.business_date ORDER BY m.business_date`
+    ).all(sinceDate)
+  };
 }
 function unsentRows(db, limit) {
   return db.prepare("SELECT seq, kind, payload_json, created_at FROM outbox WHERE sent_at IS NULL ORDER BY seq LIMIT ?").all(limit);
@@ -82692,6 +84335,316 @@ function unsentRows(db, limit) {
 function pendingSummary(db) {
   const r = db.prepare("SELECT count(*) AS n, min(created_at) AS oldest FROM outbox WHERE sent_at IS NULL").get();
   return { pending: r.n, oldestPendingAt: r.oldest };
+}
+
+// src/core/command-handler.ts
+function defineCommand(handler) {
+  return handler;
+}
+function createRegistry(handlers) {
+  const map2 = /* @__PURE__ */ new Map();
+  for (const h of handlers) {
+    if (map2.has(h.type)) throw new Error(`command ${h.type} registered twice`);
+    map2.set(h.type, h);
+  }
+  return map2;
+}
+
+// src/commands/upsert-user.ts
+function managersAfter(db, change) {
+  const rows = db.prepare(
+    `SELECT u.id, u.role_id, u.active FROM app_user u
+       JOIN role_permission p ON p.role_id = u.role_id AND p.permission = 'users.manage' AND p.needs_pin = 0`
+  ).all();
+  const canManage = db.prepare(`SELECT 1 FROM role_permission WHERE role_id = ? AND permission = 'users.manage' AND needs_pin = 0`).get(change.roleId) !== void 0;
+  const others = rows.filter((r) => r.id !== change.id && r.active === 1).length;
+  return others + (change.active && canManage ? 1 : 0);
+}
+var upsertUser = defineCommand({
+  type: "UpsertUser",
+  schema: upsertUserSchema,
+  right: "users.manage",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const { db } = ctx;
+    requireRef(db, "role", p.roleId, "roleId");
+    const before = db.prepare("SELECT id, name, role_id, pin_hash, active FROM app_user WHERE id = ?").get(p.id);
+    if (!before && !p.pin) throw new PosError("VALIDATION", "A new person needs a PIN.", [{ path: "pin", message: "required for a new person" }]);
+    if (p.active) {
+      const clash = db.prepare("SELECT 1 FROM app_user WHERE active = 1 AND name = ? COLLATE NOCASE AND id <> ?").get(p.name, p.id);
+      if (clash) throw new PosError("INVALID_STATE", `Someone called ${p.name} is already on the staff list. Add a surname or initial.`);
+    }
+    if (p.pin) {
+      const others = db.prepare("SELECT pin_hash FROM app_user WHERE id <> ? AND active = 1").pluck().all(p.id);
+      if (others.some((h) => verifyPin(p.pin, h))) throw new PosError("INVALID_STATE", "Another person already uses this PIN. Choose a different one.");
+    }
+    if (before && ctx.actor.userId === p.id && (!p.active || p.roleId !== before.role_id)) {
+      throw new PosError("INVALID_STATE", "You cannot deactivate yourself or change your own role. Ask another owner.");
+    }
+    if (managersAfter(db, { id: p.id, roleId: p.roleId, active: p.active }) === 0) {
+      throw new PosError("INVALID_STATE", "At least one active person must be able to manage staff.");
+    }
+    const pinHash = p.pin ? hashPin(p.pin) : before.pin_hash;
+    if (before) {
+      db.prepare("UPDATE app_user SET name = ?, role_id = ?, pin_hash = ?, active = ?" + (p.pin ? ", failed_attempts = 0, locked_until = NULL" : "") + " WHERE id = ?").run(
+        p.name,
+        p.roleId,
+        pinHash,
+        p.active ? 1 : 0,
+        p.id
+      );
+      if (p.pin || !p.active || p.roleId !== before.role_id) endSessionsOf(db, p.id);
+    } else {
+      db.prepare("INSERT INTO app_user (id, name, role_id, pin_hash, active) VALUES (?, ?, ?, ?, ?)").run(p.id, p.name, p.roleId, pinHash, p.active ? 1 : 0);
+    }
+    ctx.audit({
+      entity: "user",
+      entityId: p.id,
+      action: before ? "user.update" : "user.create",
+      // Never the PIN or its hash.
+      before: before ? { name: before.name, roleId: before.role_id, active: before.active === 1 } : void 0,
+      after: { name: p.name, roleId: p.roleId, active: p.active, pinChanged: Boolean(p.pin) }
+    });
+    ctx.emit("system", "staff.changed", { userId: p.id });
+    return { result: { id: p.id, created: !before } };
+  }
+});
+
+// src/licence/licence.ts
+import { createPublicKey, verify } from "node:crypto";
+var WARN_DAYS = 15;
+var TRIAL_WARN_DAYS = 2;
+var GRACE_DAYS = 7;
+var DAY = 864e5;
+var PRODUCT = "fine_dine";
+var b64url = (s) => Buffer.from(s, "base64url");
+function parseKey(raw) {
+  const key = raw.replace(/\s+/g, "");
+  const parts = key.split(".");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  try {
+    const signed2 = b64url(parts[0]);
+    const payload = JSON.parse(signed2.toString("utf8"));
+    if (payload.v !== 1 || typeof payload.hardwareId !== "string" || typeof payload.expiresAt !== "string" || Number.isNaN(Date.parse(payload.expiresAt))) return null;
+    const s = payload.seats;
+    if (!s || ![s.terminals, s.captains, s.kds].every((n2) => Number.isInteger(n2) && n2 >= 0)) return null;
+    return { payload, signed: signed2, signature: b64url(parts[1]) };
+  } catch {
+    return null;
+  }
+}
+function publicKeyFrom(spkiBase64) {
+  return createPublicKey({ key: Buffer.from(spkiBase64, "base64"), format: "der", type: "spki" });
+}
+function verifyKey(raw, trusted, hardwareId2) {
+  const parsed = parseKey(raw);
+  if (!parsed) return { ok: false, reason: "This is not a DinePOS licence key. Paste the whole key you were sent." };
+  const keys = "length" in trusted ? trusted : [{ id: "master", publicKey: trusted }];
+  const kid = parsed.payload.kid ?? "master";
+  const signer = keys.find((k) => k.id === kid);
+  if (!signer || !verify(null, parsed.signed, signer.publicKey, parsed.signature)) return { ok: false, reason: "This licence key is not genuine (its signature does not match)." };
+  if (signer.maxDays !== void 0) {
+    const issued = Date.parse(parsed.payload.issuedAt);
+    const span = Date.parse(parsed.payload.expiresAt) - issued;
+    if (Number.isNaN(issued) || span > signer.maxDays * DAY) {
+      return { ok: false, reason: `This licence key is not valid: keys from DinePOS Cloud last at most ${signer.maxDays} days. Ask for a new key.` };
+    }
+  }
+  if (parsed.payload.hardwareId !== hardwareId2) {
+    return { ok: false, reason: `This licence key is for another computer (${parsed.payload.hardwareId}); this one is ${hardwareId2}.` };
+  }
+  if (parsed.payload.product !== void 0 && parsed.payload.product !== PRODUCT) {
+    const other = parsed.payload.product === "tiffin_qsr" ? "Tiffin POS" : "another product";
+    return { ok: false, reason: `This licence key is for ${other}, not DinePOS.` };
+  }
+  return { ok: true, payload: parsed.payload };
+}
+var dateText = (iso) => iso.slice(0, 10);
+function licenceStatus(verified, now, hardwareId2) {
+  if (!verified) {
+    return { state: "none", canOpenDay: false, hardwareId: hardwareId2, message: "No licence key yet. A new business day cannot start until one is entered (Settings \u203A Licence)." };
+  }
+  if (!verified.ok) return { state: "invalid", canOpenDay: false, hardwareId: hardwareId2, message: verified.reason };
+  const p = verified.payload;
+  const expires = Date.parse(p.expiresAt);
+  const daysLeft = Math.ceil((expires - now.getTime()) / DAY);
+  const plan = Array.isArray(p.features) && p.features.includes("plan:free") ? "free" : "full";
+  const base = { licensee: p.licensee, expiresAt: p.expiresAt, daysLeft, seats: p.seats, plan, hardwareId: hardwareId2 };
+  if (now.getTime() < expires) {
+    const trial = Array.isArray(p.features) && p.features.includes("trial");
+    const left = `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`;
+    if (daysLeft <= (trial ? TRIAL_WARN_DAYS : WARN_DAYS)) {
+      return { ...base, state: "expiring", canOpenDay: true, message: trial ? `The free trial ends on ${dateText(p.expiresAt)} (${left}). Choose a plan in your DinePOS account to keep billing.` : `The licence ends on ${dateText(p.expiresAt)} (${left}). Renew it in time.` };
+    }
+    return { ...base, state: "ok", canOpenDay: true, message: trial ? `Free trial until ${dateText(p.expiresAt)} (${left}).` : plan === "free" ? `Free plan for ${p.licensee}: one PC, renewed by itself while linked to PosiNext Cloud.` : `Licensed to ${p.licensee} until ${dateText(p.expiresAt)}.` };
+  }
+  const graceEnds = new Date(expires + GRACE_DAYS * DAY).toISOString();
+  if (now.getTime() < Date.parse(graceEnds)) {
+    return {
+      ...base,
+      graceEndsAt: graceEnds,
+      state: "grace",
+      canOpenDay: true,
+      message: `The licence ended on ${dateText(p.expiresAt)}. Billing continues until ${dateText(graceEnds)}; after that no new business day can start. Enter a new key.`
+    };
+  }
+  return { ...base, graceEndsAt: graceEnds, state: "expired", canOpenDay: false, message: `The licence ended on ${dateText(p.expiresAt)}. A new business day cannot start until a new key is entered (Settings \u203A Licence).` };
+}
+
+// src/licence/plan.ts
+var FREE_FEATURE = "plan:free";
+var PAID_FEATURES = {
+  whatsapp: "Bills on WhatsApp",
+  tableqr: "Table QR (guests order from a QR code)",
+  addons: "Add-ons",
+  purchases: "Purchases",
+  recipes: "Recipes (stock used per dish)",
+  stations: "More than one kitchen station",
+  managers: "More than one person who manages staff"
+};
+var planOf = (features) => Array.isArray(features) && features.includes(FREE_FEATURE) ? "free" : "full";
+function planRequired(feature) {
+  return new PosError("LICENSE", `${PAID_FEATURES[feature]} is not in the Free plan. Choose a plan in your DinePOS account (portal.posinext.com) to use it.`, { plan: "free", feature });
+}
+function storedPlan(db) {
+  const raw = db.prepare("SELECT licence_key FROM licence WHERE id = 1").get()?.licence_key;
+  const k = raw ? parseKey(raw) : null;
+  return k ? planOf(k.payload.features) : "full";
+}
+function planRefusal(db, type, payload) {
+  const p = payload ?? {};
+  switch (type) {
+    case "RecordPurchase":
+      return planRequired("purchases");
+    case "SetRecipe":
+    case "ImportRecipes":
+      return planRequired("recipes");
+    case "UpsertStation": {
+      const exists = db.prepare("SELECT 1 FROM station WHERE id = ?").get(p.id);
+      const n2 = db.prepare("SELECT count(*) AS n FROM station").get().n;
+      return !exists && n2 >= 1 ? planRequired("stations") : null;
+    }
+    case "UpsertUser": {
+      if (typeof p.id !== "string" || typeof p.roleId !== "string") return null;
+      const before = db.prepare("SELECT role_id, active FROM app_user WHERE id = ?").get(p.id);
+      const now = managersAfter(db, { id: p.id, roleId: before?.role_id ?? "", active: before?.active === 1 });
+      const after = managersAfter(db, { id: p.id, roleId: p.roleId, active: p.active !== false });
+      return after > 1 && after > now ? planRequired("managers") : null;
+    }
+    default:
+      return null;
+  }
+}
+
+// src/cloud/whatsapp-bill.ts
+var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function shareCode(db, billId) {
+  const mac3 = createHmac("sha256", syncStream(db).streamId).update(`whatsapp-bill:${billId}`).digest();
+  let code = "";
+  for (let i = 0; i < 12; i++) code += CODE_CHARS[mac3[i] % 32];
+  return code;
+}
+function cloudLink(db) {
+  const l = linkRow(db);
+  return l?.hub_url && l.device_key ? { url: l.hub_url.replace(/\/+$/, ""), key: l.device_key } : null;
+}
+function whatsappQrUrl(db, billId) {
+  if (storedPlan(db) === "free") return null;
+  const link = cloudLink(db);
+  return link ? `${link.url}/wa/bill/${shareCode(db, billId)}` : null;
+}
+var pct2 = (bp) => String(bp / 100);
+var MODE2 = { cash: "Cash", card: "Card", upi: "UPI", online: "Online", wallet: "Wallet", credit: "Credit" };
+function hubBill(doc, issuedAt, payments2 = []) {
+  const b = doc.breakup;
+  const incl = b.pricingMode === "inclusive" ? " (included)" : "";
+  const lines = [];
+  for (const l of doc.lines) {
+    lines.push({ name: l.name, qty: l.qtyText ?? String(l.qty), amountPaise: l.amountPaise });
+    for (const a of l.addons ?? []) if (a.amountPaise) lines.push({ name: `+ ${a.name}`, qty: String(a.qty), amountPaise: a.amountPaise });
+  }
+  const summary = [{ label: "Subtotal", amountPaise: b.subtotal }];
+  if (b.discount > 0) summary.push({ label: `Discount${doc.discountReason ? ` (${doc.discountReason})` : ""}`, amountPaise: -b.discount });
+  if (b.serviceCharge > 0) summary.push({ label: `Service charge${doc.serviceChargeBp ? ` @${pct2(doc.serviceChargeBp)}%` : ""}`, amountPaise: b.serviceCharge });
+  for (const g of b.taxGroups) {
+    if (g.tax === 0) continue;
+    if (doc.interState) summary.push({ label: `IGST @${pct2(g.rateBp)}%${incl}`, amountPaise: g.igst });
+    else summary.push({ label: `CGST @${pct2(g.rateBp / 2)}%${incl}`, amountPaise: g.cgst }, { label: `SGST @${pct2(g.rateBp / 2)}%${incl}`, amountPaise: g.sgst });
+  }
+  if (b.roundOff !== 0) summary.push({ label: "Round off", amountPaise: b.roundOff });
+  const place = doc.tableLabel ? `Table ${doc.tableLabel}` : `${doc.orderType === "takeaway" ? "Takeaway" : doc.orderType === "delivery" ? "Delivery" : doc.orderType === "online" ? "Online order" : "Dine in"}${doc.orderRef ? ` ${doc.orderRef}` : ""}`;
+  const o = doc.outlet;
+  const opt4 = (v) => v ? v : void 0;
+  return {
+    store: { name: o.name, address: opt4(o.addressLines.join(", ")), phone: opt4(o.phone), gstin: opt4(o.gstin), fssai: opt4(o.fssai) },
+    title: "Tax invoice",
+    billNo: doc.billNo,
+    issuedAt,
+    orderLabel: doc.part && doc.part.of > 1 ? `${place} (part ${doc.part.no} of ${doc.part.of})` : place,
+    lines,
+    summary,
+    totalPaise: b.total,
+    payments: payments2.filter((p) => p.amountPaise !== 0).map((p) => ({ mode: MODE2[p.mode] ?? p.mode, amountPaise: p.amountPaise })),
+    ...o.footerLines?.length ? { footer: o.footerLines.join("\n") } : {}
+  };
+}
+
+// src/routes/whatsapp.ts
+var sendBody = external_exports.object({ mobile: external_exports.string().trim().min(1).max(20) }).strict();
+function indianMobile(s) {
+  let d = s.replace(/\D/g, "");
+  if (d.length > 10) d = d.replace(/^(0091|91|0)/, "");
+  return /^[6-9]\d{9}$/.test(d) ? d : null;
+}
+function whatsappRoutes(app, deps) {
+  const { db, now } = deps;
+  const hubFetch = deps.fetch ?? ((input2, init) => fetch(input2, init));
+  const callHub = async (path14, init) => {
+    const link = cloudLink(db);
+    if (!link) throw new PosError("INVALID_STATE", "Link this outlet with PosiNext Cloud first (Settings \u203A Online orders).");
+    let res;
+    try {
+      res = await hubFetch(`${link.url}${path14}`, { ...init, headers: { authorization: `Bearer ${link.key}`, "content-type": "application/json" }, signal: AbortSignal.timeout(2e4) });
+    } catch {
+      throw new PosError("INTERNAL", "Could not reach PosiNext Cloud. Check the internet and try again.", void 0, 503);
+    }
+    const body2 = await res.json().catch(() => null);
+    if (!res.ok) {
+      const msg = body2?.error?.message ?? `PosiNext Cloud answered ${res.status}.`;
+      if (res.status === 401) throw new PosError("INVALID_STATE", "This outlet is no longer linked with PosiNext Cloud. Link it again in Settings \u203A Online orders.");
+      if (res.status === 400) throw new PosError("VALIDATION", msg);
+      if (res.status === 409 || res.status === 404) throw new PosError("INVALID_STATE", msg);
+      if (res.status === 429) throw new PosError("RATE_LIMITED", msg);
+      throw new PosError("INTERNAL", msg, void 0, 502);
+    }
+    return body2;
+  };
+  app.get("/v1/whatsapp", async (req, reply) => {
+    requireRight(db, req, "bill.settle", now());
+    let bills = false;
+    if (cloudLink(db) && storedPlan(db) !== "free") bills = (await callHub("/v1/pos/whatsapp", { method: "GET" }).catch(() => null))?.bills === true;
+    return reply.header("cache-control", "no-store").send({ linked: cloudLink(db) !== null, bills });
+  });
+  app.post("/v1/bills/:billId/whatsapp", async (req) => {
+    requireRight(db, req, "bill.settle", now());
+    if (storedPlan(db) === "free") throw planRequired("whatsapp");
+    const p = sendBody.safeParse(req.body);
+    const mobile = p.success ? indianMobile(p.data.mobile) : null;
+    if (!mobile) throw new PosError("VALIDATION", "Enter the guest's 10-digit mobile number.");
+    const bill = db.prepare("SELECT id, state, printed_at FROM bill WHERE id = ?").get(req.params.billId);
+    if (!bill) throw new PosError("NOT_FOUND", "That bill was not found.");
+    if (bill.state === "void" || bill.state === "superseded") throw new PosError("INVALID_STATE", "This bill is void: it cannot be sent.");
+    const row = db.prepare("SELECT doc_json FROM bill_document WHERE bill_id = ? ORDER BY revision DESC LIMIT 1").get(bill.id);
+    if (!row) throw new PosError("INVALID_STATE", "This bill has not been printed yet.");
+    const doc = JSON.parse(row.doc_json);
+    const payments2 = db.prepare("SELECT mode, sum(amount_paise) AS amountPaise FROM payment WHERE bill_id = ? GROUP BY mode HAVING sum(amount_paise) <> 0 ORDER BY mode").all(bill.id);
+    const sent = await callHub(`/v1/pos/bills/${shareCode(db, bill.id)}/whatsapp`, {
+      method: "POST",
+      body: JSON.stringify({ mobile, billId: bill.id, bill: hubBill(doc, bill.printed_at ?? now().toISOString(), payments2) })
+    });
+    return { sent: true, to: sent.to, billNo: doc.billNo };
+  });
 }
 
 // src/sync/sync-agent.ts
@@ -82711,8 +84664,11 @@ var SyncAgent = class {
   checking = null;
   unsubscribe = null;
   debounce = null;
+  /** The stock list last sent (as text) and when: it is sent again only when it differs. Kept in memory: after a restart it goes up once more, which does no harm. */
+  stockSent = null;
+  stockSentAt = 0;
   constructor(opts) {
-    this.o = { fetch: (input2, init) => fetch(input2, init), tickMs: 3e4, licenceEveryMs: 36e5, batchSize: 200, maxBatchBytes: 1e6, ...opts };
+    this.o = { fetch: (input2, init) => fetch(input2, init), tickMs: 3e4, licenceEveryMs: 36e5, batchSize: 200, maxBatchBytes: 1e6, stockEveryMs: 3e5, ...opts };
   }
   /** Sends whatever is waiting now and on every tick; a committed command (a bill, a day end) wakes it soon after. */
   start() {
@@ -82775,6 +84731,7 @@ var SyncAgent = class {
         this.sendAgain = false;
         await this.drain();
       } while (this.sendAgain);
+      await this.sendStock();
     })().catch((e) => this.o.log?.warn("cloud sync failed", String(e))).finally(() => {
       this.sending = null;
     });
@@ -82837,6 +84794,33 @@ var SyncAgent = class {
       return;
     }
   }
+  /**
+   * The stock list for the portal (PUT /v1/pos/inventory): the whole list, the latest one replacing the one before on
+   * the hub, so a lost or repeated send needs no bookkeeping. Sent only when it changed and not more often than
+   * stockEveryMs; an outlet that keeps no stock sends nothing. Failures are left for the next run: billing and the
+   * sales records never wait for this.
+   */
+  async sendStock() {
+    const hub = this.hub();
+    const nowMs = this.o.now().getTime();
+    if (!hub || this.conflict || this.stockSent !== null && nowMs - this.stockSentAt < this.o.stockEveryMs) return;
+    const snap = stockSnapshot(this.o.db, new Date(nowMs - 35 * 864e5).toISOString().slice(0, 10));
+    const text3 = JSON.stringify(snap);
+    if (text3 === this.stockSent || snap.items.length === 0 && this.stockSent === null) return;
+    try {
+      const r = await this.o.fetch(`${hub.url}/v1/pos/inventory`, {
+        method: "PUT",
+        headers: { authorization: `Bearer ${hub.key}`, "content-type": "application/json" },
+        body: JSON.stringify({ at: nowMs, ...snap }),
+        signal: AbortSignal.timeout(2e4)
+      });
+      if (r.ok) {
+        this.stockSent = text3;
+        this.stockSentAt = nowMs;
+      } else if (r.status !== 404) this.o.log?.warn("the stock list was not accepted by the hub", { status: r.status });
+    } catch {
+    }
+  }
   /** The next rows to send, within the size limit (at least one). */
   batch() {
     const rows = unsentRows(this.o.db, this.o.batchSize);
@@ -82891,81 +84875,6 @@ var SyncAgent = class {
     }
   }
 };
-
-// src/licence/licence.ts
-import { createPublicKey, verify } from "node:crypto";
-var WARN_DAYS = 15;
-var TRIAL_WARN_DAYS = 2;
-var GRACE_DAYS = 7;
-var DAY = 864e5;
-var b64url = (s) => Buffer.from(s, "base64url");
-function parseKey(raw) {
-  const key = raw.replace(/\s+/g, "");
-  const parts = key.split(".");
-  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
-  try {
-    const signed2 = b64url(parts[0]);
-    const payload = JSON.parse(signed2.toString("utf8"));
-    if (payload.v !== 1 || typeof payload.hardwareId !== "string" || typeof payload.expiresAt !== "string" || Number.isNaN(Date.parse(payload.expiresAt))) return null;
-    const s = payload.seats;
-    if (!s || ![s.terminals, s.captains, s.kds].every((n2) => Number.isInteger(n2) && n2 >= 0)) return null;
-    return { payload, signed: signed2, signature: b64url(parts[1]) };
-  } catch {
-    return null;
-  }
-}
-function publicKeyFrom(spkiBase64) {
-  return createPublicKey({ key: Buffer.from(spkiBase64, "base64"), format: "der", type: "spki" });
-}
-function verifyKey(raw, trusted, hardwareId2) {
-  const parsed = parseKey(raw);
-  if (!parsed) return { ok: false, reason: "This is not a DinePOS licence key. Paste the whole key you were sent." };
-  const keys = "length" in trusted ? trusted : [{ id: "master", publicKey: trusted }];
-  const kid = parsed.payload.kid ?? "master";
-  const signer = keys.find((k) => k.id === kid);
-  if (!signer || !verify(null, parsed.signed, signer.publicKey, parsed.signature)) return { ok: false, reason: "This licence key is not genuine (its signature does not match)." };
-  if (signer.maxDays !== void 0) {
-    const issued = Date.parse(parsed.payload.issuedAt);
-    const span = Date.parse(parsed.payload.expiresAt) - issued;
-    if (Number.isNaN(issued) || span > signer.maxDays * DAY) {
-      return { ok: false, reason: `This licence key is not valid: keys from DinePOS Cloud last at most ${signer.maxDays} days. Ask for a new key.` };
-    }
-  }
-  if (parsed.payload.hardwareId !== hardwareId2) {
-    return { ok: false, reason: `This licence key is for another computer (${parsed.payload.hardwareId}); this one is ${hardwareId2}.` };
-  }
-  return { ok: true, payload: parsed.payload };
-}
-var dateText = (iso) => iso.slice(0, 10);
-function licenceStatus(verified, now, hardwareId2) {
-  if (!verified) {
-    return { state: "none", canOpenDay: false, hardwareId: hardwareId2, message: "No licence key yet. A new business day cannot start until one is entered (Settings \u203A Licence)." };
-  }
-  if (!verified.ok) return { state: "invalid", canOpenDay: false, hardwareId: hardwareId2, message: verified.reason };
-  const p = verified.payload;
-  const expires = Date.parse(p.expiresAt);
-  const daysLeft = Math.ceil((expires - now.getTime()) / DAY);
-  const base = { licensee: p.licensee, expiresAt: p.expiresAt, daysLeft, seats: p.seats, hardwareId: hardwareId2 };
-  if (now.getTime() < expires) {
-    const trial = Array.isArray(p.features) && p.features.includes("trial");
-    const left = `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`;
-    if (daysLeft <= (trial ? TRIAL_WARN_DAYS : WARN_DAYS)) {
-      return { ...base, state: "expiring", canOpenDay: true, message: trial ? `The free trial ends on ${dateText(p.expiresAt)} (${left}). Choose a plan in your DinePOS account to keep billing.` : `The licence ends on ${dateText(p.expiresAt)} (${left}). Renew it in time.` };
-    }
-    return { ...base, state: "ok", canOpenDay: true, message: trial ? `Free trial until ${dateText(p.expiresAt)} (${left}).` : `Licensed to ${p.licensee} until ${dateText(p.expiresAt)}.` };
-  }
-  const graceEnds = new Date(expires + GRACE_DAYS * DAY).toISOString();
-  if (now.getTime() < Date.parse(graceEnds)) {
-    return {
-      ...base,
-      graceEndsAt: graceEnds,
-      state: "grace",
-      canOpenDay: true,
-      message: `The licence ended on ${dateText(p.expiresAt)}. Billing continues until ${dateText(graceEnds)}; after that no new business day can start. Enter a new key.`
-    };
-  }
-  return { ...base, graceEndsAt: graceEnds, state: "expired", canOpenDay: false, message: `The licence ended on ${dateText(p.expiresAt)}. A new business day cannot start until a new key is entered (Settings \u203A Licence).` };
-}
 
 // src/licence/gate.ts
 function stored(db) {
@@ -83076,103 +84985,6 @@ function conflictMessage(table, change) {
   return `${where} was changed by ${change.by ?? "another terminal"} (${change.what}) at ${change.at}. Check the order and try again.`;
 }
 
-// src/queries/order-snapshot.ts
-var opt2 = (v) => v === null ? void 0 : v;
-function loadOrderRow(db, orderId) {
-  return db.prepare('SELECT * FROM "order" WHERE id = ?').get(orderId);
-}
-function getOrderSnapshot(db, orderId) {
-  const order = loadOrderRow(db, orderId);
-  if (!order) return void 0;
-  const table = order.table_id ? db.prepare(
-    `SELECT t.id, t.label, t.area_id, tp.pricing_mode FROM dining_table t
-           JOIN area a ON a.id = t.area_id LEFT JOIN tax_profile tp ON tp.id = a.tax_profile_id
-           WHERE t.id = ?`
-  ).get(order.table_id) : void 0;
-  const itemRows = db.prepare(
-    `SELECT oi.*, k.kot_no FROM order_item oi LEFT JOIN kot k ON k.id = oi.kot_id
-       WHERE oi.order_id = ? ORDER BY oi.added_at, oi.rowid`
-  ).all(orderId);
-  const addonRows = db.prepare(
-    `SELECT a.* FROM order_item_addon a JOIN order_item oi ON oi.id = a.order_item_id
-       WHERE oi.order_id = ? ORDER BY a.order_item_id, a.addon_id`
-  ).all(orderId);
-  const addonsByItem = /* @__PURE__ */ new Map();
-  for (const a of addonRows) addonsByItem.set(a.order_item_id, [...addonsByItem.get(a.order_item_id) ?? [], a]);
-  const items2 = itemRows.map((r) => ({
-    id: r.id,
-    itemId: r.item_id,
-    variantId: opt2(r.variant_id),
-    name: r.name_snapshot,
-    qty: r.qty,
-    unitPricePaise: r.unit_price_paise,
-    taxRateBp: r.tax_rate_bp,
-    addons: (addonsByItem.get(r.id) ?? []).map((a) => ({
-      addonId: a.addon_id,
-      name: a.name_snapshot,
-      qty: a.qty,
-      pricePaise: a.price_paise
-    })),
-    note: opt2(r.note),
-    course: r.course,
-    stationId: opt2(r.station_id),
-    status: r.status,
-    kotId: opt2(r.kot_id),
-    kotNo: opt2(r.kot_no)
-  }));
-  const kots = db.prepare("SELECT id, kot_no, station_id, kind, fired_at, ready_at, served_at FROM kot WHERE order_id = ? ORDER BY fired_at, kot_no").all(orderId).map((k) => ({
-    id: k.id,
-    kotNo: k.kot_no,
-    stationId: k.station_id,
-    kind: k.kind,
-    firedAt: k.fired_at,
-    readyAt: opt2(k.ready_at),
-    servedAt: opt2(k.served_at)
-  }));
-  const bills = db.prepare(
-    `SELECT b.id, b.bill_no, b.fy, b.split_no, b.total_paise, b.state,
-                COALESCE((SELECT sum(p.amount_paise) FROM payment p WHERE p.bill_id = b.id), 0) AS paid_paise,
-                (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS bill_no_text
-         FROM bill b WHERE b.order_id = ? ORDER BY b.fy, b.bill_no, b.split_no, b.id`
-  ).all(orderId).map((b) => ({
-    id: b.id,
-    billNo: opt2(b.bill_no),
-    billNoText: opt2(b.bill_no_text),
-    fy: b.fy,
-    splitNo: b.split_no,
-    totalPaise: b.total_paise,
-    state: b.state,
-    paidPaise: b.paid_paise
-  }));
-  const live = items2.filter((i) => i.status !== "cancelled");
-  const calc = calculateBill(
-    live.map((i) => ({ id: i.id, qty: i.qty, unitPricePaise: i.unitPricePaise, taxRateBp: i.taxRateBp, addons: i.addons })),
-    { pricingMode: table?.pricing_mode ?? "exclusive", roundOffStep: 0 }
-  );
-  return {
-    id: order.id,
-    version: order.version,
-    state: order.state,
-    type: order.type,
-    businessDate: order.business_date,
-    table: table ? { id: table.id, label: table.label, areaId: table.area_id } : void 0,
-    covers: order.covers ?? 0,
-    captainId: opt2(order.captain_id),
-    openedAt: order.opened_at,
-    lastKotAt: opt2(order.last_kot_at),
-    billPrintedAt: opt2(order.bill_printed_at),
-    ...billRequestOf(db, order.id),
-    items: items2,
-    kots,
-    bills,
-    totals: { subtotalPaise: calc.subtotal, taxPaise: calc.totalTax, totalPaise: calc.total }
-  };
-}
-function billRequestOf(db, orderId) {
-  const r = db.prepare("SELECT r.requested_at, u.name FROM bill_request r LEFT JOIN app_user u ON u.id = r.requested_by WHERE r.order_id = ?").get(orderId);
-  return r ? { billRequest: { at: r.requested_at, ...r.name ? { byName: r.name } : {} } } : {};
-}
-
 // src/core/execute-command.ts
 function executeCommand(deps, body2, actor) {
   const envelope = parseOrThrow(commandEnvelopeSchema, body2, "Invalid command envelope.");
@@ -83233,6 +85045,10 @@ function runInTransaction(deps, handler, envelope, payload, requestHash, actor, 
   if (handler.right) {
     const verdict = deps.rights.check({ db, actor, right: handler.right, commandType: handler.type });
     if (verdict?.approvedBy) approvedBy = verdict.approvedBy;
+  }
+  if (deps.licence?.enforced && deps.licence.status(db, now).plan === "free") {
+    const refusal = planRefusal(db, handler.type, payload);
+    if (refusal) throw refusal;
   }
   const audits = [];
   const events = [];
@@ -83408,8 +85224,8 @@ function forbidden(right) {
 }
 
 // src/auth/authenticate.ts
-var header = (req, name4) => {
-  const v = req.headers[name4];
+var header = (req, name5) => {
+  const v = req.headers[name5];
   return typeof v === "string" && v.length > 0 ? v : void 0;
 };
 function sessionAuth(db, now = () => /* @__PURE__ */ new Date()) {
@@ -83429,19 +85245,6 @@ function sessionAuth(db, now = () => /* @__PURE__ */ new Date()) {
       };
     }
   };
-}
-
-// src/core/command-handler.ts
-function defineCommand(handler) {
-  return handler;
-}
-function createRegistry(handlers) {
-  const map2 = /* @__PURE__ */ new Map();
-  for (const h of handlers) {
-    if (map2.has(h.type)) throw new Error(`command ${h.type} registered twice`);
-    map2.set(h.type, h);
-  }
-  return map2;
 }
 
 // src/commands/stock-support.ts
@@ -83506,7 +85309,16 @@ function returnToStock2(ctx, kotId, lines, reason3) {
   const touched = [];
   for (const [stockItemId, qty3] of [...recipeUseOf(ctx.db, lines)].sort(([a], [b]) => a.localeCompare(b))) {
     if (qty3 <= 0) continue;
-    postMovement(ctx, { stockItemId, deltaMilli: qty3, kind: "adjust", refType: "kot", refId: kotId, reason: `Not prepared: ${reason3}` });
+    postMovement(ctx, { stockItemId, deltaMilli: qty3, kind: "adjust", refType: kotId ? "kot" : null, refId: kotId, reason: `Not prepared: ${reason3}` });
+    touched.push(stockItemId);
+  }
+  return touched;
+}
+function consumeWithoutKot(ctx, orderItemIds) {
+  const touched = [];
+  for (const [stockItemId, qty3] of [...recipeUse(ctx.db, orderItemIds)].sort(([a], [b]) => a.localeCompare(b))) {
+    if (qty3 <= 0) continue;
+    postMovement(ctx, { stockItemId, deltaMilli: -qty3, kind: "sale", reason: "Ordered without a KOT" });
     touched.push(stockItemId);
   }
   return touched;
@@ -83522,159 +85334,10 @@ function consumeForKot(ctx, kotId, orderItemIds) {
   return touched;
 }
 
-// src/queries/kitchen-status.ts
-function screenStations(db, now, timeZone) {
-  const since = localDate(new Date(now.getTime() - 7 * 864e5), timeZone);
-  return new Set(
-    db.prepare(`SELECT id FROM station WHERE has_kds = 1 UNION SELECT DISTINCT station_id FROM kot WHERE business_date >= ? AND (ready_at IS NOT NULL OR served_at IS NOT NULL)`).pluck().all(since)
-  );
-}
-function kitchenCounts(db, orderId, stations) {
-  const kots = db.prepare(
-    `SELECT station_id, fired_at, ready_at, served_at FROM kot
-       WHERE kind = 'new' AND id IN (SELECT kot_id FROM order_item WHERE order_id = ? AND status = 'fired' AND kot_id IS NOT NULL)`
-  ).all(orderId);
-  if (kots.length === 0) return null;
-  const c = { cooking: 0, ready: 0, served: 0, unknown: 0, cookingSince: null };
-  for (const k of kots) {
-    if (!stations.has(k.station_id)) c.unknown++;
-    else if (k.served_at) c.served++;
-    else if (k.ready_at) c.ready++;
-    else {
-      c.cooking++;
-      if (!c.cookingSince || k.fired_at < c.cookingSince) c.cookingSince = k.fired_at;
-    }
-  }
-  return c;
-}
-function tableKitchen(c, now, limits) {
-  if (!c || c.cooking === 0 && c.ready === 0) return null;
-  const waitingMin = c.cookingSince ? Math.max(0, Math.floor((now.getTime() - Date.parse(c.cookingSince)) / 6e4)) : null;
-  return { cooking: c.cooking, ready: c.ready, cookingSince: c.cookingSince, waitingMin, level: kitchenLevel(waitingMin, limits), ...limits };
-}
-
-// src/commands/order-support.ts
-function requireEditable(order) {
-  if (order.state !== "open" && order.state !== "billed") {
-    throw new PosError("INVALID_STATE", `This order is ${order.state}; it can no longer be changed.`, { state: order.state });
-  }
-}
-function reopenIfBilled(ctx, order) {
-  if (order.state !== "billed") return;
-  if (ctx.db.prepare(`SELECT 1 FROM bill WHERE order_id = ? AND state = 'settled'`).get(order.id)) {
-    throw new PosError("INVALID_STATE", "Part of this bill is already paid. Settle the other parts first; changes go on a new order.", { orderId: order.id });
-  }
-  ctx.db.prepare(`UPDATE "order" SET state = 'open', bill_printed_at = NULL WHERE id = ?`).run(order.id);
-  const bills = ctx.db.prepare(`SELECT id FROM bill WHERE order_id = ? AND state = 'printed'`).pluck().all(order.id);
-  ctx.db.prepare(`UPDATE bill SET state = 'superseded' WHERE order_id = ? AND state = 'printed'`).run(order.id);
-  ctx.audit({ entity: "order", entityId: order.id, action: "order.reopen", before: { state: "billed" }, after: { state: "open", supersededBills: bills } });
-}
-function orderItemContext(db, order) {
-  if (!order.table_id) return { areaId: null, priceListId: null };
-  const row = db.prepare("SELECT a.id AS area_id, a.price_list_id FROM dining_table t JOIN area a ON a.id = t.area_id WHERE t.id = ?").get(order.table_id);
-  return { areaId: row?.area_id ?? null, priceListId: row?.price_list_id ?? null };
-}
-function priceItem(db, ictx, itemId, variantId) {
-  const item = db.prepare("SELECT * FROM menu_item WHERE id = ?").get(itemId);
-  if (!item || item.active !== 1) throw new PosError("NOT_FOUND", "Menu item not found.", { itemId });
-  if (item.available !== 1) throw new PosError("INVALID_STATE", `${item.name} is not available right now.`, { itemId });
-  const override = (vId) => ictx.priceListId ? db.prepare("SELECT price_paise FROM price_list_entry WHERE price_list_id = ? AND item_id = ? AND variant_id IS ?").pluck().get(ictx.priceListId, itemId, vId) : void 0;
-  if (variantId) {
-    const v = db.prepare("SELECT name, price_paise FROM variant WHERE id = ? AND item_id = ?").get(variantId, itemId);
-    if (!v) throw new PosError("NOT_FOUND", `That option does not exist for ${item.name}.`, { itemId, variantId });
-    return {
-      itemId,
-      variantId,
-      nameSnapshot: `${item.name} (${v.name})`,
-      unitPricePaise: override(variantId) ?? v.price_paise,
-      taxRateBp: item.tax_rate_bp
-    };
-  }
-  const hasVariants = db.prepare("SELECT 1 FROM variant WHERE item_id = ? LIMIT 1").get(itemId);
-  if (hasVariants) throw new PosError("VALIDATION", `Choose an option for ${item.name}.`, { itemId, field: "variantId" });
-  return { itemId, variantId: null, nameSnapshot: item.name, unitPricePaise: override(null) ?? item.base_price_paise, taxRateBp: item.tax_rate_bp };
-}
-function priceAddons(db, itemId, addons) {
-  const ids = addons.map((a) => a.addonId);
-  if (new Set(ids).size !== ids.length) throw new PosError("VALIDATION", "An addon is listed twice.", { itemId });
-  const groups = db.prepare(
-    `SELECT g.id, g.name, g.min_select, g.max_select FROM item_addon_group l JOIN addon_group g ON g.id = l.group_id
-       WHERE l.item_id = ?`
-  ).all(itemId);
-  const byGroup = new Map(groups.map((g) => [g.id, 0]));
-  const addonRow = db.prepare("SELECT id, group_id, name, price_paise FROM addon WHERE id = ?");
-  const priced = addons.map((a) => {
-    const row = addonRow.get(a.addonId);
-    if (!row || !byGroup.has(row.group_id)) {
-      throw new PosError("VALIDATION", "That addon is not offered for this item.", { itemId, addonId: a.addonId });
-    }
-    byGroup.set(row.group_id, byGroup.get(row.group_id) + 1);
-    return { addonId: row.id, nameSnapshot: row.name, qty: a.qty, pricePaise: row.price_paise };
-  });
-  for (const g of groups) {
-    const n2 = byGroup.get(g.id) ?? 0;
-    const min = g.min_select ?? 0;
-    const max = g.max_select ?? 1;
-    if (n2 < min || n2 > max) {
-      throw new PosError("VALIDATION", `${g.name}: choose ${min === max ? min : `${min} to ${max}`}.`, { itemId, groupId: g.id, min, max, chosen: n2 });
-    }
-  }
-  return priced;
-}
-function writeAddons(db, orderItemId, addons) {
-  db.prepare("DELETE FROM order_item_addon WHERE order_item_id = ?").run(orderItemId);
-  const ins = db.prepare("INSERT INTO order_item_addon (order_item_id, addon_id, name_snapshot, qty, price_paise) VALUES (?, ?, ?, ?, ?)");
-  for (const a of addons) ins.run(orderItemId, a.addonId, a.nameSnapshot, a.qty, a.pricePaise);
-}
-function resolveStation(db, areaId, itemId) {
-  const item = db.prepare("SELECT category_id, station_id FROM menu_item WHERE id = ?").get(itemId);
-  if (!item) return null;
-  const parentOf = db.prepare("SELECT parent_id, station_id FROM category WHERE id = ?");
-  const override = db.prepare("SELECT station_id FROM area_station_override WHERE area_id = ? AND category_id = ?").pluck();
-  if (areaId) {
-    const seen2 = /* @__PURE__ */ new Set();
-    for (let c = item.category_id; c && !seen2.has(c); ) {
-      seen2.add(c);
-      const s = override.get(areaId, c);
-      if (s) return s;
-      c = parentOf.get(c)?.parent_id ?? null;
-    }
-  }
-  if (item.station_id) return item.station_id;
-  const seen = /* @__PURE__ */ new Set();
-  for (let c = item.category_id; c && !seen.has(c); ) {
-    seen.add(c);
-    const row = parentOf.get(c);
-    if (row?.station_id) return row.station_id;
-    c = row?.parent_id ?? null;
-  }
-  return getConfig(db)["kot.default_station_id"];
-}
-function nextCounter(db, name4) {
-  db.prepare("INSERT INTO counter (name, value) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET value = value + 1").run(name4);
-  return db.prepare("SELECT value FROM counter WHERE name = ?").pluck().get(name4);
-}
-function emitTableState(ctx, tableId) {
-  if (!tableId) return;
-  const t = ctx.db.prepare("SELECT status, open_order_id FROM dining_table WHERE id = ?").get(tableId);
-  if (!t) return;
-  const order = t.open_order_id ? ctx.db.prepare('SELECT * FROM "order" WHERE id = ?').get(t.open_order_id) : void 0;
-  const hasKot = order ? ctx.db.prepare("SELECT 1 FROM kot WHERE order_id = @id UNION ALL SELECT 1 FROM order_item WHERE order_id = @id AND kot_id IS NOT NULL LIMIT 1").get({ id: order.id }) !== void 0 : false;
-  const kitchen2 = order && hasKot ? kitchenCounts(ctx.db, order.id, screenStations(ctx.db, ctx.now, ctx.timeZone)) : null;
-  const state = deriveTableState(
-    { status: t.status },
-    order ? { hasFiredKot: hasKot, lastKotAt: order.last_kot_at, billPrintedAt: order.bill_printed_at, kitchen: kitchen2 } : null
-  );
-  ctx.emit("floor", "table.state", {
-    tableId,
-    state,
-    since: order?.opened_at ?? null,
-    amountPaise: order ? getOrderSnapshot(ctx.db, order.id)?.totals.totalPaise ?? 0 : 0,
-    captainId: order?.captain_id ?? null
-  });
-}
-
 // src/commands/kot-support.ts
+function counterRef(order) {
+  return [order.ticket_no ? `#${order.ticket_no}` : null, order.customer_name ?? null].filter(Boolean).join(" - ") || (order.type === "delivery" ? "Delivery" : "Takeaway");
+}
 function kotHeader(ctx, order) {
   const { db } = ctx;
   const table = order.table_id ? db.prepare("SELECT t.label, a.name AS area FROM dining_table t JOIN area a ON a.id = t.area_id WHERE t.id = ?").get(order.table_id) : void 0;
@@ -83683,7 +85346,8 @@ function kotHeader(ctx, order) {
   return {
     orderType: order.type,
     tableLabel: table?.label ?? null,
-    ...order.type === "online" ? { orderRef: onlineRef(db, order.id) } : {},
+    ...order.type === "online" ? { orderRef: onlineRef(db, order.id), orderNote: onlineNote(db, order.id) } : {},
+    ...!order.table_id && (order.type === "takeaway" || order.type === "delivery") ? { orderRef: counterRef(order) } : {},
     areaName: table?.area ?? null,
     covers: order.covers,
     captainName: captainName ?? null,
@@ -83692,11 +85356,16 @@ function kotHeader(ctx, order) {
   };
 }
 function printTicket(ctx, stationId, kotId, ticket) {
-  const printers = ctx.db.prepare("SELECT p.id, p.width_mm FROM station_printer sp JOIN printer p ON p.id = sp.printer_id WHERE sp.station_id = ? ORDER BY p.name").all(stationId);
+  const printers = ctx.db.prepare("SELECT p.id, p.width_mm FROM station_printer sp JOIN printer p ON p.id = sp.printer_id WHERE sp.station_id = ? AND p.active = 1 ORDER BY p.name").all(stationId);
   for (const printer of printers) {
     const { bytes, preview } = renderKot(ticket, { paper: printer.width_mm === 58 ? 58 : 80 });
     ctx.print({ printerId: printer.id, docKind: "kot", refId: kotId, bytes, previewText: preview });
   }
+}
+function printsPaper(ctx, stationId) {
+  const cfg = getConfig(ctx.db);
+  if (!cfg["kds.enabled"] || cfg["kds.printPaper"]) return true;
+  return ctx.db.prepare("SELECT has_kds FROM station WHERE id = ?").pluck().get(stationId) !== 1;
 }
 function issueKot(ctx, order, station, kind, lines, header2, change) {
   const kotId = newId();
@@ -83704,9 +85373,14 @@ function issueKot(ctx, order, station, kind, lines, header2, change) {
   ctx.db.prepare(`INSERT INTO kot (id, order_id, station_id, business_date, kot_no, kind, fired_at, fired_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(kotId, order.id, station.id, ctx.businessDate, kotNo, kind, ctx.nowIso, ctx.actor.userId);
   const ticket = { kotNo, kind, stationName: station.name, ...header2, lines, ...change ? { forKotNo: change.forKotNo, reason: change.reason } : {} };
   ctx.db.prepare("INSERT INTO kot_document (kot_id, ticket_json, created_at, command_id) VALUES (?, ?, ?, ?)").run(kotId, JSON.stringify(ticket), ctx.nowIso, ctx.commandId);
-  printTicket(ctx, station.id, kotId, ticket);
+  if (printsPaper(ctx, station.id)) printTicket(ctx, station.id, kotId, ticket);
   ctx.emit([`station:${station.id}`, "kds"], "kot.created", { kotId, orderId: order.id, ...ticket });
   return { id: kotId, kotNo, ticket };
+}
+function printStoredKot(ctx, kotId) {
+  const row = ctx.db.prepare("SELECT k.station_id, d.ticket_json FROM kot k JOIN kot_document d ON d.kot_id = k.id WHERE k.id = ?").get(kotId);
+  if (!row) throw new PosError("NOT_FOUND", "That KOT does not exist.", { kotId });
+  printTicket(ctx, row.station_id, kotId, JSON.parse(row.ticket_json));
 }
 function reprintKot(ctx, kotId) {
   const { db } = ctx;
@@ -83757,16 +85431,37 @@ var fireKot = defineCommand({
       toFire = held;
     }
     if (toFire.length === 0) throw new PosError("INVALID_STATE", "Nothing to send to the kitchen.");
+    {
+      const heldById = new Map(held.map((h) => [h.id, h]));
+      const pick2 = new Set(toFire.map((t) => t.id));
+      for (const t of [...toFire]) {
+        const parent = comboParentOf(db, t.id) ?? t.id;
+        for (const id of [parent, ...componentsOf(db, parent).map((c) => c.id)]) {
+          if (!pick2.has(id) && heldById.has(id)) {
+            pick2.add(id);
+            toFire.push(heldById.get(id));
+          }
+        }
+      }
+    }
+    const comboLines = toFire.filter((t) => isComboLine(db, t.id));
+    toFire = toFire.filter((t) => !comboLines.includes(t));
     const { areaId } = orderItemContext(db, o);
+    const kdsOn = getConfig(db)["kds.enabled"];
     const byStation = /* @__PURE__ */ new Map();
+    const noStation = [];
     for (const item of toFire) {
       const stationId = resolveStation(db, areaId, item.item_id);
+      if (!stationId && !kdsOn) {
+        noStation.push(item);
+        continue;
+      }
       if (!stationId) {
         throw new PosError("INVALID_STATE", `No kitchen station is set for ${item.name_snapshot}. Set one in Settings, Menu.`, { orderItemId: item.id });
       }
       byStation.set(stationId, [...byStation.get(stationId) ?? [], item]);
     }
-    const stations = db.prepare(`SELECT id, name FROM station WHERE id IN (${[...byStation.keys()].map(() => "?").join(",")}) ORDER BY name COLLATE NOCASE, id`).all(...byStation.keys());
+    const stations = byStation.size === 0 ? [] : db.prepare(`SELECT id, name FROM station WHERE id IN (${[...byStation.keys()].map(() => "?").join(",")}) ORDER BY name COLLATE NOCASE, id`).all(...byStation.keys());
     const header2 = kotHeader(ctx, o);
     const addonsOf = db.prepare("SELECT name_snapshot AS name, qty FROM order_item_addon WHERE order_item_id = ? ORDER BY name_snapshot");
     const markFired = db.prepare(`UPDATE order_item SET status = 'fired', kot_id = ?, station_id = ? WHERE id = ?`);
@@ -83780,11 +85475,22 @@ var fireKot = defineCommand({
       ctx.audit({ entity: "kot", entityId: kot.id, action: "kot.fire", after: { kotNo: kot.kotNo, stationId: station.id, orderItemIds: items2.map((i) => i.id) } });
       return { id: kot.id, kotNo: kot.kotNo, stationId: station.id, orderItemIds: items2.map((i) => i.id) };
     });
+    if (comboLines.length) {
+      const markCombo = db.prepare(`UPDATE order_item SET status = 'fired', kot_id = NULL, station_id = NULL WHERE id = ?`);
+      for (const c of comboLines) markCombo.run(c.id);
+    }
+    const placed = noStation.map((i) => i.id);
+    if (placed.length) {
+      const markPlaced = db.prepare(`UPDATE order_item SET status = 'fired', kot_id = NULL, station_id = NULL WHERE id = ?`);
+      for (const id of placed) markPlaced.run(id);
+      stockTouched.push(...consumeWithoutKot(ctx, placed));
+      ctx.audit({ entity: "order", entityId: o.id, action: "order.place_without_kot", after: { orderItemIds: placed } });
+    }
     if (stockTouched.length) stockChanged(ctx, stockTouched);
     db.prepare('UPDATE "order" SET last_kot_at = ? WHERE id = ?').run(ctx.nowIso, o.id);
     reopenIfBilled(ctx, o);
     emitTableState(ctx, o.table_id);
-    return { result: { kots } };
+    return { result: { kots, placed, ...comboLines.length ? { combos: comboLines.map((c) => c.id) } : {} } };
   }
 });
 
@@ -83794,21 +85500,26 @@ function printedDateTime(at, timeZone) {
   return { date: `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.slice(2, 4)}`, time: iso.slice(11, 16) };
 }
 function billPrinter(db, cfg) {
-  const row = cfg["bill.printerId"] ? db.prepare("SELECT id, width_mm FROM printer WHERE id = ?").get(cfg["bill.printerId"]) : db.prepare(`SELECT id, width_mm FROM printer WHERE role IN ('bill', 'both') ORDER BY name COLLATE NOCASE, id LIMIT 1`).get();
+  const row = (cfg["bill.printerId"] ? db.prepare("SELECT id, width_mm FROM printer WHERE id = ? AND active = 1").get(cfg["bill.printerId"]) : void 0) ?? db.prepare(`SELECT id, width_mm FROM printer WHERE role IN ('bill', 'both') AND active = 1 ORDER BY name COLLATE NOCASE, id LIMIT 1`).get();
   return row ? { id: row.id, paper: row.width_mm === 58 ? 58 : 80 } : null;
 }
 function billableItems(db, orderId) {
   const rows = db.prepare(`SELECT id, name_snapshot, qty, unit_price_paise, tax_rate_bp, status FROM order_item WHERE order_id = ? ORDER BY added_at, rowid`).all(orderId);
   const addonsOf = db.prepare("SELECT name_snapshot AS name, qty, price_paise AS pricePaise FROM order_item_addon WHERE order_item_id = ? ORDER BY rowid");
+  const links = db.prepare(`SELECT c.order_item_id AS id, c.parent_id AS parent, i.name_snapshot AS name, i.qty, i.status FROM order_item_combo c JOIN order_item i ON i.id = c.order_item_id WHERE i.order_id = ? ORDER BY i.rowid`).all(orderId);
+  const inCombo = new Set(links.map((l) => l.id));
+  const dishes = /* @__PURE__ */ new Map();
+  for (const l of links) if (l.status === "fired") dishes.set(l.parent, [...dishes.get(l.parent) ?? [], comboLine(l.qty, l.name)]);
   return {
     heldCount: rows.filter((r) => r.status === "held").length,
-    items: rows.filter((r) => r.status === "fired").map((r) => ({
+    items: rows.filter((r) => r.status === "fired" && !inCombo.has(r.id)).map((r) => ({
       id: r.id,
       name: r.name_snapshot,
       qty: r.qty,
       unitPricePaise: r.unit_price_paise,
       taxRateBp: r.tax_rate_bp,
-      addons: addonsOf.all(r.id)
+      addons: addonsOf.all(r.id),
+      ...dishes.has(r.id) ? { includes: dishes.get(r.id) } : {}
     }))
   };
 }
@@ -83863,7 +85574,7 @@ function sampleBillDocument(cfg, now, timeZone) {
   const when = printedDateTime(now, timeZone);
   return {
     outlet: billOutlet(cfg),
-    billNo: `${cfg["bill.prefix"]}/${financialYearAt(now, timeZone)}/SAMPLE`,
+    billNo: billNoPattern(cfg["bill.prefix"], financialYearAt(now, timeZone), "SAMPLE", cfg["bill.numberFormat"].style),
     date: when.date,
     time: when.time,
     orderType: "dine_in",
@@ -83885,11 +85596,75 @@ function sampleBillDocument(cfg, now, timeZone) {
     interState: false,
     upi: cfg["bill.upiVpa"] ? { vpa: cfg["bill.upiVpa"], payeeName: cfg["bill.upiPayeeName"] ?? cfg["outlet.name"] } : null,
     display: cfg["bill.display"],
+    // the preview shows where the WhatsApp QR prints (a made-up address: a sample is never on the cloud)
+    whatsappQr: cfg["bill.display"].whatsappQr ? { url: "https://cloud.posinext.com/wa/bill/SAMPLE" } : null,
     sample: true
   };
 }
 
+// src/commands/coupon-support.ts
+function couponUses(db, couponId, exceptBillId = null) {
+  return db.prepare(`SELECT COUNT(*) FROM coupon_use u JOIN bill b ON b.id = u.bill_id WHERE u.coupon_id = ? AND b.state <> 'void' AND u.bill_id IS NOT ?`).pluck().get(couponId, exceptBillId);
+}
+var couponByCode = (db, code) => db.prepare("SELECT * FROM coupon WHERE code = ?").get(code);
+function couponRule(c) {
+  return {
+    code: c.code,
+    kind: c.kind,
+    value: c.value,
+    maxDiscountPaise: c.max_discount_paise,
+    minBillPaise: c.min_bill_paise,
+    validFrom: c.valid_from,
+    validTo: c.valid_to,
+    maxUses: c.max_uses,
+    active: c.active === 1
+  };
+}
+function couponView(db, c, today) {
+  const uses = couponUses(db, c.id);
+  const rule = couponRule(c);
+  return { id: c.id, description: c.description, ...rule, uses, status: couponStatus(rule, uses, today) };
+}
+
+// src/commands/sales-facts.ts
+function salesFacts(db, o, items2, breakup, deviceId) {
+  let orderType = o.type === "online" ? "delivery" : o.type;
+  let channel = "pos";
+  if (o.type === "online") {
+    const json3 = db.prepare("SELECT order_json FROM online_order WHERE local_order_id = ?").pluck().get(o.id);
+    const online = json3 ? JSON.parse(json3) : null;
+    if (online?.fulfilment && online.fulfilment !== "DELIVERY") orderType = "takeaway";
+    if (online?.channel === "website" || online?.channel === "app" || online?.channel === "swiggy" || online?.channel === "zomato") channel = online.channel;
+    else channel = "website";
+  }
+  const categoryOf = new Map(
+    db.prepare("SELECT oi.id, c.name FROM order_item oi LEFT JOIN menu_item m ON m.id = oi.item_id LEFT JOIN category c ON c.id = m.category_id WHERE oi.order_id = ?").all(o.id).map((r) => [r.id, r.name])
+  );
+  return {
+    orderType,
+    channel,
+    terminal: deviceId ? db.prepare("SELECT name FROM device WHERE id = ?").pluck().get(deviceId) ?? null : null,
+    covers: o.covers ?? null,
+    taxPaise: breakup.cgst + breakup.sgst + breakup.igst,
+    discountPaise: breakup.discount,
+    lines: items2.map((i) => ({
+      name: i.name,
+      category: categoryOf.get(i.id) ?? null,
+      qty: i.qty,
+      amountPaise: i.unitPricePaise * i.qty + i.addons.reduce((s, a) => s + a.pricePaise * a.qty, 0)
+    }))
+  };
+}
+
 // src/commands/print-bill.ts
+function billCustomer(o, typed) {
+  if (o.type !== "takeaway" && o.type !== "delivery") return typed ?? null;
+  const name5 = typed?.name ?? o.customer_name ?? null;
+  const phone2 = typed?.phone ?? o.customer_phone ?? null;
+  const address = o.type === "delivery" ? o.delivery_address ?? null : null;
+  if (!name5 && !phone2 && !address && !typed?.gstin) return null;
+  return { name: name5, phone: phone2, gstin: typed?.gstin ?? null, ...address ? { address } : {} };
+}
 var printBill = defineCommand({
   type: "PrintBill",
   schema: printBillSchema,
@@ -83907,24 +85682,35 @@ var printBill = defineCommand({
     if (items2.length === 0) throw new PosError("INVALID_STATE", "Nothing to bill yet.");
     const cfg = getConfig(db);
     const place = orderPlace(db, o);
-    const discount = p.discount && p.discount.value > 0 ? p.discount.kind === "pct" ? { kind: "pct", valueBp: p.discount.value } : { kind: "amount", valuePaise: p.discount.value } : null;
     const serviceChargeBp = p.serviceCharge?.enabled ? p.serviceCharge.rateBp ?? cfg["bill.serviceChargeBp"] : 0;
+    const calcOptions = {
+      pricingMode: place.pricingMode,
+      interState: false,
+      serviceChargeBp,
+      roundOffStep: cfg["bill.roundOffStep"],
+      roundOffTie: cfg["bill.roundOffTie"]
+    };
+    let coupon = null;
+    if (p.coupon) {
+      const row = couponByCode(db, p.coupon);
+      if (!row) throw new PosError("INVALID_STATE", "No coupon with this code. Check the spelling.", { reason: "coupon", code: p.coupon });
+      const before = calculateBill(toBillLines(items2), { ...calcOptions, discount: null });
+      const sameBill = db.prepare("SELECT id FROM bill WHERE order_id = ? AND split_no = 0").pluck().get(o.id) ?? null;
+      const problem = couponProblem(couponRule(row), couponUses(db, row.id, sameBill), ctx.businessDate, before.total);
+      if (problem) throw new PosError("INVALID_STATE", problem, { reason: "coupon", code: row.code });
+      coupon = { row, off: couponOff(couponRule(row), before.subtotal) };
+    }
+    const discountReason = coupon ? `Coupon ${coupon.row.code}` : p.discount?.reason ?? null;
+    const discount = coupon ? coupon.off > 0 ? { kind: "amount", valuePaise: coupon.off } : null : p.discount && p.discount.value > 0 ? p.discount.kind === "pct" ? { kind: "pct", valueBp: p.discount.value } : { kind: "amount", valuePaise: p.discount.value } : null;
     let breakup;
     try {
-      breakup = calculateBill(toBillLines(items2), {
-        pricingMode: place.pricingMode,
-        interState: false,
-        discount,
-        serviceChargeBp,
-        roundOffStep: cfg["bill.roundOffStep"],
-        roundOffTie: cfg["bill.roundOffTie"]
-      });
+      breakup = calculateBill(toBillLines(items2), { ...calcOptions, discount });
     } catch (e) {
       if (e instanceof RangeError) throw new PosError("VALIDATION", `Cannot apply that discount: ${e.message}.`);
       throw e;
     }
     let overLimit = false;
-    if (breakup.discount > 0 && ctx.actor.userId) {
+    if (breakup.discount > 0 && ctx.actor.userId && !coupon) {
       const limitBp = db.prepare("SELECT r.discount_limit_bp FROM app_user u JOIN role r ON r.id = u.role_id WHERE u.id = ?").pluck().get(ctx.actor.userId) ?? 0;
       const requestedBp = Math.ceil(breakup.discount * 1e4 / breakup.subtotal);
       if (requestedBp > limitBp) {
@@ -83937,12 +85723,12 @@ var printBill = defineCommand({
     let billNoText;
     let revision;
     const customerGstin = p.customer?.gstin ?? null;
-    const amounts = [breakup.subtotal, breakup.discount, p.discount?.reason ?? null, breakup.serviceCharge, breakup.cgst, breakup.sgst, breakup.igst, breakup.roundOff, breakup.total, customerGstin];
+    const amounts = [breakup.subtotal, breakup.discount, discountReason, breakup.serviceCharge, breakup.cgst, breakup.sgst, breakup.igst, breakup.roundOff, breakup.total, customerGstin];
     if (existing) {
       if (existing.state !== "superseded") throw new PosError("INVALID_STATE", "This order already has a bill.", { billId: existing.id, state: existing.state });
       billId = existing.id;
       const last = db.prepare("SELECT bill_no_text, revision FROM bill_document WHERE bill_id = ? ORDER BY revision DESC LIMIT 1").get(billId);
-      billNoText = last?.bill_no_text ?? formatBillNo(cfg["bill.prefix"], existing.fy, existing.bill_no);
+      billNoText = last?.bill_no_text ?? formatBillNo(cfg["bill.prefix"], existing.fy, existing.bill_no, cfg["bill.numberFormat"]);
       revision = (last?.revision ?? 0) + 1;
       db.prepare(
         `UPDATE bill SET subtotal_paise = ?, discount_paise = ?, discount_reason = ?, service_charge_paise = ?, cgst_paise = ?,
@@ -83953,7 +85739,7 @@ var printBill = defineCommand({
       billId = newId();
       const fy = financialYearAt(ctx.now, ctx.timeZone);
       const seq = nextCounter(db, `bill_no:${fy}`);
-      billNoText = formatBillNo(cfg["bill.prefix"], fy, seq);
+      billNoText = formatBillNo(cfg["bill.prefix"], fy, seq, cfg["bill.numberFormat"]);
       revision = 1;
       db.prepare(
         `INSERT INTO bill (id, order_id, fy, bill_no, split_no, split_of, subtotal_paise, discount_paise, discount_reason,
@@ -83967,6 +85753,8 @@ var printBill = defineCommand({
       ctx.audit({ entity: "bill", entityId: id, action: "bill.void", before: { state: "superseded" }, after: { state: "void" }, reason: "Split part not needed after the bill was printed again" });
     }
     db.prepare("UPDATE bill SET split_of = 1 WHERE id = ?").run(billId);
+    db.prepare("DELETE FROM coupon_use WHERE bill_id = ?").run(billId);
+    if (coupon) db.prepare("INSERT INTO coupon_use (bill_id, coupon_id, code, discount_paise, used_at) VALUES (?, ?, ?, ?, ?)").run(billId, coupon.row.id, coupon.row.code, breakup.discount, ctx.nowIso);
     if (p.customer) db.prepare('UPDATE "order" SET customer_name = ?, customer_phone = ? WHERE id = ?').run(p.customer.name, p.customer.phone, o.id);
     db.prepare(`UPDATE "order" SET state = 'billed', bill_printed_at = ? WHERE id = ?`).run(ctx.nowIso, o.id);
     db.prepare("DELETE FROM bill_request WHERE order_id = ?").run(o.id);
@@ -83978,26 +85766,29 @@ var printBill = defineCommand({
       time: when.time,
       orderType: o.type,
       tableLabel: place.tableLabel,
-      ...o.type === "online" ? { orderRef: onlineRef(db, o.id) } : {},
+      ...o.type === "online" ? { orderRef: onlineRef(db, o.id) } : o.ticket_no ? { orderRef: `#${o.ticket_no}` } : {},
       areaName: place.areaName,
       covers: o.covers,
       captainName: userName(db, o.captain_id),
       cashierName: userName(db, ctx.actor.userId),
-      customer: p.customer,
+      customer: billCustomer(o, p.customer),
       lines: items2.map((i) => ({
         name: i.name,
         qty: i.qty,
         unitPricePaise: i.unitPricePaise,
         amountPaise: i.unitPricePaise * i.qty,
-        addons: i.addons.map((a) => ({ name: a.name, qty: a.qty, amountPaise: a.pricePaise * a.qty }))
+        addons: i.addons.map((a) => ({ name: a.name, qty: a.qty, amountPaise: a.pricePaise * a.qty })),
+        ...i.includes ? { includes: i.includes } : {}
       })),
       breakup,
-      discountReason: p.discount?.reason ?? null,
+      discountReason,
       serviceChargeBp: serviceChargeBp || null,
       interState: false,
       upi: cfg["bill.upiVpa"] ? { vpa: cfg["bill.upiVpa"], payeeName: cfg["bill.upiPayeeName"] ?? cfg["outlet.name"] } : null,
       display: cfg["bill.display"]
     };
+    const whatsappUrl = cfg["bill.display"].whatsappQr ? whatsappQrUrl(db, billId) : null;
+    if (whatsappUrl) doc.whatsappQr = { url: whatsappUrl };
     db.prepare("INSERT INTO bill_document (bill_id, revision, bill_no_text, doc_json, created_at, command_id) VALUES (?, ?, ?, ?, ?, ?)").run(
       billId,
       revision,
@@ -84015,11 +85806,11 @@ var printBill = defineCommand({
       entity: "bill",
       entityId: billId,
       action: revision === 1 ? "bill.print" : "bill.reissue",
-      after: { billNo: billNoText, revision, total: breakup.total, discount: breakup.discount, discountReason: p.discount?.reason ?? null, serviceCharge: breakup.serviceCharge },
+      after: { billNo: billNoText, revision, total: breakup.total, discount: breakup.discount, discountReason, serviceCharge: breakup.serviceCharge, ...coupon ? { coupon: coupon.row.code } : {} },
       reason: overLimit ? "discount above role limit (manager PIN)" : null,
       leakage: overLimit
     });
-    ctx.outbox("bill.printed", { billId, orderId: o.id, billNo: billNoText, totalPaise: breakup.total, businessDate: ctx.businessDate });
+    ctx.outbox("bill.printed", { billId, orderId: o.id, billNo: billNoText, totalPaise: breakup.total, businessDate: ctx.businessDate, ...salesFacts(db, o, items2, breakup, ctx.actor.deviceId), ...whatsappUrl ? { share: { code: shareCode(db, billId), receipt: hubBill(doc, ctx.nowIso) } } : {} });
     emitTableState(ctx, o.table_id);
     return {
       result: {
@@ -84035,6 +85826,12 @@ var printBill = defineCommand({
 });
 
 // src/commands/settle.ts
+function openDrawerForCash(ctx, billId) {
+  const printer = billPrinter(ctx.db, getConfig(ctx.db));
+  if (!printer || ctx.db.prepare("SELECT drawer FROM printer WHERE id = ?").pluck().get(printer.id) !== 1) return;
+  const bytes = new EscPos(printer.paper).init().drawerKick().bytes();
+  ctx.print({ printerId: printer.id, docKind: "drawer", refId: billId, bytes, previewText: "[cash drawer opened]" });
+}
 function settleBill(ctx, o, billId, tenders) {
   const { db } = ctx;
   const bill = db.prepare("SELECT id, state, total_paise, fy, bill_no FROM bill WHERE id = ? AND order_id = ?").get(billId, o.id);
@@ -84062,6 +85859,7 @@ function settleBill(ctx, o, billId, tenders) {
   const insert = db.prepare("INSERT INTO payment (id, bill_id, mode, amount_paise, ref, received_by, received_at) VALUES (?, ?, ?, ?, ?, ?, ?)");
   for (const t of nonCash) insert.run(newId(), bill.id, t.mode, t.amountPaise, t.ref, ctx.actor.userId, ctx.nowIso);
   if (cash2 - change > 0) insert.run(newId(), bill.id, "cash", cash2 - change, null, ctx.actor.userId, ctx.nowIso);
+  if (cash2 > 0) openDrawerForCash(ctx, bill.id);
   db.prepare(`UPDATE bill SET state = 'settled' WHERE id = ?`).run(bill.id);
   const unpaidParts = db.prepare(`SELECT count(*) FROM bill WHERE order_id = ? AND state = 'printed'`).pluck().get(o.id);
   if (unpaidParts === 0) {
@@ -84093,6 +85891,10 @@ var settle2 = defineCommand({
 
 // src/commands/accept-online-order.ts
 var reload = (db, id) => loadOrderRow(db, id);
+function withoutPrint(ctx, kind) {
+  if (!kind) return ctx;
+  return Object.create(ctx, { print: { value: (job) => job.docKind === kind ? job.id ?? newId() : ctx.print(job) } });
+}
 var acceptOnlineOrder = defineCommand({
   type: "AcceptOnlineOrder",
   schema: acceptOnlineOrderSchema,
@@ -84127,7 +85929,7 @@ var acceptOnlineOrder = defineCommand({
     ).run(orderId, ctx.businessDate, order.customer.name?.slice(0, 60) ?? null, order.customer.mobile, ctx.nowIso, ctx.actor.userId);
     db.prepare("UPDATE online_order SET local_order_id = ? WHERE id = ?").run(orderId, oo.id);
     ctx.audit({ entity: "order", entityId: orderId, action: "order.open", after: { type: "online", onlineOrderId: oo.id, number: oo.number } });
-    const ictx = orderItemContext(db, reload(db, orderId));
+    const ictx = { ...orderItemContext(db, reload(db, orderId)), online: true };
     const insert = db.prepare(
       `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp, note, course, status, added_by, added_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -84135,23 +85937,61 @@ var acceptOnlineOrder = defineCommand({
     for (const l of priced.lines) {
       const id = newId();
       const item = priceItem(db, ictx, l.itemId, l.variantId);
-      insert.run(id, orderId, item.itemId, item.variantId, item.nameSnapshot, l.qty, item.unitPricePaise, item.taxRateBp, l.note, 1, "held", ctx.actor.userId, ctx.nowIso);
+      insert.run(id, orderId, item.itemId, item.variantId, item.nameSnapshot, l.qty, l.unitPricePaise, item.taxRateBp, l.note, 1, "held", ctx.actor.userId, ctx.nowIso);
       writeAddons(db, id, priceAddons(db, l.itemId, l.addons.map((a) => ({ addonId: a.addonId, qty: a.qty }))));
+      const combo = resolveCombo(db, l.itemId, l.combo);
+      if (combo) insertComponents(ctx, ictx, orderId, { id, qty: l.qty, taxRateBp: item.taxRateBp, course: 1, note: l.note }, combo.components);
     }
-    fireKot.apply(ctx, fireKotSchema.parse({ all: true }), reload(db, orderId));
+    fireKot.apply(withoutPrint(ctx, settings.printOnAccept.kot ? null : "kot"), fireKotSchema.parse({ all: true }), reload(db, orderId));
     for (const f of priced.fees) insert.run(newId(), orderId, `fee:${f.kind}`, null, f.name, 1, f.pricePaise, f.taxRateBp, null, 1, "fired", ctx.actor.userId, ctx.nowIso);
-    const billed = printBill.apply(ctx, printBillSchema.parse({ customer: { name: order.customer.name?.slice(0, 60) ?? null, phone: order.customer.mobile } }), reload(db, orderId));
+    const billed = printBill.apply(withoutPrint(ctx, settings.printOnAccept.bill ? null : "bill"), printBillSchema.parse({ customer: { name: order.customer.name?.slice(0, 60) ?? null, phone: order.customer.mobile } }), reload(db, orderId));
     const { billId, billNo, totalPaise } = billed.result;
-    if (order.payment === "ONLINE" && order.paid) {
+    if (isPlatformOrder(order) && !cashAtDoor(order)) {
+      const name5 = order.channel === "swiggy" ? "Swiggy" : "Zomato";
+      settleBill(ctx, reload(db, orderId), billId, [{ mode: "other", amountPaise: totalPaise, ref: `${name5} ${order.external?.orderId ?? oo.number}`.slice(0, 60) }]);
+    } else if (order.payment === "ONLINE" && order.paid) {
       const ref = `${oo.number}${totalPaise !== order.total ? ` (customer paid ${formatINR(order.total)})` : ""}`.slice(0, 60);
       settleBill(ctx, reload(db, orderId), billId, [{ mode: "online", amountPaise: totalPaise, ref }]);
     }
     db.prepare("UPDATE online_order SET bill_id = ?, pos_total_paise = ?, accepted_by = ? WHERE id = ?").run(billId, totalPaise, ctx.actor.userId, oo.id);
     const alert = totalPaise !== order.total ? `Billed at the DinePOS price ${formatINR(totalPaise)} (the customer was shown ${formatINR(order.total)}).` : null;
-    setOnlineState(ctx, oo.id, "ACCEPTED", { alert, prepMinutes: prep });
+    setOnlineState(ctx, oo.id, "ACCEPTED", { alert, prepMinutes: prep, etaAt: ctx.now.getTime() + prep * 6e4 });
     enqueueHubAction(ctx, oo.id, "accept", { prepMinutes: prep, posBillNo: billNo }, `acc-${oo.id}`);
     ctx.audit({ entity: "online_order", entityId: oo.id, action: "online.accept", after: { orderId, billNo, totalPaise, customerTotalPaise: order.total, prepMinutes: prep, priceAccepted: p.acceptPriceChange } });
     return { orderId, result: { orderId, billId, billNo, totalPaise } };
+  }
+});
+
+// src/commands/print-online-order.ts
+var printOnlineOrder = defineCommand({
+  type: "PrintOnlineOrder",
+  schema: printOnlineOrderSchema,
+  right: "online.orders",
+  needsOrder: false,
+  apply(ctx, p) {
+    const { db } = ctx;
+    const oo = requireOnline(ctx, p.onlineOrderId);
+    if (!oo.local_order_id) throw new PosError("INVALID_STATE", "Accept the order first.");
+    if (p.what === "kot") {
+      const kots = unprintedKots(db, oo.local_order_id);
+      if (!kots.length) throw new PosError("INVALID_STATE", "Its kitchen tickets have printed. Use Reprint KOT on the order to print one again.");
+      for (const k of kots) printStoredKot(ctx, k);
+      ctx.audit({ entity: "order", entityId: oo.local_order_id, action: "kot.print", after: { onlineOrderId: oo.id, kots: kots.length } });
+      return { result: { printed: kots.length } };
+    }
+    if (!oo.bill_id) throw new PosError("INVALID_STATE", "This order has no bill.");
+    if (db.prepare("SELECT 1 FROM print_job WHERE doc_kind = 'bill' AND ref_id = ?").get(oo.bill_id)) {
+      throw new PosError("INVALID_STATE", "The bill has printed. Use Reprint on the bill to print it again.");
+    }
+    const doc = db.prepare("SELECT doc_json, bill_no_text FROM bill_document WHERE bill_id = ? ORDER BY revision DESC LIMIT 1").get(oo.bill_id);
+    if (!doc) throw new PosError("INVALID_STATE", "This bill has no stored copy.", { billId: oo.bill_id });
+    const cfg = getConfig(db);
+    const printer = billPrinter(db, cfg);
+    if (!printer) throw new PosError("INVALID_STATE", "No bill printer is set up. Add one in Settings \u203A Printers.");
+    const { bytes, preview } = renderBill(JSON.parse(doc.doc_json), { paper: printer.paper, logo: billLogoBits(cfg) });
+    ctx.print({ printerId: printer.id, docKind: "bill", refId: oo.bill_id, bytes, previewText: preview });
+    ctx.audit({ entity: "bill", entityId: oo.bill_id, action: "bill.print", after: { billNo: doc.bill_no_text, onlineOrderId: oo.id, late: true } });
+    return { result: { printed: 1 } };
   }
 });
 
@@ -84177,14 +86017,14 @@ var advanceOnlineOrder = defineCommand({
     }
     if (p.to === "OUT_FOR_DELIVERY" && !p.rider) throw new PosError("VALIDATION", "Enter the rider\u2019s name.", { field: "rider" });
     const finishing = p.to === "DELIVERED" || p.to === "PICKED_UP";
-    if (p.tenders && !(finishing && order.payment === "COD")) {
+    if (p.tenders && !(finishing && cashAtDoor(order))) {
       throw new PosError("VALIDATION", "A payment is taken only when a cash-on-delivery order is delivered or collected.", { field: "tenders" });
     }
     if (p.tenders?.some((t) => t.mode === "due" || t.mode === "complimentary")) {
       throw new PosError("VALIDATION", "Take the payment as cash, card, UPI or other. If the customer did not pay, cancel the order instead.", { field: "tenders" });
     }
     let changePaise = 0;
-    if (finishing && order.payment === "COD" && oo.local_order_id && oo.bill_id) {
+    if (finishing && cashAtDoor(order) && oo.local_order_id && oo.bill_id) {
       const local2 = loadOrderRow(ctx.db, oo.local_order_id);
       const bill = ctx.db.prepare("SELECT state, total_paise FROM bill WHERE id = ?").get(oo.bill_id);
       if (local2 && bill?.state === "printed") {
@@ -84429,7 +86269,7 @@ var addItems = defineCommand({
     const o = order;
     requireEditable(o);
     const { db } = ctx;
-    const ictx = orderItemContext(db, o);
+    const ictx = { ...orderItemContext(db, o), at: { now: ctx.now, timeZone: ctx.timeZone } };
     const exists = db.prepare("SELECT 1 FROM order_item WHERE id = ?");
     const insert = db.prepare(
       `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp,
@@ -84440,9 +86280,12 @@ var addItems = defineCommand({
       if (exists.get(line.id)) throw new PosError("VALIDATION", "That order line id is already in use.", { orderItemId: line.id });
       const priced = priceItem(db, ictx, line.itemId, line.variantId);
       const addons = priceAddons(db, line.itemId, line.addons);
-      insert.run(line.id, o.id, priced.itemId, priced.variantId, priced.nameSnapshot, line.qty, priced.unitPricePaise, priced.taxRateBp, line.note, line.course, ctx.actor.userId, ctx.nowIso);
+      const combo = resolveCombo(db, line.itemId, line.combo);
+      const unitPricePaise = priced.unitPricePaise + (combo?.extraPaise ?? 0);
+      insert.run(line.id, o.id, priced.itemId, priced.variantId, priced.nameSnapshot, line.qty, unitPricePaise, priced.taxRateBp, line.note, line.course, ctx.actor.userId, ctx.nowIso);
       writeAddons(db, line.id, addons);
-      return { id: line.id, name: priced.nameSnapshot, qty: line.qty, unitPricePaise: priced.unitPricePaise, taxRateBp: priced.taxRateBp, addons };
+      const comboLineIds = combo ? insertComponents(ctx, ictx, o.id, { id: line.id, qty: line.qty, taxRateBp: priced.taxRateBp, course: line.course, note: line.note }, combo.components) : [];
+      return { id: line.id, name: priced.nameSnapshot, qty: line.qty, unitPricePaise, taxRateBp: priced.taxRateBp, addons, ...combo ? { combo: line.combo, comboLineIds } : {} };
     });
     reopenIfBilled(ctx, o);
     ctx.audit({ entity: "order", entityId: o.id, action: "order.items.add", after: { items: added } });
@@ -84509,6 +86352,75 @@ var setPrinterAgent = defineCommand({
     ctx.audit({ entity: "printer", entityId: p.printerId, action: "printer.agent", before: { agentId: before }, after: { agentId: p.agentId } });
     ctx.emit("printers", "printer.changed", { printerId: p.printerId });
     return { result: { agentId: p.agentId } };
+  }
+});
+
+// src/commands/remove-printer.ts
+var removePrinter = defineCommand({
+  type: "RemovePrinter",
+  schema: removePrinterSchema,
+  right: "admin",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const { db } = ctx;
+    const row = db.prepare("SELECT id, name, active FROM printer WHERE id = ?").get(p.printerId);
+    if (!row) throw new PosError("NOT_FOUND", "Printer not found.", { printerId: p.printerId });
+    if (db.prepare("SELECT 1 FROM print_job WHERE printer_id = ? LIMIT 1").get(p.printerId)) {
+      db.prepare("UPDATE printer SET active = 0 WHERE id = ?").run(p.printerId);
+      ctx.audit({ entity: "printer", entityId: p.printerId, action: "printer.update", before: { active: row.active === 1 }, after: { active: false }, reason: "removed; kept for its print history" });
+      ctx.emit("printers", "printer.changed", { printerId: p.printerId });
+      return { result: { removed: false, turnedOff: true } };
+    }
+    const stations = db.prepare("SELECT station_id FROM station_printer WHERE printer_id = ?").pluck().all(p.printerId);
+    db.prepare("DELETE FROM station_printer WHERE printer_id = ?").run(p.printerId);
+    db.prepare("DELETE FROM printer_agent WHERE printer_id = ?").run(p.printerId);
+    db.prepare("UPDATE printer SET backup_printer_id = NULL WHERE backup_printer_id = ?").run(p.printerId);
+    const billPrinter2 = db.prepare("SELECT value FROM config WHERE key = 'bill.printerId'").pluck().get();
+    const wasBillPrinter = billPrinter2 === JSON.stringify(p.printerId);
+    if (wasBillPrinter) db.prepare("DELETE FROM config WHERE key = 'bill.printerId'").run();
+    db.prepare("DELETE FROM printer WHERE id = ?").run(p.printerId);
+    ctx.audit({ entity: "printer", entityId: p.printerId, action: "printer.delete", before: { name: row.name, stationIds: stations, billPrinter: wasBillPrinter } });
+    ctx.emit("printers", "printer.changed", { printerId: p.printerId });
+    if (wasBillPrinter) ctx.emit("system", "config.changed", { keys: ["bill.printerId"] });
+    return { result: { removed: true, turnedOff: false } };
+  }
+});
+
+// src/commands/upsert-coupon.ts
+var upsertCoupon = defineCommand({
+  type: "UpsertCoupon",
+  schema: upsertCouponSchema,
+  right: "admin",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const { db } = ctx;
+    const old = p.couponId ? db.prepare("SELECT * FROM coupon WHERE id = ?").get(p.couponId) : void 0;
+    if (p.couponId && !old) throw new PosError("NOT_FOUND", "Coupon not found.", { couponId: p.couponId });
+    const id = old?.id ?? newId();
+    const clash = db.prepare("SELECT id FROM coupon WHERE code = ? AND id <> ?").pluck().get(p.code, id);
+    if (clash) throw new PosError("INVALID_STATE", `There is already a coupon ${p.code}.`, { code: p.code });
+    if (old && old.code !== p.code && couponUses(db, id) > 0) {
+      throw new PosError("INVALID_STATE", `Coupon ${old.code} has been used, so its code cannot change. Switch it off and add a new one.`, { code: old.code });
+    }
+    const values = [p.code, p.description, p.kind, p.value, p.maxDiscountPaise, p.minBillPaise, p.validFrom, p.validTo, p.maxUses, p.active ? 1 : 0, ctx.nowIso];
+    if (old) {
+      db.prepare(
+        `UPDATE coupon SET code = ?, description = ?, kind = ?, value = ?, max_discount_paise = ?, min_bill_paise = ?, valid_from = ?, valid_to = ?,
+                max_uses = ?, active = ?, updated_at = ? WHERE id = ?`
+      ).run(...values, id);
+    } else {
+      db.prepare(
+        `INSERT INTO coupon (code, description, kind, value, max_discount_paise, min_bill_paise, valid_from, valid_to, max_uses, active, updated_at, created_at, id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).run(...values, ctx.nowIso, id);
+    }
+    const { couponId: _omit, ...after } = p;
+    ctx.audit({ entity: "coupon", entityId: id, action: old ? "coupon.update" : "coupon.create", ...old ? { before: old } : {}, after });
+    ctx.emit("system", "coupon.changed", { couponId: id });
+    const row = db.prepare("SELECT * FROM coupon WHERE id = ?").get(id);
+    return { result: { coupon: couponView(db, row, ctx.businessDate), created: !old } };
   }
 });
 
@@ -84673,6 +86585,13 @@ function loadFiredLine(ctx, order, orderItemId) {
   return row;
 }
 function sendChangeSlip(ctx, order, line, change) {
+  if (!line.kot_id || !line.station_id) {
+    if (change.stock) {
+      const touched = returnToStock2(ctx, null, [change.stock], change.reason);
+      if (touched.length) stockChanged(ctx, touched);
+    }
+    return null;
+  }
   const station = ctx.db.prepare("SELECT id, name FROM station WHERE id = ?").get(line.station_id);
   const addons = ctx.db.prepare("SELECT name_snapshot AS name, qty FROM order_item_addon WHERE order_item_id = ? ORDER BY name_snapshot").all(line.id);
   const slip = issueKot(
@@ -84682,7 +86601,7 @@ function sendChangeSlip(ctx, order, line, change) {
     change.kind,
     [{ qty: -change.removedQty, nowQty: change.nowQty, name: line.name_snapshot, course: line.course, note: line.note, addons: change.kind === "cancel" ? addons : [] }],
     kotHeader(ctx, order),
-    { forKotNo: line.kot_no, reason: change.reason }
+    { forKotNo: line.kot_no ?? 0, reason: change.reason }
   );
   if (change.stock) {
     const touched = returnToStock2(ctx, slip.id, [change.stock], `KOT ${slip.kotNo}, ${change.reason}`);
@@ -84692,6 +86611,21 @@ function sendChangeSlip(ctx, order, line, change) {
 }
 
 // src/commands/cancel-fired-item.ts
+function cancelLine(ctx, o, line, reason3, returnToStock3) {
+  const stock = returnToStock3 ? useLinesOf(ctx.db, [line.id])[0] ?? null : null;
+  ctx.db.prepare(`UPDATE order_item SET status = 'cancelled' WHERE id = ?`).run(line.id);
+  const slip = sendChangeSlip(ctx, o, line, { kind: "cancel", removedQty: line.qty, nowQty: null, reason: reason3, stock });
+  ctx.audit({
+    entity: "order_item",
+    entityId: line.id,
+    action: "item.cancel_fired",
+    before: { qty: line.qty, status: "fired", kotNo: line.kot_no },
+    after: { status: "cancelled", slipKotNo: slip?.kotNo ?? null, returnToStock: returnToStock3 },
+    reason: reason3,
+    leakage: true
+  });
+  return slip;
+}
 var cancelFiredItem = defineCommand({
   type: "CancelFiredItem",
   schema: cancelFiredItemSchema,
@@ -84701,21 +86635,12 @@ var cancelFiredItem = defineCommand({
     const o = order;
     requireEditable(o);
     const line = loadFiredLine(ctx, o, p.orderItemId);
-    const stock = p.returnToStock ? useLinesOf(ctx.db, [line.id])[0] ?? null : null;
-    ctx.db.prepare(`UPDATE order_item SET status = 'cancelled' WHERE id = ?`).run(line.id);
-    const slip = sendChangeSlip(ctx, o, line, { kind: "cancel", removedQty: line.qty, nowQty: null, reason: p.reason, stock });
-    ctx.audit({
-      entity: "order_item",
-      entityId: line.id,
-      action: "item.cancel_fired",
-      before: { qty: line.qty, status: "fired", kotNo: line.kot_no },
-      after: { status: "cancelled", slipKotNo: slip.kotNo, returnToStock: p.returnToStock },
-      reason: p.reason,
-      leakage: true
-    });
+    refuseComponent(ctx.db, line.id, "cancel");
+    const slips = componentsOf(ctx.db, line.id).filter((c) => c.status === "fired").map((c) => cancelLine(ctx, o, loadFiredLine(ctx, o, c.id), p.reason, p.returnToStock));
+    const slip = cancelLine(ctx, o, line, p.reason, p.returnToStock) ?? slips.find((s) => s !== null) ?? null;
     reopenIfBilled(ctx, o);
     emitTableState(ctx, o.table_id);
-    return { result: { orderItemId: line.id, kotId: slip.id, kotNo: slip.kotNo } };
+    return { result: { orderItemId: line.id, kotId: slip?.id ?? null, kotNo: slip?.kotNo ?? null } };
   }
 });
 
@@ -84772,31 +86697,183 @@ var createReservation = defineCommand({
   }
 });
 
+// src/queries/day.ts
+function dayStatus(db) {
+  const businessDate = currentBusinessDate(db);
+  const row = businessDate ? db.prepare("SELECT amount_paise, at FROM cash_movement WHERE business_date = ? AND kind = 'opening' ORDER BY at LIMIT 1").get(businessDate) : void 0;
+  return { businessDate, started: !!row, openingCashPaise: row?.amount_paise ?? null, startedAt: row?.at ?? null };
+}
+function zReportPreview(db, cashCountedPaise, timeZone, now) {
+  const businessDate = currentBusinessDate(db) ?? "";
+  const cfg = getConfig(db);
+  const when = printedDateTime(now, timeZone);
+  const z2 = buildZReport(db, businessDate, cashCountedPaise, cfg["outlet.name"], `${when.date} ${when.time} (open)`, timeZone);
+  return renderZReport(z2, { paper: billPrinter(db, cfg)?.paper ?? 80 }).preview;
+}
+function salesReportFor(db, from, to, timeZone, now) {
+  const cfg = getConfig(db);
+  const when = printedDateTime(now, timeZone);
+  const days = db.prepare("SELECT closed_at, z_report_json FROM business_day WHERE date BETWEEN ? AND ?").all(from, to);
+  let counted = 0;
+  for (const d of days) {
+    try {
+      counted += d.z_report_json ? JSON.parse(d.z_report_json).cashCountedPaise ?? 0 : 0;
+    } catch {
+    }
+  }
+  const z2 = buildSalesReport(db, from, to, counted, cfg["outlet.name"], "", timeZone, { allItems: true });
+  return { ...z2, asOf: `${when.date} ${when.time}`, ...days.some((d) => !d.closed_at) ? { cashNotCounted: true } : {} };
+}
+function closedZReportText(db, businessDate) {
+  const json3 = db.prepare("SELECT z_report_json FROM business_day WHERE date = ? AND closed_at IS NOT NULL").pluck().get(businessDate);
+  if (!json3) return null;
+  return renderZReport(JSON.parse(json3), { paper: billPrinter(db, getConfig(db))?.paper ?? 80 }).preview;
+}
+
+// src/commands/zreport-support.ts
+var ORDER_TYPE2 = {
+  dine_in: "Dine-in",
+  takeaway: "Takeaway",
+  delivery: "Delivery",
+  online: "Online",
+  website: "Website",
+  app: "App",
+  swiggy: "Swiggy",
+  zomato: "Zomato"
+};
+var SETTLED = `FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled'`;
+var DISH = `oi.id NOT IN (SELECT order_item_id FROM order_item_combo) AND oi.item_id NOT LIKE 'fee:%'`;
+function zReportDetail(db, from, to, timeZone, opts = {}) {
+  const all2 = (sql, ...args2) => db.prepare(sql).all(...args2);
+  const numbers = all2(
+    `SELECT (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS no
+     FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.bill_no IS NOT NULL AND b.state IN ('settled', 'void')
+     ORDER BY b.fy, b.bill_no`,
+    from,
+    to
+  ).filter((r) => r.no);
+  const billRange = numbers.length ? { first: numbers[0].no, last: numbers[numbers.length - 1].no } : null;
+  const types = all2(
+    `SELECT CASE WHEN o.type = 'online' THEN coalesce(json_extract(oo.order_json, '$.channel'), 'online') ELSE o.type END AS t,
+            count(*) AS bills, sum(b.total_paise) AS amountPaise
+     FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN online_order oo ON oo.local_order_id = o.id
+     WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' GROUP BY 1 ORDER BY 3 DESC`,
+    from,
+    to
+  );
+  const byOrderType = types.map((r) => ({ name: ORDER_TYPE2[r.t] ?? r.t, bills: r.bills, amountPaise: r.amountPaise }));
+  const rates = /* @__PURE__ */ new Map();
+  for (const r of all2(`SELECT (SELECT d.doc_json FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS doc ${SETTLED}`, from, to)) {
+    if (!r.doc) continue;
+    let groups;
+    try {
+      groups = JSON.parse(r.doc).breakup?.taxGroups ?? [];
+    } catch {
+      continue;
+    }
+    for (const g of groups) {
+      const t = rates.get(g.rateBp) ?? { rateBp: g.rateBp, taxablePaise: 0, cgstPaise: 0, sgstPaise: 0, igstPaise: 0 };
+      rates.set(g.rateBp, { rateBp: g.rateBp, taxablePaise: t.taxablePaise + g.taxable, cgstPaise: t.cgstPaise + g.cgst, sgstPaise: t.sgstPaise + g.sgst, igstPaise: t.igstPaise + g.igst });
+    }
+  }
+  const byTaxRate = [...rates.values()].sort((a, b) => a.rateBp - b.rateBp);
+  const charges = all2(
+    `SELECT oi.name_snapshot AS name, sum(oi.qty * oi.unit_price_paise) AS amountPaise FROM order_item oi JOIN "order" o ON o.id = oi.order_id
+     WHERE o.business_date BETWEEN ? AND ? AND o.state = 'settled' AND oi.status = 'fired' AND oi.item_id LIKE 'fee:%' GROUP BY 1 ORDER BY 1`,
+    from,
+    to
+  );
+  const byReason = all2(
+    `SELECT coalesce(nullif(trim(b.discount_reason), ''), 'No reason given') AS reason, count(*) AS bills, sum(b.discount_paise) AS amountPaise
+     ${SETTLED} AND b.discount_paise > 0 GROUP BY 1 ORDER BY 3 DESC`,
+    from,
+    to
+  );
+  const coupons = all2(
+    `SELECT cu.code, count(*) AS uses, sum(cu.discount_paise) AS amountPaise FROM coupon_use cu JOIN bill b ON b.id = cu.bill_id JOIN "order" o ON o.id = b.order_id
+     WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' GROUP BY 1 ORDER BY 3 DESC`,
+    from,
+    to
+  );
+  const discounts2 = { bills: byReason.reduce((s, r) => s + r.bills, 0), byReason, coupons };
+  const hours = /* @__PURE__ */ new Map();
+  for (const r of all2(`SELECT b.printed_at AS at, b.total_paise AS amountPaise ${SETTLED}`, from, to)) {
+    if (!r.at) continue;
+    const hour = Math.floor(localWeekMinute(new Date(r.at), timeZone).minute / 60);
+    const h = hours.get(hour) ?? { hour, bills: 0, amountPaise: 0 };
+    hours.set(hour, { hour, bills: h.bills + 1, amountPaise: h.amountPaise + r.amountPaise });
+  }
+  const byHour = [...hours.values()].sort((a, b) => a.hour - b.hour);
+  const topItems = all2(
+    `SELECT oi.name_snapshot AS name, sum(oi.qty) AS qty,
+            sum(oi.qty * oi.unit_price_paise + coalesce((SELECT sum(a.qty * a.price_paise) FROM order_item_addon a WHERE a.order_item_id = oi.id), 0)) AS amountPaise
+     FROM order_item oi JOIN "order" o ON o.id = oi.order_id
+     WHERE o.business_date BETWEEN ? AND ? AND o.state = 'settled' AND oi.status = 'fired' AND ${DISH}
+     GROUP BY oi.item_id, oi.variant_id, oi.name_snapshot ORDER BY amountPaise DESC, qty DESC ${opts.allItems ? "" : "LIMIT 10"}`,
+    from,
+    to
+  );
+  const byCaptain = all2(
+    `SELECT coalesce(u.name, 'No captain') AS name, count(*) AS bills, sum(b.total_paise) AS amountPaise
+     FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN app_user u ON u.id = o.captain_id
+     WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' AND o.captain_id IS NOT NULL GROUP BY o.captain_id ORDER BY 3 DESC`,
+    from,
+    to
+  );
+  const cancelledItems = all2(
+    `SELECT oi.name_snapshot AS name, oi.qty, oi.qty * oi.unit_price_paise AS amountPaise,
+            coalesce(
+              (SELECT a.reason FROM audit_event a WHERE a.entity_id = oi.id AND a.action = 'item.cancel_fired' ORDER BY a.seq DESC LIMIT 1),
+              (SELECT a.reason FROM audit_event a WHERE a.action = 'item.modify_fired' AND json_extract(a.after_json, '$.cancelledLineId') = oi.id LIMIT 1)
+            ) AS reason
+     FROM order_item oi JOIN "order" o ON o.id = oi.order_id
+     WHERE o.business_date BETWEEN ? AND ? AND oi.status = 'cancelled' AND oi.id NOT IN (SELECT order_item_id FROM order_item_combo)
+     ORDER BY oi.rowid`,
+    from,
+    to
+  );
+  const one = (sql) => db.prepare(sql).pluck().get(from, to) ?? 0;
+  return {
+    billRange,
+    byOrderType,
+    byTaxRate,
+    charges,
+    discounts: discounts2,
+    byHour,
+    topItems,
+    byCaptain,
+    cancelledItems,
+    openingCashPaise: one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date BETWEEN ? AND ? AND kind = 'opening'`),
+    // bills printed again: before settling (print count) and after (ReprintBill, kept in the audit log)
+    reprints: one(`SELECT sum(max(b.print_count - 1, 0)) FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.bill_no IS NOT NULL`) + one(`SELECT count(*) FROM audit_event a JOIN bill b ON b.id = a.entity_id JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND a.action = 'bill.reprint'`)
+  };
+}
+
 // src/commands/day-end.ts
 var KEEP_PROCESSED_DAYS = 7;
 var KEEP_EVENTS = 1e4;
 var KEEP_PRINT_BYTES_DAYS = 30;
-function buildZReport(db, businessDate, cashCountedPaise, outletName, closedAt) {
+function buildSalesReport(db, from, to, cashCountedPaise, outletName, closedAt, timeZone = "Asia/Kolkata", opts = {}) {
   const totals = db.prepare(
     `SELECT count(*) AS bills, COALESCE(sum(b.subtotal_paise), 0) AS gross, COALESCE(sum(b.discount_paise), 0) AS discount,
               COALESCE(sum(b.service_charge_paise), 0) AS sc, COALESCE(sum(b.cgst_paise), 0) AS cgst, COALESCE(sum(b.sgst_paise), 0) AS sgst,
               COALESCE(sum(b.igst_paise), 0) AS igst, COALESCE(sum(b.round_off_paise), 0) AS ro, COALESCE(sum(b.total_paise), 0) AS net
-       FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date = ? AND b.state = 'settled'`
-  ).get(businessDate);
+       FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled'`
+  ).get(from, to);
   const byMode = db.prepare(
-    `SELECT p.mode, sum(p.amount_paise) AS amountPaise FROM payment p JOIN bill b ON b.id = p.bill_id JOIN "order" o ON o.id = b.order_id
-       WHERE o.business_date = ? AND b.state = 'settled' GROUP BY p.mode ORDER BY p.mode`
-  ).all(businessDate);
+    `SELECT p.mode, sum(p.amount_paise) AS amountPaise, count(DISTINCT b.id) AS count FROM payment p JOIN bill b ON b.id = p.bill_id JOIN "order" o ON o.id = b.order_id
+       WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' GROUP BY p.mode ORDER BY p.mode`
+  ).all(from, to);
   const byArea = db.prepare(
     `SELECT COALESCE(a.name, 'Takeaway') AS name, count(*) AS bills, sum(b.total_paise) AS amountPaise
        FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN dining_table t ON t.id = o.table_id LEFT JOIN area a ON a.id = t.area_id
-       WHERE o.business_date = ? AND b.state = 'settled' GROUP BY 1 ORDER BY 1`
-  ).all(businessDate);
+       WHERE o.business_date BETWEEN ? AND ? AND b.state = 'settled' GROUP BY 1 ORDER BY 1`
+  ).all(from, to);
   const lines = db.prepare(
     `SELECT oi.id, oi.qty, oi.unit_price_paise, oi.tax_rate_bp, COALESCE(c.name, 'Other') AS category
        FROM order_item oi JOIN "order" o ON o.id = oi.order_id LEFT JOIN menu_item mi ON mi.id = oi.item_id LEFT JOIN category c ON c.id = mi.category_id
-       WHERE o.business_date = ? AND o.state = 'settled' AND oi.status = 'fired'`
-  ).all(businessDate);
+       WHERE o.business_date BETWEEN ? AND ? AND o.state = 'settled' AND oi.status = 'fired' AND oi.id NOT IN (SELECT order_item_id FROM order_item_combo)`
+  ).all(from, to);
   const addonsOf = db.prepare("SELECT qty, price_paise AS pricePaise FROM order_item_addon WHERE order_item_id = ?");
   const cats = /* @__PURE__ */ new Map();
   for (const l of lines) {
@@ -84804,17 +86881,19 @@ function buildZReport(db, businessDate, cashCountedPaise, outletName, closedAt) 
     const c = cats.get(l.category) ?? { qty: 0, amountPaise: 0 };
     cats.set(l.category, { qty: c.qty + l.qty, amountPaise: c.amountPaise + amount });
   }
-  const one = (sql) => db.prepare(sql).pluck().get(businessDate) ?? 0;
+  const one = (sql) => db.prepare(sql).pluck().get(from, to) ?? 0;
   const cashPayments = byMode.find((m) => m.mode === "cash")?.amountPaise ?? 0;
-  const payIn2 = one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date = ? AND kind IN ('opening', 'pay_in')`);
-  const payOut2 = one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date = ? AND kind = 'pay_out'`);
+  const payIn2 = one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date BETWEEN ? AND ? AND kind IN ('opening', 'pay_in')`);
+  const payOut2 = one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date BETWEEN ? AND ? AND kind = 'pay_out'`);
   return {
     outletName,
-    businessDate,
+    businessDate: from,
+    ...to !== from ? { toDate: to } : {},
+    ...opts.allItems ? { allItems: true } : {},
     closedAt,
     bills: totals.bills,
-    covers: one(`SELECT sum(covers) FROM "order" WHERE business_date = ? AND state = 'settled'`),
-    kots: one(`SELECT count(*) FROM kot WHERE business_date = ?`),
+    covers: one(`SELECT sum(covers) FROM "order" WHERE business_date BETWEEN ? AND ? AND state = 'settled'`),
+    kots: one(`SELECT count(*) FROM kot WHERE business_date BETWEEN ? AND ?`),
     grossSalesPaise: totals.gross,
     discountPaise: totals.discount,
     serviceChargePaise: totals.sc,
@@ -84825,18 +86904,22 @@ function buildZReport(db, businessDate, cashCountedPaise, outletName, closedAt) 
     netSalesPaise: totals.net,
     byMode,
     byArea,
-    byCategory: [...cats.entries()].map(([name4, c]) => ({ name: name4, ...c })).sort((a, b) => b.amountPaise - a.amountPaise),
-    cancelledAfterFire: one(`SELECT count(*) FROM order_item oi JOIN "order" o ON o.id = oi.order_id WHERE o.business_date = ? AND oi.status = 'cancelled' AND oi.kot_id IS NOT NULL`),
+    byCategory: [...cats.entries()].map(([name5, c]) => ({ name: name5, ...c })).sort((a, b) => b.amountPaise - a.amountPaise),
+    cancelledAfterFire: one(`SELECT count(*) FROM order_item oi JOIN "order" o ON o.id = oi.order_id WHERE o.business_date BETWEEN ? AND ? AND oi.status = 'cancelled' AND oi.id NOT IN (SELECT order_item_id FROM order_item_combo)`),
     cashExpectedPaise: cashPayments + payIn2 - payOut2,
     cashCountedPaise,
     voids: db.prepare(
       `SELECT (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS billNo, b.total_paise AS amountPaise,
                 (SELECT a.reason FROM audit_event a WHERE a.entity_id = b.id AND a.action = 'bill.void' ORDER BY a.seq DESC LIMIT 1) AS reason
-         FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date = ? AND b.state = 'void' AND b.bill_no IS NOT NULL ORDER BY b.fy, b.bill_no`
-    ).all(businessDate),
-    payInPaise: one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date = ? AND kind = 'pay_in'`),
-    payOutPaise: payOut2
+         FROM bill b JOIN "order" o ON o.id = b.order_id WHERE o.business_date BETWEEN ? AND ? AND b.state = 'void' AND b.bill_no IS NOT NULL ORDER BY b.fy, b.bill_no`
+    ).all(from, to),
+    payInPaise: one(`SELECT sum(amount_paise) FROM cash_movement WHERE business_date BETWEEN ? AND ? AND kind = 'pay_in'`),
+    payOutPaise: payOut2,
+    ...zReportDetail(db, from, to, timeZone, opts)
   };
+}
+function buildZReport(db, businessDate, cashCountedPaise, outletName, closedAt, timeZone = "Asia/Kolkata") {
+  return buildSalesReport(db, businessDate, businessDate, cashCountedPaise, outletName, closedAt, timeZone);
 }
 var dayEnd = defineCommand({
   type: "DayEnd",
@@ -84845,7 +86928,8 @@ var dayEnd = defineCommand({
   needsOrder: false,
   apply(ctx, p) {
     const { db } = ctx;
-    const open2 = db.prepare(`SELECT o.id, COALESCE(t.label, 'Takeaway') AS label FROM "order" o LEFT JOIN dining_table t ON t.id = o.table_id WHERE o.state IN ('open', 'billed') ORDER BY 2`).all();
+    if (ctx.actor.userId) ctx.approve({ right: "dayend" }, "Enter your PIN to close the day.");
+    const open2 = db.prepare(`SELECT o.id, COALESCE(t.label, CASE o.type WHEN 'delivery' THEN 'Delivery' ELSE 'Takeaway' END || COALESCE(' #' || o.ticket_no, '')) AS label FROM "order" o LEFT JOIN dining_table t ON t.id = o.table_id WHERE o.state IN ('open', 'billed') ORDER BY 2`).all();
     if (open2.length > 0) {
       throw new PosError("INVALID_STATE", `${open2.length} order${open2.length > 1 ? "s are" : " is"} still open (${open2.map((o) => o.label).join(", ")}). Settle them first.`, {
         openOrders: open2
@@ -84853,7 +86937,7 @@ var dayEnd = defineCommand({
     }
     const cfg = getConfig(db);
     const when = printedDateTime(ctx.now, ctx.timeZone);
-    const z2 = buildZReport(db, ctx.businessDate, p.cashCountedPaise, cfg["outlet.name"], `${when.date} ${when.time}`);
+    const z2 = buildZReport(db, ctx.businessDate, p.cashCountedPaise, cfg["outlet.name"], `${when.date} ${when.time}`, ctx.timeZone);
     db.prepare("UPDATE business_day SET closed_at = ?, closed_by = ?, z_report_json = ? WHERE date = ? AND closed_at IS NULL").run(
       ctx.nowIso,
       ctx.actor.userId,
@@ -84870,7 +86954,7 @@ var dayEnd = defineCommand({
     const licence = ctx.licence.status(db, ctx.now);
     const next = licence.canOpenDay ? openNextBusinessDay(db, ctx.timeZone, ctx.now, `day end of ${ctx.businessDate}`) : null;
     const printer = billPrinter(db, cfg);
-    if (printer) {
+    if (printer && p.print !== false) {
       const { bytes, preview } = renderZReport(z2, { paper: printer.paper });
       ctx.print({ printerId: printer.id, docKind: "zreport", refId: ctx.businessDate, bytes, previewText: preview });
     }
@@ -84888,7 +86972,63 @@ var dayEnd = defineCommand({
     });
     ctx.emit("system", "day.changed", { businessDate: next, closedDate: ctx.businessDate });
     ctx.outbox("day.closed", { businessDate: ctx.businessDate, zReport: z2 });
-    return { result: { closedDate: ctx.businessDate, nextDate: next, zReport: z2, printerId: printer?.id ?? null, ...next ? {} : { licence: licence.message } } };
+    return { result: { closedDate: ctx.businessDate, nextDate: next, zReport: z2, printerId: p.print !== false ? printer?.id ?? null : null, ...next ? {} : { licence: licence.message } } };
+  }
+});
+var startDay = defineCommand({
+  type: "StartDay",
+  schema: startDaySchema,
+  right: "bill.settle",
+  needsOrder: false,
+  apply(ctx, p) {
+    const done = ctx.db.prepare("SELECT 1 FROM cash_movement WHERE business_date = ? AND kind = 'opening'").get(ctx.businessDate);
+    if (done) throw new PosError("INVALID_STATE", `The day ${ctx.businessDate} is already started.`);
+    ctx.db.prepare("INSERT INTO cash_movement (id, business_date, kind, amount_paise, reason, user_id, at) VALUES (?, ?, 'opening', ?, 'start of day', ?, ?)").run(ctx.commandId, ctx.businessDate, p.openingCashPaise, ctx.actor.userId, ctx.nowIso);
+    ctx.audit({ entity: "business_day", entityId: ctx.businessDate, action: "day.start", after: { openingCashPaise: p.openingCashPaise } });
+    ctx.emit("system", "day.changed", { businessDate: ctx.businessDate, started: true });
+    ctx.emit("cash", "cash.changed", { kind: "opening", amountPaise: p.openingCashPaise });
+    return { result: { businessDate: ctx.businessDate, openingCashPaise: p.openingCashPaise } };
+  }
+});
+var printSalesReport = defineCommand({
+  type: "PrintSalesReport",
+  schema: printSalesReportSchema,
+  right: "reports.view",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const printer = billPrinter(ctx.db, getConfig(ctx.db));
+    if (!printer) throw new PosError("INVALID_STATE", "No bill printer is set up (Settings \u203A Printers).");
+    const z2 = salesReportFor(ctx.db, p.from, p.to, ctx.timeZone, ctx.now);
+    const { bytes, preview } = renderZReport(z2, { paper: printer.paper });
+    ctx.print({ printerId: printer.id, docKind: "zreport", refId: p.from === p.to ? p.from : `${p.from}..${p.to}`, bytes, previewText: preview });
+    ctx.audit({ entity: "business_day", entityId: p.from, action: "report.dsr_print", after: { from: p.from, to: p.to } });
+    return { result: { from: p.from, to: p.to, printerId: printer.id } };
+  }
+});
+var printZReport = defineCommand({
+  type: "PrintZReport",
+  schema: printZReportSchema,
+  right: "dayend",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const cfg = getConfig(ctx.db);
+    let z2;
+    if (p.businessDate) {
+      const json3 = ctx.db.prepare("SELECT z_report_json FROM business_day WHERE date = ? AND closed_at IS NOT NULL").pluck().get(p.businessDate);
+      if (!json3) throw new PosError("NOT_FOUND", `The day ${p.businessDate} is not closed, so it has no sales report yet.`);
+      z2 = JSON.parse(json3);
+    } else {
+      const when = printedDateTime(ctx.now, ctx.timeZone);
+      z2 = buildZReport(ctx.db, ctx.businessDate, p.cashCountedPaise ?? 0, cfg["outlet.name"], `${when.date} ${when.time} (open)`, ctx.timeZone);
+    }
+    const printer = billPrinter(ctx.db, cfg);
+    if (!printer) throw new PosError("INVALID_STATE", "No bill printer is set up (Settings \u203A Printers).");
+    const { bytes, preview } = renderZReport(z2, { paper: printer.paper });
+    ctx.print({ printerId: printer.id, docKind: "zreport", refId: z2.businessDate, bytes, previewText: preview });
+    ctx.audit({ entity: "business_day", entityId: z2.businessDate, action: "day.zreport_print", after: { closed: !!p.businessDate } });
+    return { result: { businessDate: z2.businessDate, printerId: printer.id } };
   }
 });
 
@@ -84997,10 +87137,10 @@ var importRecipes = defineCommand({
   apply(ctx, p) {
     const { db } = ctx;
     const names = p.recipes.map((r) => {
-      const name4 = db.prepare(`SELECT name FROM ${OWNER_TABLE[r.ownerKind]} WHERE id = ?`).pluck().get(r.ownerId);
-      if (name4 === void 0) throw new PosError("NOT_FOUND", `A ${r.ownerKind} in the file is no longer on the menu. Download the recipes again and retry.`, { ownerKind: r.ownerKind, ownerId: r.ownerId });
+      const name5 = db.prepare(`SELECT name FROM ${OWNER_TABLE[r.ownerKind]} WHERE id = ?`).pluck().get(r.ownerId);
+      if (name5 === void 0) throw new PosError("NOT_FOUND", `A ${r.ownerKind} in the file is no longer on the menu. Download the recipes again and retry.`, { ownerKind: r.ownerKind, ownerId: r.ownerId });
       for (const l of r.lines) loadActiveStockItem(db, l.stockItemId);
-      return name4;
+      return name5;
     });
     const readLines = db.prepare("SELECT stock_item_id AS stockItemId, qty_milli AS qtyMilli FROM recipe_line WHERE owner_kind = ? AND owner_id = ? ORDER BY stock_item_id");
     const clear = db.prepare("DELETE FROM recipe_line WHERE owner_kind = ? AND owner_id = ?");
@@ -85036,20 +87176,20 @@ function storePhoto(db, dataBase64, nowIso) {
   if (bytes.length > MENU_PHOTO_MAX_BYTES) throw new PosError("VALIDATION", "That photo is too large. Use one under 600 KB.", { field: "photo" });
   const kind = sniffPhoto(bytes);
   if (!kind) throw new PosError("VALIDATION", "Use a JPG, PNG or WebP photo.", { field: "photo" });
-  const name4 = `${createHash7("sha256").update(bytes).digest("hex")}.${kind}`;
-  db.prepare("INSERT OR IGNORE INTO menu_image (name, content_type, bytes, created_at) VALUES (?, ?, ?, ?)").run(name4, TYPES[kind], bytes, nowIso);
-  return name4;
+  const name5 = `${createHash7("sha256").update(bytes).digest("hex")}.${kind}`;
+  db.prepare("INSERT OR IGNORE INTO menu_image (name, content_type, bytes, created_at) VALUES (?, ?, ?, ?)").run(name5, TYPES[kind], bytes, nowIso);
+  return name5;
 }
-function dropUnusedPhoto(db, name4) {
-  if (name4) db.prepare("DELETE FROM menu_image WHERE name = ? AND NOT EXISTS (SELECT 1 FROM menu_item_image WHERE image_name = ?)").run(name4, name4);
+function dropUnusedPhoto(db, name5) {
+  if (name5) db.prepare("DELETE FROM menu_image WHERE name = ? AND NOT EXISTS (SELECT 1 FROM menu_item_image WHERE image_name = ?)").run(name5, name5);
 }
 function photoOf(db, itemId) {
   return db.prepare("SELECT image_name FROM menu_item_image WHERE item_id = ?").pluck().get(itemId) ?? null;
 }
 function requireItem(db, itemId) {
-  const name4 = db.prepare("SELECT name FROM menu_item WHERE id = ?").pluck().get(itemId);
-  if (name4 === void 0) throw new PosError("NOT_FOUND", "That dish does not exist.", { itemId });
-  return name4;
+  const name5 = db.prepare("SELECT name FROM menu_item WHERE id = ?").pluck().get(itemId);
+  if (name5 === void 0) throw new PosError("NOT_FOUND", "That dish does not exist.", { itemId });
+  return name5;
 }
 
 // src/commands/remove-item-image.ts
@@ -85082,16 +87222,16 @@ var setItemImage = defineCommand({
   apply(ctx, p) {
     const { db } = ctx;
     const dish = requireItem(db, p.itemId);
-    const name4 = storePhoto(db, p.dataBase64, ctx.nowIso);
+    const name5 = storePhoto(db, p.dataBase64, ctx.nowIso);
     const before = photoOf(db, p.itemId);
-    if (before === name4) return { result: { itemId: p.itemId, image: name4 } };
+    if (before === name5) return { result: { itemId: p.itemId, image: name5 } };
     db.prepare(
       "INSERT INTO menu_item_image (item_id, image_name, set_at, set_by) VALUES (?, ?, ?, ?) ON CONFLICT (item_id) DO UPDATE SET image_name = excluded.image_name, set_at = excluded.set_at, set_by = excluded.set_by"
-    ).run(p.itemId, name4, ctx.nowIso, ctx.actor.userId);
+    ).run(p.itemId, name5, ctx.nowIso, ctx.actor.userId);
     dropUnusedPhoto(db, before);
-    ctx.audit({ entity: "menu_item", entityId: p.itemId, action: "item.photo", before: { image: before }, after: { name: dish, image: name4 } });
+    ctx.audit({ entity: "menu_item", entityId: p.itemId, action: "item.photo", before: { image: before }, after: { name: dish, image: name5 } });
     menuChanged(ctx, [p.itemId]);
-    return { result: { itemId: p.itemId, image: name4 } };
+    return { result: { itemId: p.itemId, image: name5 } };
   }
 });
 
@@ -85268,8 +87408,8 @@ function loadOrder(ctx, orderId) {
   if (!o) throw new PosError("NOT_FOUND", "That order does not exist.", { orderId });
   return o;
 }
-function requireLive(o, label) {
-  if (o.state !== "open" && o.state !== "billed") throw new PosError("INVALID_STATE", `${label} is ${o.state}; it can no longer be changed.`, { orderId: o.id, state: o.state });
+function requireLive(o, label2) {
+  if (o.state !== "open" && o.state !== "billed") throw new PosError("INVALID_STATE", `${label2} is ${o.state}; it can no longer be changed.`, { orderId: o.id, state: o.state });
 }
 function tableLabel(ctx, tableId) {
   if (!tableId) return "Takeaway";
@@ -85328,6 +87468,50 @@ var mergeTables = defineCommand({
 });
 
 // src/commands/modify-fired-item.ts
+function reduceLine(ctx, o, line, newQty, reason3, returnToStock3) {
+  const removed = line.qty - newQty;
+  const { db } = ctx;
+  db.prepare("UPDATE order_item SET qty = ? WHERE id = ?").run(newQty, line.id);
+  const cancelledId = newId();
+  db.prepare(
+    `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp, note, course, station_id, kot_id, status, added_by, added_at, original_order_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cancelled', ?, ?, ?)`
+  ).run(
+    cancelledId,
+    o.id,
+    line.item_id,
+    line.variant_id,
+    line.name_snapshot,
+    removed,
+    line.unit_price_paise,
+    line.tax_rate_bp,
+    line.note,
+    line.course,
+    line.station_id,
+    line.kot_id,
+    line.added_by,
+    line.added_at,
+    line.original_order_id
+  );
+  db.prepare("INSERT INTO order_item_combo (order_item_id, parent_id, option_id, qty_per) SELECT ?, parent_id, option_id, qty_per FROM order_item_combo WHERE order_item_id = ?").run(cancelledId, line.id);
+  const slip = sendChangeSlip(ctx, o, line, {
+    kind: "modify",
+    removedQty: removed,
+    nowQty: newQty,
+    reason: reason3,
+    stock: returnToStock3 ? { itemId: line.item_id, variantId: line.variant_id, qty: removed, addons: [] } : null
+  });
+  ctx.audit({
+    entity: "order_item",
+    entityId: line.id,
+    action: "item.modify_fired",
+    before: { qty: line.qty, kotNo: line.kot_no },
+    after: { qty: newQty, cancelledLineId: cancelledId, slipKotNo: slip?.kotNo ?? null, returnToStock: returnToStock3 },
+    reason: reason3,
+    leakage: true
+  });
+  return slip;
+}
 var modifyFiredItem = defineCommand({
   type: "ModifyFiredItem",
   schema: modifyFiredItemSchema,
@@ -85337,52 +87521,15 @@ var modifyFiredItem = defineCommand({
     const o = order;
     requireEditable(o);
     const line = loadFiredLine(ctx, o, p.orderItemId);
+    refuseComponent(ctx.db, line.id, "change");
     if (p.newQty >= line.qty) {
       throw new PosError("INVALID_STATE", `Only a reduction is possible here (now ${line.qty}). To add more, add the item again and send it.`, { qty: line.qty });
     }
-    const removed = line.qty - p.newQty;
-    const { db } = ctx;
-    db.prepare("UPDATE order_item SET qty = ? WHERE id = ?").run(p.newQty, line.id);
-    const cancelledId = newId();
-    db.prepare(
-      `INSERT INTO order_item (id, order_id, item_id, variant_id, name_snapshot, qty, unit_price_paise, tax_rate_bp, note, course, station_id, kot_id, status, added_by, added_at, original_order_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'cancelled', ?, ?, ?)`
-    ).run(
-      cancelledId,
-      o.id,
-      line.item_id,
-      line.variant_id,
-      line.name_snapshot,
-      removed,
-      line.unit_price_paise,
-      line.tax_rate_bp,
-      line.note,
-      line.course,
-      line.station_id,
-      line.kot_id,
-      line.added_by,
-      line.added_at,
-      line.original_order_id
-    );
-    const slip = sendChangeSlip(ctx, o, line, {
-      kind: "modify",
-      removedQty: removed,
-      nowQty: p.newQty,
-      reason: p.reason,
-      stock: p.returnToStock ? { itemId: line.item_id, variantId: line.variant_id, qty: removed, addons: [] } : null
-    });
-    ctx.audit({
-      entity: "order_item",
-      entityId: line.id,
-      action: "item.modify_fired",
-      before: { qty: line.qty, kotNo: line.kot_no },
-      after: { qty: p.newQty, cancelledLineId: cancelledId, slipKotNo: slip.kotNo, returnToStock: p.returnToStock },
-      reason: p.reason,
-      leakage: true
-    });
+    for (const c of componentsOf(ctx.db, line.id).filter((x) => x.status === "fired")) reduceLine(ctx, o, loadFiredLine(ctx, o, c.id), p.newQty * c.qtyPer, p.reason, p.returnToStock);
+    const slip = reduceLine(ctx, o, line, p.newQty, p.reason, p.returnToStock);
     reopenIfBilled(ctx, o);
     emitTableState(ctx, o.table_id);
-    return { result: { orderItemId: line.id, qty: p.newQty, kotId: slip.id, kotNo: slip.kotNo } };
+    return { result: { orderItemId: line.id, qty: p.newQty, kotId: slip?.id ?? null, kotNo: slip?.kotNo ?? null } };
   }
 });
 
@@ -85449,9 +87596,50 @@ var openDrawer = defineCommand({
   needsOrder: false,
   apply(ctx, p) {
     const printerId = printCashSlip(ctx, "drawer", p.reason, null);
-    if (!printerId) throw new PosError("INVALID_STATE", "No bill printer is set up; the cash drawer is opened through it. Add one in Settings, Kitchen & printers.");
+    if (!printerId) throw new PosError("INVALID_STATE", "No bill printer is set up; the cash drawer is opened through it. Add one in Settings \u203A Printers.");
     ctx.audit({ entity: "drawer", entityId: printerId, action: "drawer.open", reason: p.reason, leakage: true });
     return { result: { printerId } };
+  }
+});
+
+// src/commands/open-counter-order.ts
+var openCounterOrder = defineCommand({
+  type: "OpenCounterOrder",
+  schema: openCounterOrderSchema,
+  right: "order.create",
+  needsOrder: false,
+  apply(ctx, p) {
+    const { db } = ctx;
+    const orderId = p.orderId ?? newId();
+    if (db.prepare('SELECT 1 FROM "order" WHERE id = ?').get(orderId)) {
+      throw new PosError("INVALID_STATE", "That order id is already in use.", {
+        orderId
+      });
+    }
+    const blank = (v) => v && v.trim() ? v.trim() : null;
+    const name5 = blank(p.customerName);
+    const phone2 = blank(p.customerPhone);
+    const address = p.type === "delivery" ? blank(p.address) : null;
+    const ticketNo = nextCounter(db, `ticket:${ctx.businessDate}`);
+    db.prepare(
+      `INSERT INTO "order" (id, business_date, table_id, type, covers, captain_id, customer_name, customer_phone, delivery_address, ticket_no,
+                            state, version, opened_at, opened_by)
+       VALUES (?, ?, NULL, ?, NULL, NULL, ?, ?, ?, ?, 'open', 1, ?, ?)`
+    ).run(orderId, ctx.businessDate, p.type, name5, phone2, address, ticketNo, ctx.nowIso, ctx.actor.userId);
+    ctx.audit({
+      entity: "order",
+      entityId: orderId,
+      action: "order.open",
+      after: {
+        type: p.type,
+        ticketNo,
+        customerName: name5,
+        customerPhone: phone2,
+        address
+      }
+    });
+    emitCounterOrders(ctx, orderId);
+    return { orderId, result: { orderId, ticketNo } };
   }
 });
 
@@ -85560,8 +87748,8 @@ function pollPairingRequest(db, requestId, secret, now) {
     const token = randomBytes4(32).toString("base64url");
     db.prepare("UPDATE device SET token_hash = ? WHERE id = ?").run(deviceTokenHash(token), r.device_id);
     db.prepare(`UPDATE pairing_request SET status = 'delivered' WHERE id = ?`).run(requestId);
-    const name4 = db.prepare("SELECT name FROM device WHERE id = ?").pluck().get(r.device_id);
-    return { status: "paired", deviceId: r.device_id, deviceName: name4, deviceToken: token };
+    const name5 = db.prepare("SELECT name FROM device WHERE id = ?").pluck().get(r.device_id);
+    return { status: "paired", deviceId: r.device_id, deviceName: name5, deviceToken: token };
   }).immediate();
 }
 function touchDevice(db, deviceId, now) {
@@ -85617,12 +87805,12 @@ var pairDevice = defineCommand({
     refuseOverSeats(ctx, req.kind);
     const approver = ctx.approve({ right: "admin" }, "Pairing a device needs a manager PIN.");
     const deviceId = newId();
-    const name4 = p.name ?? req.device_name;
-    db.prepare("INSERT INTO device (id, name, kind, paired_at) VALUES (?, ?, ?, ?)").run(deviceId, name4, req.kind, ctx.nowIso);
+    const name5 = p.name ?? req.device_name;
+    db.prepare("INSERT INTO device (id, name, kind, paired_at) VALUES (?, ?, ?, ?)").run(deviceId, name5, req.kind, ctx.nowIso);
     db.prepare(`UPDATE pairing_request SET status = 'approved', approved_by = ?, approved_at = ?, device_id = ? WHERE id = ?`).run(approver, ctx.nowIso, deviceId, req.id);
-    ctx.audit({ entity: "device", entityId: deviceId, action: "device.pair", after: { name: name4, kind: req.kind, remoteAddr: req.remote_addr } });
-    ctx.emit("system", "device.paired", { deviceId, name: name4 });
-    return { result: { deviceId, name: name4, kind: req.kind } };
+    ctx.audit({ entity: "device", entityId: deviceId, action: "device.pair", after: { name: name5, kind: req.kind, remoteAddr: req.remote_addr } });
+    ctx.emit("system", "device.paired", { deviceId, name: name5 });
+    return { result: { deviceId, name: name5, kind: req.kind } };
   }
 });
 
@@ -85683,9 +87871,10 @@ var printTestPage = defineCommand({
   allowWhenDayClosed: true,
   apply(ctx, p) {
     requireRef(ctx.db, "printer", p.printerId, "printerId");
-    const printer = ctx.db.prepare("SELECT name, width_mm, transport, host, port, windows_name FROM printer WHERE id = ?").get(p.printerId);
+    const printer = ctx.db.prepare("SELECT name, width_mm, transport, host, port, windows_name, device, active FROM printer WHERE id = ?").get(p.printerId);
+    if (printer.active !== 1) throw new PosError("INVALID_STATE", `${printer.name} is turned off. Turn it on in Settings \u203A Printers first.`);
     const when = printedDateTime(ctx.now, ctx.timeZone);
-    const where = printer.transport === "tcp" ? `${printer.host}:${printer.port ?? 9100}` : printer.transport === "usb" ? `Windows printer "${printer.windows_name}"` : "preview file";
+    const where = printer.transport === "tcp" ? `${printer.host}:${printer.port ?? 9100}` : printer.transport === "usb" ? `Windows printer "${printer.windows_name}"` : printer.transport === "usbdirect" ? `USB, no driver (${printer.device})` : printer.transport === "serial" ? `Bluetooth / ${printer.device}` : "screen only";
     const page2 = new EscPos(printer.width_mm === 58 ? 58 : 80).init();
     page2.bold(true).size(1, 2).center("DinePOS test page").size(1, 1).bold(false);
     page2.center(getConfig(ctx.db)["outlet.name"]).rule();
@@ -85727,6 +87916,15 @@ var recordPurchase = defineCommand({
       postMovement(ctx, { stockItemId: l.stockItemId, deltaMilli: l.qtyMilli, kind: "purchase", refType: "purchase", refId: p.id, unitCostPaise: l.unitCostPaise });
     }
     ctx.audit({ entity: "purchase", entityId: p.id, action: "purchase.record", after: { supplierName: p.supplierName, invoiceNo: p.invoiceNo, totalPaise: total, lines } });
+    const material = db.prepare("SELECT name, unit FROM stock_item WHERE id = ?");
+    ctx.outbox("purchase.recorded", {
+      purchaseId: p.id,
+      supplier: p.supplierName,
+      billNo: p.invoiceNo,
+      businessDate: ctx.businessDate,
+      totalPaise: total,
+      lines: lines.map((l) => ({ ...material.get(l.stockItemId), qtyMilli: l.qtyMilli, amountPaise: l.amountPaise }))
+    });
     stockChanged(ctx, lines.map((l) => l.stockItemId));
     return { result: { purchaseId: p.id, totalPaise: total } };
   }
@@ -85764,7 +87962,7 @@ var reprintBill = defineCommand({
     if (!doc) throw new PosError("INVALID_STATE", "This bill has no stored copy to reprint.", { billId: bill.id });
     const cfg = getConfig(db);
     const printer = billPrinter(db, cfg);
-    if (!printer) throw new PosError("INVALID_STATE", "No bill printer is set up. Add one in Settings, Kitchen & printers.");
+    if (!printer) throw new PosError("INVALID_STATE", "No bill printer is set up. Add one in Settings \u203A Printers.");
     const { bytes, preview } = renderBill({ ...JSON.parse(doc.doc_json), duplicate: true }, { paper: printer.paper, logo: billLogoBits(cfg) });
     ctx.print({ printerId: printer.id, docKind: "bill", refId: bill.id, bytes, previewText: preview });
     const reprint = db.prepare("SELECT count(*) FROM audit_event WHERE entity_id = ? AND action = 'bill.reprint'").pluck().get(bill.id) + 1;
@@ -85814,6 +88012,33 @@ var reprintKot2 = defineCommand({
   }
 });
 
+// src/commands/retry-print-jobs.ts
+var retryPrintJobs = defineCommand({
+  type: "RetryPrintJobs",
+  schema: retryPrintJobsSchema,
+  right: "kot.fire",
+  needsOrder: false,
+  apply(ctx, p) {
+    const { db } = ctx;
+    const get = db.prepare("SELECT id, printer_id, doc_kind, ref_id, bytes, preview_text, state FROM print_job WHERE id = ?");
+    const retried = db.prepare("SELECT 1 FROM audit_event WHERE entity = 'print_job' AND entity_id = ? AND action IN ('print.retry', 'print.reroute')");
+    const jobs = [...new Set(p.jobIds)].map((id) => {
+      const job = get.get(id);
+      if (!job) throw new PosError("NOT_FOUND", "That print job is not there any more.", { jobId: id });
+      if (job.state !== "failed") throw new PosError("INVALID_STATE", "Only a ticket that did not print can be sent again.", { jobId: id, state: job.state });
+      if (retried.get(id)) throw new PosError("INVALID_STATE", "That ticket was already sent again.", { jobId: id });
+      return job;
+    });
+    const sent = jobs.map((job) => {
+      const newJobId = ctx.print({ printerId: job.printer_id, docKind: job.doc_kind, refId: job.ref_id, bytes: new Uint8Array(job.bytes), previewText: job.preview_text });
+      ctx.audit({ entity: "print_job", entityId: job.id, action: "print.retry", after: { printerId: job.printer_id, jobId: newJobId } });
+      return { jobId: job.id, newJobId };
+    });
+    ctx.emit("printers", "print.retry", { jobs: sent });
+    return { result: { jobs: sent } };
+  }
+});
+
 // src/commands/revoke-device.ts
 var revokeDevice = defineCommand({
   type: "RevokeDevice",
@@ -85857,12 +88082,15 @@ var updateHeldItem = defineCommand({
     const o = order;
     requireEditable(o);
     const before = requireHeldItem(ctx, o.id, p.orderItemId);
+    refuseComponent(ctx.db, p.orderItemId, "change");
     const beforeAddons = ctx.db.prepare("SELECT addon_id, qty FROM order_item_addon WHERE order_item_id = ?").all(p.orderItemId);
     const qty3 = p.qty ?? before.qty;
     const note3 = p.note === void 0 ? before.note : p.note;
     const course2 = p.course ?? before.course;
     ctx.db.prepare("UPDATE order_item SET qty = ?, note = ?, course = ? WHERE id = ?").run(qty3, note3, course2, p.orderItemId);
     if (p.addons) writeAddons(ctx.db, p.orderItemId, priceAddons(ctx.db, before.item_id, p.addons));
+    const scale = ctx.db.prepare("UPDATE order_item SET qty = ?, course = ?, note = ? WHERE id = ?");
+    for (const c of componentsOf(ctx.db, p.orderItemId)) scale.run(qty3 * c.qtyPer, course2, note3, c.id);
     ctx.audit({
       entity: "order_item",
       entityId: p.orderItemId,
@@ -85885,6 +88113,11 @@ var removeHeldItem = defineCommand({
     const o = order;
     requireEditable(o);
     const item = requireHeldItem(ctx, o.id, p.orderItemId);
+    refuseComponent(ctx.db, p.orderItemId, "remove");
+    for (const c of componentsOf(ctx.db, p.orderItemId)) {
+      ctx.db.prepare("DELETE FROM order_item_combo WHERE order_item_id = ?").run(c.id);
+      ctx.db.prepare("DELETE FROM order_item WHERE id = ?").run(c.id);
+    }
     const addons = ctx.db.prepare("SELECT addon_id, name_snapshot, qty, price_paise FROM order_item_addon WHERE order_item_id = ?").all(p.orderItemId);
     ctx.db.prepare("DELETE FROM order_item_addon WHERE order_item_id = ?").run(p.orderItemId);
     ctx.db.prepare("DELETE FROM order_item WHERE id = ?").run(p.orderItemId);
@@ -85953,6 +88186,21 @@ var seatReservation = defineCommand({
 });
 
 // src/commands/set-config.ts
+function ensureDefaultKitchen(ctx) {
+  const current = getConfig(ctx.db)["kot.default_station_id"];
+  if (current && ctx.db.prepare("SELECT 1 FROM station WHERE id = ?").get(current)) return false;
+  let id = ctx.db.prepare("SELECT id FROM station WHERE lower(trim(name)) = 'kitchen' ORDER BY id LIMIT 1").pluck().get();
+  if (id) ctx.db.prepare("UPDATE station SET has_kds = 1 WHERE id = ?").run(id);
+  else {
+    id = newId();
+    ctx.db.prepare("INSERT INTO station (id, name, has_kds) VALUES (?, 'Kitchen', 1)").run(id);
+    ctx.audit({ entity: "station", entityId: id, action: "station.create", after: { name: "Kitchen", hasKds: true, reason: "default kitchen" } });
+  }
+  setConfigValue(ctx.db, "kot.default_station_id", id);
+  ctx.audit({ entity: "config", entityId: "kot.default_station_id", action: "config.set", before: { value: current }, after: { value: id } });
+  menuChanged(ctx);
+  return true;
+}
 var setConfig = defineCommand({
   type: "SetConfig",
   schema: setConfigSchema,
@@ -85964,6 +88212,10 @@ var setConfig = defineCommand({
     if (values["bill.printerId"]) requireRef(ctx.db, "printer", values["bill.printerId"], "bill.printerId");
     if (values["kot.default_station_id"]) requireRef(ctx.db, "station", values["kot.default_station_id"], "kot.default_station_id");
     const before = getConfig(ctx.db);
+    if (values["bill.prefix"] !== void 0 || values["bill.numberFormat"] !== void 0) {
+      const problem = billNumberProblem(values["bill.prefix"] ?? before["bill.prefix"], values["bill.numberFormat"] ?? before["bill.numberFormat"]);
+      if (problem) throw new PosError("VALIDATION", problem, { key: "bill.numberFormat" });
+    }
     const changed = {};
     for (const [key, value] of Object.entries(values)) {
       if (JSON.stringify(before[key]) === JSON.stringify(value)) continue;
@@ -85971,7 +88223,9 @@ var setConfig = defineCommand({
       changed[key] = value;
       ctx.audit({ entity: "config", entityId: key, action: "config.set", before: { value: before[key] }, after: { value } });
     }
+    if (changed["kds.enabled"] === true && ensureDefaultKitchen(ctx)) changed["kot.default_station_id"] = getConfig(ctx.db)["kot.default_station_id"];
     if (Object.keys(changed).length > 0) ctx.emit("system", "config.changed", { keys: Object.keys(changed) });
+    if ("reservation.holdMin" in changed || "reservation.graceMin" in changed) bookingsChanged(ctx, { config: true });
     return { result: { changed: Object.keys(changed) } };
   }
 });
@@ -86004,15 +88258,26 @@ var setItemAvailability = defineCommand({
   needsOrder: false,
   allowWhenDayClosed: true,
   apply(ctx, p) {
+    const done = (channel) => ({ result: { itemId: p.itemId, available: p.available, channel } });
     const item = ctx.db.prepare("SELECT name, available FROM menu_item WHERE id = ?").get(p.itemId);
     if (!item) throw new PosError("NOT_FOUND", "That menu item does not exist.", { itemId: p.itemId });
+    if (p.channel) {
+      const wasOn = ctx.db.prepare("SELECT 1 FROM menu_item_channel_off WHERE item_id = ? AND channel = ?").get(p.itemId, p.channel) === void 0;
+      if (wasOn !== p.available) {
+        if (p.available) ctx.db.prepare("DELETE FROM menu_item_channel_off WHERE item_id = ? AND channel = ?").run(p.itemId, p.channel);
+        else ctx.db.prepare("INSERT INTO menu_item_channel_off (item_id, channel, off_at, off_by) VALUES (?, ?, ?, ?)").run(p.itemId, p.channel, ctx.nowIso, ctx.actor.userId);
+        ctx.audit({ entity: "menu_item", entityId: p.itemId, action: p.available ? "menu_item.channel_on" : "menu_item.channel_off", before: { channel: p.channel, on: wasOn }, after: { channel: p.channel, on: p.available } });
+        menuChanged(ctx, [p.itemId]);
+      }
+      return done(p.channel);
+    }
     const available = p.available ? 1 : 0;
     if (item.available !== available) {
       ctx.db.prepare("UPDATE menu_item SET available = ? WHERE id = ?").run(available, p.itemId);
       ctx.audit({ entity: "menu_item", entityId: p.itemId, action: p.available ? "menu_item.available" : "menu_item.sold_out", before: { available: item.available === 1 }, after: { available: p.available } });
       menuChanged(ctx, [p.itemId]);
     }
-    return { result: { itemId: p.itemId, available: p.available } };
+    return done(null);
   }
 });
 
@@ -86069,9 +88334,16 @@ var transferItems = defineCommand({
     const to = loadOrder(ctx, p.toOrderId);
     requireLive(to, `The order on ${tableLabel(ctx, to.table_id)}`);
     const { db } = ctx;
-    const rows = db.prepare(`SELECT id, status, station_id, qty, name_snapshot AS name, course, note FROM order_item WHERE order_id = ? AND id IN (SELECT value FROM json_each(?))`).all(from.id, JSON.stringify(p.itemIds));
-    if (rows.length !== p.itemIds.length) {
-      const missing = p.itemIds.filter((id) => !rows.some((r) => r.id === id));
+    const ids = /* @__PURE__ */ new Set();
+    for (const id of p.itemIds) {
+      const parent = comboParentOf(db, id) ?? id;
+      ids.add(parent);
+      for (const c of componentsOf(db, parent)) if (c.status !== "cancelled") ids.add(c.id);
+    }
+    const itemIds = [...ids];
+    const rows = db.prepare(`SELECT id, status, station_id, qty, name_snapshot AS name, course, note FROM order_item WHERE order_id = ? AND id IN (SELECT value FROM json_each(?))`).all(from.id, JSON.stringify(itemIds));
+    if (rows.length !== itemIds.length) {
+      const missing = itemIds.filter((id) => !rows.some((r) => r.id === id));
       throw new PosError("NOT_FOUND", "Some items are not on this order.", { orderItemIds: missing });
     }
     const cancelled = rows.filter((r) => r.status === "cancelled");
@@ -86182,7 +88454,7 @@ var splitBill = defineCommand({
         billId = newId();
         const fy = financialYearAt(ctx.now, ctx.timeZone);
         const seq = nextCounter(db, `bill_no:${fy}`);
-        billNoText = formatBillNo(cfg["bill.prefix"], fy, seq);
+        billNoText = formatBillNo(cfg["bill.prefix"], fy, seq, cfg["bill.numberFormat"]);
         revision = 1;
         db.prepare(
           `INSERT INTO bill (id, order_id, fy, bill_no, split_no, split_of, subtotal_paise, discount_paise, discount_reason, service_charge_paise, cgst_paise,
@@ -86194,14 +88466,15 @@ var splitBill = defineCommand({
       items2.forEach((it, i) => {
         const share2 = b.lines.find((l) => l.id === it.id);
         if (!share2) return;
-        const label = labels[i][k];
+        const label2 = labels[i][k];
         lines.push(
-          label ? { name: it.name, qty: it.qty, qtyText: label, unitPricePaise: whole.lines[i].amount, amountPaise: share2.amount } : {
+          label2 ? { name: it.name, qty: it.qty, qtyText: label2, unitPricePaise: whole.lines[i].amount, amountPaise: share2.amount } : {
             name: it.name,
             qty: it.qty,
             unitPricePaise: it.unitPricePaise,
             amountPaise: it.unitPricePaise * it.qty,
-            addons: it.addons.map((a) => ({ name: a.name, qty: a.qty, amountPaise: a.pricePaise * a.qty }))
+            addons: it.addons.map((a) => ({ name: a.name, qty: a.qty, amountPaise: a.pricePaise * a.qty })),
+            ...it.includes ? { includes: it.includes } : {}
           }
         );
       });
@@ -86346,6 +88619,7 @@ var upsertCategory = defineCommand({
     const after = { id: p.id, name: p.name, parent_id: p.parentId, station_id: p.stationId, sort: p.sort };
     const before = upsertById(ctx.db, "category", after);
     auditUpsert(ctx, "category", p.id, before, after);
+    saveTimes(ctx, "category", p.id, p.times);
     menuChanged(ctx);
     return { result: { id: p.id, created: !before } };
   }
@@ -86395,6 +88669,12 @@ var upsertMenuItem = defineCommand({
     const link = db.prepare("INSERT INTO item_addon_group (item_id, group_id) VALUES (?, ?)");
     for (const id of groupIds) link.run(p.id, id);
     auditUpsert(ctx, "menu_item", p.id, before, { ...row, variants: p.variants, addonGroupIds: groupIds });
+    saveTimes(ctx, "item", p.id, p.times);
+    const hasVariants = db.prepare("SELECT 1 FROM variant WHERE item_id = ? LIMIT 1").get(p.id) !== void 0;
+    saveCombo(ctx, p.id, p.combo, { variants: hasVariants, addonGroups: groupIds.length > 0 });
+    if (p.combo === void 0 && (hasVariants || groupIds.length) && db.prepare("SELECT 1 FROM combo_group WHERE combo_item_id = ? LIMIT 1").get(p.id)) {
+      throw new PosError("VALIDATION", hasVariants ? "A combo has one price: it cannot have options (sizes)." : "A combo cannot have add-on groups.", { itemId: p.id });
+    }
     menuChanged(ctx, [p.id]);
     return { result: { id: p.id, created: !before } };
   }
@@ -86434,67 +88714,6 @@ var upsertRole = defineCommand({
   }
 });
 
-// src/commands/upsert-user.ts
-function managersAfter(db, change) {
-  const rows = db.prepare(
-    `SELECT u.id, u.role_id, u.active FROM app_user u
-       JOIN role_permission p ON p.role_id = u.role_id AND p.permission = 'users.manage' AND p.needs_pin = 0`
-  ).all();
-  const canManage = db.prepare(`SELECT 1 FROM role_permission WHERE role_id = ? AND permission = 'users.manage' AND needs_pin = 0`).get(change.roleId) !== void 0;
-  const others = rows.filter((r) => r.id !== change.id && r.active === 1).length;
-  return others + (change.active && canManage ? 1 : 0);
-}
-var upsertUser = defineCommand({
-  type: "UpsertUser",
-  schema: upsertUserSchema,
-  right: "users.manage",
-  needsOrder: false,
-  allowWhenDayClosed: true,
-  apply(ctx, p) {
-    const { db } = ctx;
-    requireRef(db, "role", p.roleId, "roleId");
-    const before = db.prepare("SELECT id, name, role_id, pin_hash, active FROM app_user WHERE id = ?").get(p.id);
-    if (!before && !p.pin) throw new PosError("VALIDATION", "A new person needs a PIN.", [{ path: "pin", message: "required for a new person" }]);
-    if (p.active) {
-      const clash = db.prepare("SELECT 1 FROM app_user WHERE active = 1 AND name = ? COLLATE NOCASE AND id <> ?").get(p.name, p.id);
-      if (clash) throw new PosError("INVALID_STATE", `Someone called ${p.name} is already on the staff list. Add a surname or initial.`);
-    }
-    if (p.pin) {
-      const others = db.prepare("SELECT pin_hash FROM app_user WHERE id <> ? AND active = 1").pluck().all(p.id);
-      if (others.some((h) => verifyPin(p.pin, h))) throw new PosError("INVALID_STATE", "Another person already uses this PIN. Choose a different one.");
-    }
-    if (before && ctx.actor.userId === p.id && (!p.active || p.roleId !== before.role_id)) {
-      throw new PosError("INVALID_STATE", "You cannot deactivate yourself or change your own role. Ask another owner.");
-    }
-    if (managersAfter(db, { id: p.id, roleId: p.roleId, active: p.active }) === 0) {
-      throw new PosError("INVALID_STATE", "At least one active person must be able to manage staff.");
-    }
-    const pinHash = p.pin ? hashPin(p.pin) : before.pin_hash;
-    if (before) {
-      db.prepare("UPDATE app_user SET name = ?, role_id = ?, pin_hash = ?, active = ?" + (p.pin ? ", failed_attempts = 0, locked_until = NULL" : "") + " WHERE id = ?").run(
-        p.name,
-        p.roleId,
-        pinHash,
-        p.active ? 1 : 0,
-        p.id
-      );
-      if (p.pin || !p.active || p.roleId !== before.role_id) endSessionsOf(db, p.id);
-    } else {
-      db.prepare("INSERT INTO app_user (id, name, role_id, pin_hash, active) VALUES (?, ?, ?, ?, ?)").run(p.id, p.name, p.roleId, pinHash, p.active ? 1 : 0);
-    }
-    ctx.audit({
-      entity: "user",
-      entityId: p.id,
-      action: before ? "user.update" : "user.create",
-      // Never the PIN or its hash.
-      before: before ? { name: before.name, roleId: before.role_id, active: before.active === 1 } : void 0,
-      after: { name: p.name, roleId: p.roleId, active: p.active, pinChanged: Boolean(p.pin) }
-    });
-    ctx.emit("system", "staff.changed", { userId: p.id });
-    return { result: { id: p.id, created: !before } };
-  }
-});
-
 // src/commands/upsert-printer.ts
 var upsertPrinter = defineCommand({
   type: "UpsertPrinter",
@@ -86510,6 +88729,7 @@ var upsertPrinter = defineCommand({
         throw new PosError("INVALID_STATE", "Two printers cannot be each other\u2019s backup.", { backupPrinterId: p.backupPrinterId });
       }
     }
+    for (const s of p.stationIds ?? []) requireRef(ctx.db, "station", s, "stationIds");
     const after = {
       id: p.id,
       name: p.name,
@@ -86517,17 +88737,33 @@ var upsertPrinter = defineCommand({
       host: p.transport === "tcp" ? p.host : null,
       port: p.port,
       windows_name: p.transport === "usb" ? p.windowsName : null,
+      device: p.transport === "usbdirect" || p.transport === "serial" ? p.device : null,
       width_mm: p.widthMm,
       bitmap_text: bool(p.bitmapText),
       copies: p.copies,
       cutter: bool(p.cutter),
       backup_printer_id: p.backupPrinterId,
-      role: p.role
+      role: p.role,
+      profile: p.profile,
+      active: bool(p.active),
+      drawer: bool(p.drawer && p.role !== "kot")
+      // the drawer opens on cash bills, which a KOT-only printer never prints
     };
     const before = upsertById(ctx.db, "printer", after);
-    auditUpsert(ctx, "printer", p.id, before, after);
+    let stations;
+    if (p.stationIds) {
+      stations = p.role === "bill" ? [] : [...new Set(p.stationIds)].sort();
+      ctx.db.prepare("DELETE FROM station_printer WHERE printer_id = ?").run(p.id);
+      const add = ctx.db.prepare("INSERT INTO station_printer (station_id, printer_id) VALUES (?, ?)");
+      for (const s of stations) add.run(s, p.id);
+    }
+    auditUpsert(ctx, "printer", p.id, before, stations ? { ...after, stationIds: stations } : after);
+    let released = 0;
+    if (before && before.active === 1 && !p.active) {
+      released = ctx.db.prepare(`UPDATE print_job SET state = 'failed', last_error = 'The printer was turned off.', done_at = ? WHERE printer_id = ? AND state IN ('queued', 'retry')`).run(ctx.nowIso, p.id).changes;
+    }
     ctx.emit("printers", "printer.changed", { printerId: p.id });
-    return { result: { id: p.id, created: !before } };
+    return { result: { id: p.id, created: !before, ...released ? { released } : {} } };
   }
 });
 
@@ -86550,6 +88786,52 @@ var upsertStation = defineCommand({
     auditUpsert(ctx, "station", p.id, before && { ...before, printer_ids: JSON.stringify(beforeLinks) }, { ...row, printerIds });
     menuChanged(ctx);
     return { result: { id: p.id, created: !before } };
+  }
+});
+
+// src/commands/set-item-stations.ts
+var setItemStations = defineCommand({
+  type: "SetItemStations",
+  schema: setItemStationsSchema,
+  right: "admin",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const { db } = ctx;
+    requireRef(db, "station", p.stationId, "stationId");
+    const ids = [...new Set(p.itemIds)];
+    const get = db.prepare("SELECT station_id FROM menu_item WHERE id = ?").pluck();
+    const before = {};
+    for (const id of ids) {
+      const row = get.get(id);
+      if (row === void 0) throw new PosError("NOT_FOUND", "One of the dishes does not exist.", { field: "itemIds", id });
+      if (row !== p.stationId) before[id] = row;
+    }
+    const changed = Object.keys(before);
+    const set2 = db.prepare("UPDATE menu_item SET station_id = ? WHERE id = ?");
+    for (const id of changed) set2.run(p.stationId, id);
+    if (changed.length) {
+      ctx.audit({ entity: "menu_item", entityId: changed[0], action: "menu_item.stations", before, after: { stationId: p.stationId, itemIds: changed } });
+      menuChanged(ctx, changed);
+    }
+    return { result: { changed: changed.length } };
+  }
+});
+
+// src/commands/set-channel-selling.ts
+var setChannelSelling = defineCommand({
+  type: "SetChannelSelling",
+  schema: setChannelSellingSchema,
+  right: "menu.stock",
+  needsOrder: false,
+  allowWhenDayClosed: true,
+  apply(ctx, p) {
+    const settings = getConfig(ctx.db)["online.settings"];
+    if (settings.channels[p.channel] === p.on) return { result: { channel: p.channel, on: p.on, changed: false } };
+    setConfigValue(ctx.db, "online.settings", { ...settings, channels: { ...settings.channels, [p.channel]: p.on } });
+    ctx.audit({ entity: "config", entityId: "online.settings", action: "online.channel", before: { channel: p.channel, on: !p.on }, after: { channel: p.channel, on: p.on } });
+    ctx.emit("system", "config.changed", { keys: ["online.settings"] });
+    return { result: { channel: p.channel, on: p.on, changed: true } };
   }
 });
 
@@ -86636,6 +88918,7 @@ var voidPurchase = defineCommand({
     if (!purchase) throw new PosError("NOT_FOUND", "That purchase does not exist.", { purchaseId: p.purchaseId });
     if (purchase.status === "void") throw new PosError("INVALID_STATE", "This purchase is already void.", { purchaseId: p.purchaseId });
     db.prepare("UPDATE purchase SET status = 'void', voided_by = ?, voided_at = ?, void_reason = ? WHERE id = ?").run(ctx.actor.userId, ctx.nowIso, p.reason, p.purchaseId);
+    ctx.outbox("purchase.voided", { purchaseId: p.purchaseId, businessDate: ctx.businessDate });
     const lines = db.prepare("SELECT stock_item_id, qty_milli, unit_cost_paise FROM purchase_line WHERE purchase_id = ? ORDER BY line_no").all(p.purchaseId);
     const resetCost = db.prepare(
       `UPDATE stock_item SET last_unit_cost_paise = coalesce(
@@ -86660,11 +88943,15 @@ var coreHandlers = [
   createPrintAgent,
   revokePrintAgent,
   setPrinterAgent,
+  removePrinter,
+  upsertCoupon,
   // admin
   upsertArea,
   upsertTable,
   upsertPrinter,
   upsertStation,
+  setItemStations,
+  setChannelSelling,
   upsertCategory,
   upsertAddonGroup,
   upsertMenuItem,
@@ -86692,6 +88979,7 @@ var coreHandlers = [
   revokeDevice,
   // orders
   openTable,
+  openCounterOrder,
   addItems,
   updateHeldItem,
   removeHeldItem,
@@ -86704,6 +88992,7 @@ var coreHandlers = [
   modifyFiredItem,
   cancelFiredItem,
   reprintKot2,
+  retryPrintJobs,
   reprintBill,
   // kitchen display (P4-02)
   markKotReady,
@@ -86723,6 +89012,7 @@ var coreHandlers = [
   leaveWaitlist,
   // online orders through the hub (P4-06)
   acceptOnlineOrder,
+  printOnlineOrder,
   rejectOnlineOrder,
   advanceOnlineOrder,
   cancelOnlineOrder,
@@ -86746,12 +89036,15 @@ var coreHandlers = [
   payIn,
   payOut,
   openDrawer,
-  dayEnd
+  dayEnd,
+  startDay,
+  printZReport,
+  printSalesReport
 ];
 var commandRegistry = createRegistry(coreHandlers);
 
 // src/addons/loader.ts
-import { builtinModules, createRequire } from "node:module";
+import { builtinModules, createRequire as createRequire2 } from "node:module";
 import { mkdirSync as mkdirSync2, readdirSync as readdirSync3 } from "node:fs";
 import path7 from "node:path";
 import vm from "node:vm";
@@ -86777,13 +89070,13 @@ function sha256(bytes) {
 }
 function checkPackage(dir, posVersion, trustKeys = ADDON_TRUST_KEYS) {
   const folder = path6.basename(dir);
-  let text2;
+  let text3;
   try {
-    text2 = readFileSync4(path6.join(dir, "manifest.json"), "utf8");
+    text3 = readFileSync4(path6.join(dir, "manifest.json"), "utf8");
   } catch {
     throw new Error("manifest.json is missing.");
   }
-  const manifest = parseManifest(text2);
+  const manifest = parseManifest(text3);
   if (!signatureValid(manifest, trustKeys)) throw new Error("The signature is not valid: this package was not made by DinePOS or was changed.");
   if (manifest.id !== folder) throw new Error(`The folder "${folder}" holds the add-on "${manifest.id}"; it must be in a folder of that name.`);
   if (!posVersion.includes("-dev") && compareVersions(posVersion, manifest.minPosVersion) < 0) {
@@ -86791,19 +89084,19 @@ function checkPackage(dir, posVersion, trustKeys = ADDON_TRUST_KEYS) {
   }
   const files = /* @__PURE__ */ new Map();
   let total = 0;
-  for (const [name4, expected] of Object.entries(manifest.files)) {
-    const file2 = path6.join(dir, ...name4.split("/"));
+  for (const [name5, expected] of Object.entries(manifest.files)) {
+    const file2 = path6.join(dir, ...name5.split("/"));
     let bytes;
     try {
-      if (statSync2(file2).size > MAX_FILE) throw new Error(`${name4} is too large.`);
+      if (statSync2(file2).size > MAX_FILE) throw new Error(`${name5} is too large.`);
       bytes = readFileSync4(file2);
     } catch (e) {
-      throw new Error(e instanceof Error && e.message.endsWith("too large.") ? e.message : `${name4} is missing.`, { cause: e });
+      throw new Error(e instanceof Error && e.message.endsWith("too large.") ? e.message : `${name5} is missing.`, { cause: e });
     }
     total += bytes.length;
     if (total > MAX_TOTAL) throw new Error("The add-on is too large.");
-    if (sha256(bytes) !== expected) throw new Error(`${name4} was changed after it was signed.`);
-    files.set(name4, bytes);
+    if (sha256(bytes) !== expected) throw new Error(`${name5} was changed after it was signed.`);
+    files.set(name5, bytes);
   }
   return { manifest, files };
 }
@@ -86837,9 +89130,9 @@ function statements(sql) {
   if (cur.trim()) out.push(cur.trim());
   return out;
 }
-var name3 = (s) => s.replace(/^["`[]|["`\]]$/g, "").toLowerCase();
+var name4 = (s) => s.replace(/^["`[]|["`\]]$/g, "").toLowerCase();
 function sqlProblem(id, sql) {
-  const own2 = (t) => name3(t).startsWith(`${id}_`);
+  const own2 = (t) => name4(t).startsWith(`${id}_`);
   const list = statements(sql);
   if (list.length === 0) return "The database step is empty.";
   for (const st of list) {
@@ -87025,10 +89318,10 @@ function register(a, set2, o) {
   const m = a.manifest;
   const steps = [];
   const dataDir = path7.join(o.dataDir, "addons-data", m.id);
-  const nodeRequire = createRequire(import.meta.url);
-  const safeRequire = (name4) => {
-    const bare = name4.startsWith("node:") ? name4.slice(5) : name4;
-    if (!builtinModules.includes(bare)) throw new Error(`An add-on may use Node built-in modules only (it asked for "${name4}").`);
+  const nodeRequire = createRequire2(import.meta.url);
+  const safeRequire = (name5) => {
+    const bare = name5.startsWith("node:") ? name5.slice(5) : name5;
+    if (!builtinModules.includes(bare)) throw new Error(`An add-on may use Node built-in modules only (it asked for "${name5}").`);
     return nodeRequire(`node:${bare}`);
   };
   const execute = (type, payload, opts) => set2.rt().execute(
@@ -87192,6 +89485,9 @@ function readOnly(db) {
 }
 
 // src/routes/addons.ts
+var freeRefusal = (db, id) => {
+  if (storedPlan(db) === "free") throw planRequired(id === "tableqr" ? "tableqr" : "addons");
+};
 var GUEST_CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -87249,8 +89545,8 @@ function addonRoutes(app, deps) {
   };
   app.get("/a/:id/_pkg/manifest.json", (req, reply) => {
     const a = byId(req.params.id);
-    const { id, name: name4, version: version2, minPosVersion, commandPrefix, description, rights, keyId, files, signature } = a.manifest;
-    void reply.header("cache-control", "no-cache").send({ id, name: name4, version: version2, minPosVersion, commandPrefix, description, rights, keyId, files, signature });
+    const { id, name: name5, version: version2, minPosVersion, commandPrefix, description, rights, keyId, files, signature } = a.manifest;
+    void reply.header("cache-control", "no-cache").send({ id, name: name5, version: version2, minPosVersion, commandPrefix, description, rights, keyId, files, signature });
     return reply;
   });
   app.get("/a/:id/_pkg/ui/:file", (req, reply) => {
@@ -87264,14 +89560,21 @@ function addonRoutes(app, deps) {
     const id = a.manifest.id;
     for (const r of a.routes) mount(app, a, r, deps, limiter);
     for (const [urlPath, s] of a.statics) {
-      app.get(`/a/${id}/${urlPath}`, (_req, reply) => send(reply, a, s.file, s.type));
-      if (urlPath === "index.html") app.get(`/a/${id}/`, (_req, reply) => send(reply, a, s.file, s.type));
+      app.get(`/a/${id}/${urlPath}`, (_req, reply) => {
+        freeRefusal(deps.db, id);
+        return send(reply, a, s.file, s.type);
+      });
+      if (urlPath === "index.html") app.get(`/a/${id}/`, (_req, reply) => {
+        freeRefusal(deps.db, id);
+        return send(reply, a, s.file, s.type);
+      });
     }
   }
 }
 function mount(app, a, r, deps, limiter) {
   const url2 = r.access === "staff" ? `/v1/addons/${a.manifest.id}${r.path}` : `/a/${a.manifest.id}/api${r.path}`;
   const handler = async (req, reply) => {
+    freeRefusal(deps.db, a.manifest.id);
     const relayed = relayedAddress(req.headers[RELAY_HEADER], deps.relaySecret);
     const ip = relayed ?? req.ip;
     if (r.access === "guest" && !limiter.take(`${a.manifest.id}:${relayed ? "hub:" : ""}${ip}`)) throw new PosError("RATE_LIMITED", "Too many requests. Please wait a moment.");
@@ -87481,10 +89784,10 @@ var CloudTunnel = class {
   send(ws, m) {
     if (ws.readyState === 1) ws.send(JSON.stringify(m));
   }
-  async handle(ws, text2) {
+  async handle(ws, text3) {
     let m;
     try {
-      m = JSON.parse(text2);
+      m = JSON.parse(text3);
     } catch {
       return;
     }
@@ -87607,7 +89910,7 @@ var AgentBroker = class {
     for (const id of [...this.pending.keys(), ...this.waiters.keys()]) this.drop(id, "The server is stopping.");
   }
 };
-var offline = (name4) => `The print agent "${name4}" is offline. Check that its PC is on and connected.`;
+var offline = (name5) => `The print agent "${name5}" is offline. Check that its PC is on and connected.`;
 
 // src/routes/print-agent.ts
 import { createHash as createHash10 } from "node:crypto";
@@ -87617,7 +89920,7 @@ function printAgentRoutes(app, deps) {
   const agentOf = (req) => {
     const key = /^Agent (\S{20,200})$/.exec(String(req.headers.authorization ?? ""))?.[1];
     const row = key ? deps.db.prepare("SELECT id, name FROM print_agent WHERE key_hash = ? AND revoked_at IS NULL").get(agentKeyHash(key)) : void 0;
-    if (!row) throw new PosError("UNAUTHENTICATED", "This print agent key is not valid (it was removed, or mistyped). Add the agent again in Settings \u203A Kitchen & printers.");
+    if (!row) throw new PosError("UNAUTHENTICATED", "This print agent key is not valid (it was removed, or mistyped). Add the agent again in Settings \u203A Printers.");
     const version2 = String(req.headers["x-agent-version"] ?? "").slice(0, 40) || null;
     deps.db.prepare("UPDATE print_agent SET last_seen_at = ?, version = coalesce(?, version) WHERE id = ?").run(deps.now().toISOString(), version2, row.id);
     return row;
@@ -87644,6 +89947,168 @@ function printAgentRoutes(app, deps) {
   });
 }
 
+// src/routes/printer-setup.ts
+var onAndroid = () => bridgeConfig() !== null;
+async function androidUsb() {
+  return (await listAndroidPrinters().catch(() => [])).filter((p) => p.transport === "usbdirect").map((p) => {
+    const [vid = "", pid = "", serial] = p.device.toLowerCase().split(":");
+    return { id: [vid, pid, serial].filter(Boolean).join(":"), vid, pid, serial: serial ?? null, name: p.name, vendor: null, driver: "android", allowed: p.allowed };
+  });
+}
+async function androidBluetooth() {
+  return (await listAndroidPrinters()).filter((p) => p.transport === "serial").map((p) => ({ port: p.device, name: p.builtin && !/built-in/i.test(p.name) ? `${p.name} (built-in printer)` : p.name, bluetooth: true }));
+}
+var usbDetail = (u) => u.driver === "android" ? u.allowed === false ? `USB, plugged into this device: tap Allow (${u.vid}:${u.pid})` : `USB, plugged into this device (${u.vid}:${u.pid})` : u.driver === "winusb" ? `USB, WinUSB driver (${u.vid}:${u.pid})` : `USB, no driver needed (${u.vid}:${u.pid})`;
+var guessWidth = (s) => /(^|\D)58(\D|$)|58\s?mm/i.test(s) ? 58 : 80;
+function usbDevices(db, usb, windows) {
+  const set2 = db.prepare("SELECT id, name, transport, device, windows_name FROM printer WHERE transport IN ('usb', 'usbdirect')").all();
+  const find = (transport, address) => set2.find((p) => p.transport === transport && (transport === "usb" ? p.windows_name : p.device)?.toLowerCase() === address.toLowerCase());
+  const out = [];
+  for (const u of usb) {
+    const generic = /^usb (printing support|printer)$/i.test(u.name);
+    const name5 = generic ? u.vendor ? `${u.vendor.split(" (")[0]} USB printer` : "USB receipt printer" : u.name;
+    const p = find("usbdirect", u.id);
+    out.push({
+      key: `usbdirect:${u.id}`,
+      transport: "usbdirect",
+      device: u.id,
+      windowsName: null,
+      name: name5.slice(0, 80),
+      detail: usbDetail(u),
+      widthMm: guessWidth(u.name),
+      printerId: p?.id ?? null,
+      printerName: p?.name ?? null,
+      allowed: u.allowed !== false
+    });
+  }
+  for (const w of windows) {
+    if (w.connection !== "usb") continue;
+    const p = find("usb", w.name);
+    out.push({
+      key: `usb:${w.name}`,
+      transport: "usb",
+      device: null,
+      windowsName: w.name,
+      name: w.name.slice(0, 80),
+      detail: `USB, Windows driver ${w.driver} on ${w.port}${w.offline ? " (offline)" : ""}`,
+      widthMm: guessWidth(`${w.name} ${w.driver}`),
+      printerId: p?.id ?? null,
+      printerName: p?.name ?? null,
+      allowed: true
+    });
+  }
+  return out;
+}
+function printerSetupRoutes(app, deps) {
+  const { db, now } = deps;
+  const scan = deps.scan ?? (onAndroid() ? { usb: androidUsb, windows: () => Promise.resolve([]) } : { usb: () => listUsbPrinters().catch(() => []), windows: () => listWindowsPrinters().catch(() => []) });
+  let last = null;
+  let running = null;
+  const scanned = async (refresh) => {
+    if (!refresh && last && Date.now() - last.at < 15e3) return last;
+    running ??= Promise.all([scan.usb(), scan.windows()]).then(([usb, windows]) => last = { at: Date.now(), usb, windows }).finally(() => running = null);
+    return running;
+  };
+  app.get("/v1/printers/usb-devices", async (req, reply) => {
+    requireRight(db, req, "admin", now());
+    const s = await scanned(req.query.refresh === "1");
+    void reply.header("cache-control", "no-store");
+    return { scannedAt: new Date(s.at).toISOString(), devices: usbDevices(db, s.usb, s.windows) };
+  });
+  app.get("/v1/printers/windows", async (req) => {
+    requireRight(db, req, "admin", now());
+    return { printers: await listWindowsPrinters() };
+  });
+  app.get("/v1/printers/serial-ports", async (req) => {
+    requireRight(db, req, "admin", now());
+    return { ports: onAndroid() ? await androidBluetooth() : await listSerialPorts() };
+  });
+  app.get("/v1/printers/network-scan", async (req) => {
+    requireRight(db, req, "admin", now());
+    const port = Number(req.query.port ?? 9100);
+    return discoverNetworkPrinters({ port: Number.isInteger(port) && port > 0 && port < 65536 ? port : 9100 });
+  });
+}
+
+// src/routes/maps.ts
+import { mkdirSync as mkdirSync3, readFileSync as readFileSync5, statSync as statSync3, writeFileSync as writeFileSync2 } from "node:fs";
+import path8 from "node:path";
+var USER_AGENT = "DinePOS/0.1 (restaurant point of sale; delivery area map)";
+var TILE_HOST = "https://tile.openstreetmap.org";
+var FRESH_MS = 30 * 864e5;
+function tileOf(z2, x, y) {
+  const [zn, xn, yn] = [z2, x.replace(/\.png$/, ""), y.replace(/\.png$/, "")].map((v) => /^\d{1,7}$/.test(v) ? Number(v) : NaN);
+  if (!Number.isInteger(zn) || zn < 1 || zn > 19) return null;
+  const n2 = 2 ** zn;
+  if (!Number.isInteger(xn) || !Number.isInteger(yn) || xn >= n2 || yn >= n2) return null;
+  return { z: zn, x: xn, y: yn };
+}
+function parseNominatim(body2) {
+  if (!Array.isArray(body2)) return [];
+  const out = [];
+  for (const r of body2) {
+    const lat = Number(r?.lat);
+    const lng = Number(r?.lon);
+    const name5 = typeof r?.display_name === "string" ? r.display_name.replace(/, India$/, "").slice(0, 200) : "";
+    if (!name5 || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < 6 || lat > 38 || lng < 68 || lng > 98) continue;
+    if (out.some((p) => p.name === name5)) continue;
+    out.push({ name: name5, lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 });
+  }
+  return out;
+}
+function mapRoutes(app, deps) {
+  const get = deps.fetch ?? fetch;
+  const now = deps.now ?? (() => /* @__PURE__ */ new Date());
+  app.get("/v1/maps/tiles/:z/:x/:y", async (req, reply) => {
+    const t = tileOf(req.params.z, req.params.x, req.params.y);
+    if (!t) throw new PosError("VALIDATION", "Not a map tile.");
+    const file2 = deps.dir ? path8.join(deps.dir, "osm", String(t.z), String(t.x), `${t.y}.png`) : null;
+    let saved = null;
+    let fresh = false;
+    if (file2) {
+      try {
+        fresh = now().getTime() - statSync3(file2).mtimeMs < FRESH_MS;
+        saved = readFileSync5(file2);
+      } catch {
+      }
+    }
+    if (!saved || !fresh) {
+      try {
+        const r = await get(`${TILE_HOST}/${t.z}/${t.x}/${t.y}.png`, { headers: { "user-agent": USER_AGENT, accept: "image/png" }, signal: AbortSignal.timeout(8e3) });
+        if (!r.ok) throw new Error(String(r.status));
+        const bytes = Buffer.from(await r.arrayBuffer());
+        if (bytes.length > 0 && bytes.length < 512 * 1024) {
+          saved = bytes;
+          if (file2) {
+            mkdirSync3(path8.dirname(file2), { recursive: true });
+            writeFileSync2(file2, bytes);
+          }
+        }
+      } catch {
+      }
+    }
+    if (!saved) throw new PosError("INVALID_STATE", "This part of the map is not saved yet. It shows once this PC is on the internet.", { reason: "map_offline" });
+    void reply.header("content-type", "image/png").header("cache-control", "private, max-age=86400");
+    return reply.send(saved);
+  });
+  app.get("/v1/maps/places", async (req) => {
+    const q = (req.query.q ?? "").trim().slice(0, 120);
+    if (q.length < 3) return { places: [] };
+    const near = /^(-?\d{1,2}(\.\d+)?),(-?\d{1,3}(\.\d+)?)$/.exec(req.query.near ?? "");
+    const box = near ? `&viewbox=${Number(near[3]) - 0.5},${Number(near[1]) + 0.5},${Number(near[3]) + 0.5},${Number(near[1]) - 0.5}` : "";
+    try {
+      const r = await get(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=8${box}&q=${encodeURIComponent(q)}`, {
+        headers: { "user-agent": USER_AGENT, accept: "application/json" },
+        signal: AbortSignal.timeout(8e3)
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      return { places: parseNominatim(await r.json()) };
+    } catch {
+      throw new PosError("INVALID_STATE", "Could not search (no internet?). Drag and zoom the map, or paste the coordinates.", { reason: "map_offline" });
+    }
+  });
+}
+
 // src/app.ts
 import { randomBytes as randomBytes5, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 
@@ -87653,8 +90118,8 @@ function dayBounds(from, to, timeZone) {
   if (!DATE2.test(from) || !DATE2.test(to) || Number.isNaN(Date.parse(from)) || Number.isNaN(Date.parse(to))) throw new PosError("VALIDATION", "Dates must be YYYY-MM-DD.");
   if (from > to) throw new PosError("VALIDATION", "The start date must be on or before the end date.");
   if (Date.parse(to) - Date.parse(from) > 366 * 864e5) throw new PosError("VALIDATION", "Choose at most one year at a time.");
-  const midnight = (day) => {
-    const guess = Date.parse(`${day}T00:00:00Z`);
+  const midnight = (day2) => {
+    const guess = Date.parse(`${day2}T00:00:00Z`);
     const off = /([+-])(\d{2}):(\d{2})$/.exec(isoInZone(new Date(guess), timeZone));
     const minutes = off ? (off[1] === "-" ? -1 : 1) * (Number(off[2]) * 60 + Number(off[3])) : 0;
     return new Date(guess - minutes * 6e4).toISOString();
@@ -87701,7 +90166,7 @@ var json2 = (s) => {
   }
 };
 var num = (v) => typeof v === "number" ? v : 0;
-var str = (v, fallback = "") => typeof v === "string" ? v : fallback;
+var str3 = (v, fallback = "") => typeof v === "string" ? v : fallback;
 function describe4(db, r) {
   const before = json2(r.before_json);
   const after = json2(r.after_json);
@@ -87721,9 +90186,9 @@ function describe4(db, r) {
       return { ref: after.billNo ?? billNo(), amountPaise: num(before.totalPaise) };
     case "bill.print":
     case "bill.reissue":
-      return { ref: str(after.billNo, ""), amountPaise: r.leakage_flag ? num(after.discount) : num(after.total) };
+      return { ref: str3(after.billNo, ""), amountPaise: r.leakage_flag ? num(after.discount) : num(after.total) };
     case "bill.reprint":
-      return { ref: str(after.billNo, ""), amountPaise: null };
+      return { ref: str3(after.billNo, ""), amountPaise: null };
     case "bill.settle":
       return { ref: billNo(), amountPaise: num(after.totalPaise) };
     case "kot.reprint":
@@ -87732,11 +90197,11 @@ function describe4(db, r) {
       return { ref: k ? `KOT ${String(k).padStart(4, "0")}` : "", amountPaise: null };
     }
     case "order.move_table":
-      return { ref: `${str(before.table, "?")} \u2192 ${str(after.table, "?")}`, amountPaise: null };
+      return { ref: `${str3(before.table, "?")} \u2192 ${str3(after.table, "?")}`, amountPaise: null };
     case "order.merge_in":
-      return { ref: `${str(before.sourceTable, "?")} \u2192 ${str(before.targetTable, "?")}`, amountPaise: null };
+      return { ref: `${str3(before.sourceTable, "?")} \u2192 ${str3(before.targetTable, "?")}`, amountPaise: null };
     case "order.transfer_items":
-      return { ref: `${str(before.table, "?")} \u2192 ${str(after.table, "?")} (${Array.isArray(after.items) ? after.items.length : 0} lines)`, amountPaise: null };
+      return { ref: `${str3(before.table, "?")} \u2192 ${str3(after.table, "?")} (${Array.isArray(after.items) ? after.items.length : 0} lines)`, amountPaise: null };
     case "cash.pay_out":
     case "cash.pay_in":
       return { ref: "", amountPaise: num(after.amountPaise) };
@@ -87880,7 +90345,7 @@ function getFloor(db, now, timeZone, badges) {
     `SELECT t.id, t.area_id, t.label, t.seats, t.layout_x, t.layout_y, t.status,
               o.id AS order_id, o.version AS order_version, o.covers, o.captain_id, cu.name AS captain_name, o.opened_at,
               o.last_kot_at, o.bill_printed_at,
-              (EXISTS (SELECT 1 FROM kot k WHERE k.order_id = o.id) OR EXISTS (SELECT 1 FROM order_item i WHERE i.order_id = o.id AND i.kot_id IS NOT NULL)) AS has_kot
+              (EXISTS (SELECT 1 FROM kot k WHERE k.order_id = o.id) OR EXISTS (SELECT 1 FROM order_item i WHERE i.order_id = o.id AND (i.kot_id IS NOT NULL OR i.status = 'fired'))) AS has_kot
        FROM dining_table t
        LEFT JOIN "order" o ON o.id = t.open_order_id AND o.state IN ('open', 'billed')
        LEFT JOIN app_user cu ON cu.id = o.captain_id`
@@ -87888,7 +90353,7 @@ function getFloor(db, now, timeZone, badges) {
   const bookings = nextBookings(db, now, timeZone);
   const cfg = getConfig(db);
   const limits = { amberMin: cfg["kds.amberMin"], redMin: cfg["kds.redMin"] };
-  const stations = screenStations(db, now, timeZone);
+  const stations = screenStations(db, now);
   const tables2 = rows.map((r) => {
     const counts = r.order_id && r.has_kot === 1 ? kitchenCounts(db, r.order_id, stations) : null;
     const order = r.order_id ? { hasFiredKot: r.has_kot === 1, lastKotAt: r.last_kot_at, billPrintedAt: r.bill_printed_at, kitchen: counts } : null;
@@ -87929,12 +90394,44 @@ function getFloor(db, now, timeZone, badges) {
   tables2.sort(
     (a, b) => (areaOrder.get(a.areaId) ?? 0) - (areaOrder.get(b.areaId) ?? 0) || collator.compare(a.label, b.label)
   );
-  return { serverTime: isoInZone(now, timeZone), areas: areas2, tables: tables2 };
+  return { serverTime: isoInZone(now, timeZone), areas: areas2, tables: tables2, counterOrders: counterOrders(db, now, stations) };
+}
+function kitchenStage(db, orderId, stations) {
+  const k = kitchenCounts(db, orderId, stations);
+  if (k && k.unknown === 0 && k.cooking === 0 && k.ready + k.served > 0) return k.ready > 0 ? "ready" : "served";
+  return "kitchen";
+}
+function counterOrders(db, now, stations = screenStations(db, now)) {
+  const rows = db.prepare(
+    `SELECT o.id, o.version, o.type, o.ticket_no, o.customer_name, o.customer_phone, o.delivery_address, o.state, o.opened_at,
+              EXISTS (SELECT 1 FROM order_item i WHERE i.order_id = o.id AND i.status = 'fired') AS sent,
+              (SELECT coalesce(sum(i.qty), 0) FROM order_item i WHERE i.order_id = o.id AND i.status <> 'cancelled') AS item_count
+       FROM "order" o
+       WHERE o.table_id IS NULL AND o.type IN ('takeaway', 'delivery') AND o.state IN ('open', 'billed')
+       ORDER BY o.opened_at, o.ticket_no`
+  ).all();
+  return rows.map((r) => {
+    const c = {
+      orderId: r.id,
+      orderVersion: r.version,
+      type: r.type,
+      stage: r.state === "billed" ? "billed" : r.sent ? kitchenStage(db, r.id, stations) : "new",
+      since: r.opened_at,
+      elapsedMin: Math.max(0, Math.floor((now.getTime() - Date.parse(r.opened_at)) / 6e4)),
+      amountPaise: getOrderSnapshot(db, r.id)?.totals.totalPaise ?? 0,
+      itemCount: r.item_count
+    };
+    if (r.ticket_no) c.ticketNo = r.ticket_no;
+    if (r.customer_name) c.customerName = r.customer_name;
+    if (r.customer_phone) c.customerPhone = r.customer_phone;
+    if (r.delivery_address) c.address = r.delivery_address;
+    return c;
+  });
 }
 
 // src/banner.ts
-import { networkInterfaces } from "node:os";
-function lanAddresses(ifaces = networkInterfaces()) {
+import { networkInterfaces as networkInterfaces2 } from "node:os";
+function lanAddresses(ifaces = networkInterfaces2()) {
   const out = [];
   for (const list of Object.values(ifaces)) {
     for (const a of list ?? []) {
@@ -88209,35 +90706,47 @@ var body = external_exports.object({
   email: external_exports.string().trim().min(3).max(254),
   password: external_exports.string().min(1).max(200)
 }).strict();
+var freeBody = external_exports.object({
+  email: external_exports.string().trim().min(3).max(254),
+  password: external_exports.string().min(1).max(200)
+}).strict();
 function licenceActivationRoutes(app, deps) {
   const { db, now } = deps;
+  const target2 = () => {
+    const link = db.prepare("SELECT hub_url, device_key FROM online_link WHERE id = 1").get();
+    const linked = !!link?.hub_url && !!link.device_key;
+    const cloud = (deps.cloudUrl ?? (linked ? link.hub_url : DEFAULT_CLOUD_URL)).replace(/\/+$/, "");
+    const outlet = db.prepare("SELECT value FROM config WHERE key = 'outlet.name'").pluck().get();
+    return { linked, cloud, outletName: outlet ? JSON.parse(outlet) : "DinePOS outlet" };
+  };
+  const post = async (req, cloud, path14, payload) => {
+    try {
+      return await (deps.fetch ?? fetch)(`${cloud}${path14}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(2e4)
+      });
+    } catch (e) {
+      const cause = e instanceof Error ? e.cause?.code ?? e.cause?.message ?? e.message : String(e);
+      req.log.warn({ cloud, cause }, `licence ${path14}: DinePOS Cloud not reached`);
+      const here = process.platform === "android" ? "this device" : "this PC";
+      throw new PosError("INVALID_STATE", `DinePOS Cloud could not be reached. Connect ${here} to the internet to activate, or paste a licence key below.`, { reason: "cloud_unreachable", cause });
+    }
+  };
+  const refused = (res, j, fallback) => {
+    const code = j?.error?.code ?? "CLOUD_ERROR";
+    return new PosError(res.status === 401 || res.status === 400 ? "VALIDATION" : "INVALID_STATE", j?.error?.message ?? fallback, { reason: code.toLowerCase() });
+  };
   app.post("/v1/licence/activate", async (req) => {
     requireRight(db, req, "admin", now());
     const parsed = body.safeParse(req.body);
     if (!parsed.success) throw new PosError("VALIDATION", "Enter your DinePOS account email and password.");
     if (!deps.licence.enforced) throw new PosError("INVALID_STATE", "Licences are not checked in a development run.");
-    const link = db.prepare("SELECT hub_url, device_key FROM online_link WHERE id = 1").get();
-    const linked = !!link?.hub_url && !!link.device_key;
-    const cloud = (deps.cloudUrl ?? (linked ? link.hub_url : DEFAULT_CLOUD_URL)).replace(/\/+$/, "");
-    const outlet = db.prepare("SELECT value FROM config WHERE key = 'outlet.name'").pluck().get();
-    const outletName = outlet ? JSON.parse(outlet) : "DinePOS outlet";
-    let res;
-    try {
-      res = await (deps.fetch ?? fetch)(`${cloud}/v1/activate`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...parsed.data, hardwareId: deps.licence.hardwareId, outletName, link: !linked }),
-        signal: AbortSignal.timeout(2e4)
-      });
-    } catch {
-      throw new PosError("INVALID_STATE", "DinePOS Cloud could not be reached. Connect this PC to the internet to activate, or paste a licence key below.", { reason: "cloud_unreachable" });
-    }
+    const { linked, cloud, outletName } = target2();
+    const res = await post(req, cloud, "/v1/activate", { ...parsed.data, hardwareId: deps.licence.hardwareId, outletName, link: !linked, product: PRODUCT });
     const j = await res.json().catch(() => null);
-    if (!res.ok || !j?.key) {
-      const code = j?.error?.code ?? "CLOUD_ERROR";
-      const message = j?.error?.message ?? "DinePOS Cloud could not activate this PC. Please try again.";
-      throw new PosError(res.status === 401 || res.status === 400 ? "VALIDATION" : "INVALID_STATE", message, { reason: code.toLowerCase() });
-    }
+    if (!res.ok || !j?.key) throw refused(res, j, "DinePOS Cloud could not activate this PC. Please try again.");
     const session = resolveSession(db, sessionToken(req), now());
     const actor = { deviceId: req.deviceId, userId: session.user.id, sessionKey: createHash11("sha256").update(`approval:${sessionToken(req)}`).digest("hex").slice(0, 32) };
     deps.execute("InstallLicence", { key: j.key }, actor);
@@ -88247,6 +90756,17 @@ function licenceActivationRoutes(app, deps) {
     }
     const info = { ...deps.licence.status(db, now()), enforced: true, used: seatsUsed(db) };
     return { kind: j.kind ?? null, store: j.store ?? null, linked: linked || !!j.deviceKey, licence: info };
+  });
+  app.post("/v1/licence/free-request", async (req) => {
+    requireRight(db, req, "admin", now());
+    const parsed = freeBody.safeParse(req.body);
+    if (!parsed.success) throw new PosError("VALIDATION", "Enter your DinePOS account email and password.");
+    if (!deps.licence.enforced) throw new PosError("INVALID_STATE", "Licences are not checked in a development run.");
+    const { cloud, outletName } = target2();
+    const res = await post(req, cloud, "/v1/free-licence/request", { ...parsed.data, hardwareId: deps.licence.hardwareId, outletName, product: PRODUCT });
+    const j = await res.json().catch(() => null);
+    if (!res.ok || !j) throw refused(res, j, "DinePOS Cloud could not send the request. Please try again.");
+    return { ticket: j.ticket ?? null, again: j.again === true };
   });
 }
 
@@ -88258,13 +90778,13 @@ function getKdsBoard(db, stationId, now, timeZone) {
   const station = db.prepare("SELECT id, name FROM station WHERE id = ?").get(stationId);
   if (!station) throw new PosError("NOT_FOUND", "Kitchen station not found.", { stationId });
   const config2 = getConfig(db);
-  const day = currentBusinessDate(db);
-  const rows = day ? db.prepare(
+  const day2 = currentBusinessDate(db);
+  const rows = day2 ? db.prepare(
     `SELECT k.id, k.order_id, k.kot_no, k.kind, k.fired_at, k.ready_at, d.ticket_json
            FROM kot k JOIN kot_document d ON d.kot_id = k.id JOIN "order" o ON o.id = k.order_id
            WHERE k.station_id = ? AND k.business_date = ? AND k.served_at IS NULL AND o.state NOT IN ('settled', 'void')
            ORDER BY k.fired_at, k.kot_no`
-  ).all(station.id, day) : [];
+  ).all(station.id, day2) : [];
   const tickets = rows.map((r) => {
     const t = JSON.parse(r.ticket_json);
     return {
@@ -88286,17 +90806,17 @@ function getKdsBoard(db, stationId, now, timeZone) {
     };
   });
   const amberMin = config2["kds.amberMin"];
-  const today = day ? stationDay(db, station.id, day, amberMin) : { served: 0, bumped: 0, avgReadySec: null, late: 0 };
+  const today = day2 ? stationDay(db, station.id, day2, amberMin) : { served: 0, bumped: 0, avgReadySec: null, late: 0 };
   return { serverTime: isoInZone(now, timeZone), station, amberMin, redMin: Math.max(config2["kds.redMin"], amberMin + 1), tickets, today };
 }
-function stationDay(db, stationId, day, amberMin) {
+function stationDay(db, stationId, day2, amberMin) {
   const r = db.prepare(
     `SELECT sum(CASE WHEN served_at IS NOT NULL THEN 1 ELSE 0 END) AS served,
               sum(CASE WHEN ready_at IS NOT NULL THEN 1 ELSE 0 END) AS bumped,
               avg(CASE WHEN ready_at IS NOT NULL THEN (julianday(ready_at) - julianday(fired_at)) * 86400 END) AS avgSec,
               sum(CASE WHEN ready_at IS NOT NULL AND round((julianday(ready_at) - julianday(fired_at)) * 86400) > ? * 60 THEN 1 ELSE 0 END) AS late
        FROM kot WHERE station_id = ? AND business_date = ? AND kind = 'new'`
-  ).get(amberMin, stationId, day);
+  ).get(amberMin, stationId, day2);
   return { served: r.served ?? 0, bumped: r.bumped ?? 0, avgReadySec: r.avgSec === null ? null : Math.round(r.avgSec), late: r.late ?? 0 };
 }
 
@@ -88331,6 +90851,44 @@ function getPrinters(db, liveStatus, now = /* @__PURE__ */ new Date(), liveError
       })()
     };
   });
+}
+
+// src/queries/print-jobs.ts
+var FAILED_WINDOW_MS = 30 * 6e4;
+function getFailedPrintJobs(db, now) {
+  const since = new Date(now.getTime() - FAILED_WINDOW_MS).toISOString();
+  const rows = db.prepare(
+    `SELECT j.id, j.printer_id, p.name AS printer_name, j.doc_kind, j.ref_id, j.last_error, j.created_at, j.done_at,
+              k.kot_no, t.label AS table_label, oo.number AS online_number,
+              (SELECT bd.bill_no_text FROM bill_document bd WHERE bd.bill_id = j.ref_id ORDER BY bd.revision DESC LIMIT 1) AS bill_no
+         FROM print_job j
+         JOIN printer p ON p.id = j.printer_id
+         LEFT JOIN kot k ON j.doc_kind = 'kot' AND k.id = j.ref_id
+         LEFT JOIN "order" o ON o.id = k.order_id
+         LEFT JOIN dining_table t ON t.id = o.table_id
+         LEFT JOIN online_order oo ON oo.local_order_id = o.id
+        WHERE j.state = 'failed' AND j.created_at >= ?
+          AND NOT EXISTS (SELECT 1 FROM audit_event a WHERE a.entity = 'print_job' AND a.entity_id = j.id AND a.action IN ('print.retry', 'print.reroute'))
+        ORDER BY j.created_at, j.id`
+  ).all(since);
+  return rows.map((r) => ({
+    id: r.id,
+    printerId: r.printer_id,
+    printerName: r.printer_name,
+    docKind: r.doc_kind,
+    label: label(r),
+    error: r.last_error,
+    createdAt: r.created_at,
+    failedAt: r.done_at
+  }));
+}
+function label(r) {
+  if (r.doc_kind === "kot") {
+    const where = r.table_label ? `Table ${r.table_label}` : r.online_number;
+    return `KOT ${String(r.kot_no ?? 0).padStart(4, "0")}${where ? ` \xB7 ${where}` : ""}`;
+  }
+  if (r.doc_kind === "bill") return r.bill_no ? `Bill ${r.bill_no}` : "Bill";
+  return { zreport: "Day-end report", drawer: "Cash drawer", test: "Test page" }[r.doc_kind];
 }
 
 // src/routes/queries.ts
@@ -88394,6 +90952,10 @@ function queryRoutes(app, deps) {
     void reply.header("cache-control", "no-store").send({ printers: getPrinters(deps.db, deps.printerStatus, deps.now(), deps.printerError) });
     return reply;
   });
+  app.get("/v1/print-jobs/failed", (_req, reply) => {
+    void reply.header("cache-control", "no-store").send({ jobs: getFailedPrintJobs(deps.db, deps.now()) });
+    return reply;
+  });
   app.get("/v1/menu/images/:name", (req, reply) => {
     if (!MENU_PHOTO_NAME.test(req.params.name)) throw new PosError("NOT_FOUND", "No such photo.");
     const img = deps.db.prepare("SELECT content_type, bytes FROM menu_image WHERE name = ?").get(req.params.name);
@@ -88418,6 +90980,9 @@ var group = (rows, key) => {
   return m;
 };
 function getAdminCatalog(db) {
+  const catTimes = timesByRef(db, "category");
+  const itemTimes2 = timesByRef(db, "item");
+  const combos = combosByItem(db);
   const links = group(db.prepare("SELECT station_id, printer_id FROM station_printer ORDER BY printer_id").all(), (r) => r.station_id);
   const addons = group(
     db.prepare("SELECT id, group_id, name, price_paise FROM addon ORDER BY rowid").all(),
@@ -88440,12 +91005,16 @@ function getAdminCatalog(db) {
       host: p.host,
       port: p.port ?? 9100,
       windowsName: p.windows_name,
+      device: p.device,
       widthMm: p.width_mm === 58 ? 58 : 80,
       bitmapText: p.bitmap_text === 1,
       copies: p.copies,
       cutter: p.cutter === 1,
       backupPrinterId: p.backup_printer_id,
-      role: p.role
+      role: p.role,
+      profile: p.profile,
+      active: p.active === 1,
+      drawer: p.drawer === 1
     })),
     stations: db.prepare("SELECT id, name, has_kds FROM station ORDER BY name COLLATE NOCASE").all().map((s) => ({
       id: s.id,
@@ -88454,7 +91023,7 @@ function getAdminCatalog(db) {
       printerIds: (links.get(s.id) ?? []).map((l) => l.printer_id)
     })),
     categories: db.prepare("SELECT * FROM category ORDER BY sort, name COLLATE NOCASE").all().map(
-      (c) => ({ id: c.id, name: c.name, parentId: c.parent_id, stationId: c.station_id, sort: c.sort ?? 0 })
+      (c) => ({ id: c.id, name: c.name, parentId: c.parent_id, stationId: c.station_id, sort: c.sort ?? 0, times: catTimes.get(c.id) ?? null })
     ),
     addonGroups: db.prepare("SELECT * FROM addon_group ORDER BY name COLLATE NOCASE").all().map(
       (g) => ({
@@ -88476,6 +91045,8 @@ function getAdminCatalog(db) {
       hsnSac: i.hsn_sac,
       stationId: i.station_id,
       available: i.available === 1,
+      times: itemTimes2.get(i.id) ?? null,
+      combo: combos.get(i.id) ?? null,
       active: i.active === 1,
       sort: i.sort ?? 0,
       variants: (variants.get(i.id) ?? []).map((v) => ({ id: v.id, name: v.name, pricePaise: v.price_paise, sort: v.sort ?? 0 })),
@@ -88497,6 +91068,15 @@ function sessionRoutes(app, deps) {
     return reply.headers(noStore).send(login(db, body2.data.userId, body2.data.pin, now(), req.deviceId ?? void 0));
   });
   app.get("/v1/session", (req, reply) => reply.headers(noStore).send(resolveSession(db, sessionToken(req), now())));
+  app.post("/v1/session/lock", (req, reply) => {
+    lockSession(db, sessionToken(req), now());
+    return reply.status(204).send();
+  });
+  app.post("/v1/session/unlock", (req, reply) => {
+    const body2 = unlockSchema.safeParse(req.body);
+    if (!body2.success) throw new PosError("VALIDATION", "Type your PIN (4 to 6 digits).");
+    return reply.headers(noStore).send(unlockSession(db, sessionToken(req), body2.data.pin, now()));
+  });
   app.delete("/v1/session", (req, reply) => {
     logout(db, sessionToken(req), now());
     return reply.status(204).send();
@@ -88697,10 +91277,56 @@ function stockRoutes(app, deps) {
   });
 }
 
+// src/queries/coupons.ts
+var couponToday = (db, now, timeZone) => currentBusinessDate(db) ?? localDate(now, timeZone);
+function listCoupons(db, today) {
+  return db.prepare("SELECT * FROM coupon ORDER BY active DESC, code").all().map((c) => couponView(db, c, today));
+}
+function findCoupon(db, code, today) {
+  const c = couponByCode(db, code);
+  return c ? couponView(db, c, today) : null;
+}
+
+// src/routes/coupons.ts
+function couponRoutes(app, deps) {
+  const { db, now, timeZone } = deps;
+  const noStore = { "cache-control": "no-store" };
+  app.get("/v1/coupons", (req, reply) => {
+    requireRight(db, req, "admin", now());
+    return reply.headers(noStore).send({ coupons: listCoupons(db, couponToday(db, now(), timeZone)) });
+  });
+  app.get("/v1/coupons/:code", (req, reply) => {
+    requireRight(db, req, "bill.print", now());
+    const code = couponCodeSchema.safeParse(req.params.code);
+    if (!code.success) throw new PosError("VALIDATION", "A coupon code is 3 to 20 letters, numbers or dashes.");
+    const coupon = findCoupon(db, code.data, couponToday(db, now(), timeZone));
+    if (!coupon) throw new PosError("NOT_FOUND", "No coupon with this code. Check the spelling.", { code: code.data });
+    return reply.headers(noStore).send({ coupon, today: couponToday(db, now(), timeZone) });
+  });
+}
+
 // src/routes/cashier.ts
 var dateQuery = external_exports.object({ date: external_exports.iso.date().optional() }).strict();
 function cashierRoutes(app, deps) {
-  const { db, now } = deps;
+  const { db, now, timeZone } = deps;
+  app.get("/v1/day", (req, reply) => {
+    resolveSession(db, sessionToken(req), now());
+    return reply.header("cache-control", "no-store").send(dayStatus(db));
+  });
+  app.get("/v1/day-end/preview", (req, reply) => {
+    requireRight(db, req, "dayend", now());
+    const q = external_exports.object({ cashCountedPaise: external_exports.coerce.number().int().min(0).max(1e9) }).strict().safeParse(req.query);
+    if (!q.success) throw new PosError("VALIDATION", "cashCountedPaise must be paise (0 or more).");
+    return reply.header("cache-control", "no-store").send({ text: zReportPreview(db, q.data.cashCountedPaise, timeZone, now()) });
+  });
+  app.get("/v1/day-end/report", (req, reply) => {
+    requireRight(db, req, "dayend", now());
+    const q = dateQuery.safeParse(req.query);
+    if (!q.success || !q.data.date) throw new PosError("VALIDATION", "date must be YYYY-MM-DD.");
+    const text3 = closedZReportText(db, q.data.date);
+    if (text3 === null) throw new PosError("NOT_FOUND", `The day ${q.data.date} is not closed.`);
+    return reply.header("cache-control", "no-store").send({ text: text3 });
+  });
   const dateOf = (query) => {
     const q = dateQuery.safeParse(query);
     if (!q.success) throw new PosError("VALIDATION", "date must be YYYY-MM-DD.");
@@ -88710,7 +91336,7 @@ function cashierRoutes(app, deps) {
     requireRight(db, req, "bill.settle", now());
     const date5 = dateOf(req.query);
     const rows = db.prepare(
-      `SELECT b.id, b.order_id, o.version, o.state AS order_state, COALESCE(t.label, 'Takeaway') AS tbl, b.split_of, b.total_paise, b.state, b.printed_at,
+      `SELECT b.id, b.order_id, o.version, o.state AS order_state, COALESCE(t.label, CASE o.type WHEN 'delivery' THEN 'Delivery' ELSE 'Takeaway' END || COALESCE(' #' || o.ticket_no, '')) AS tbl, b.split_of, b.total_paise, b.state, b.printed_at,
                 (SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1) AS bill_no_text,
                 (SELECT count(*) FROM bill x WHERE x.order_id = b.order_id AND x.state <> 'superseded' AND (x.fy < b.fy OR (x.fy = b.fy AND x.bill_no <= b.bill_no))) AS part_no
          FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN dining_table t ON t.id = o.table_id
@@ -88780,26 +91406,26 @@ function deviceRoutes(app, deps) {
 
 // src/reports/catalog.ts
 var n = (v) => Number(v ?? 0);
-var all = (c, sql, ...args) => c.db.prepare(sql).all(...args);
+var all = (c, sql, ...args2) => c.db.prepare(sql).all(...args2);
 var IN_RANGE = "o.business_date BETWEEN @from AND @to";
 var params = (c) => ({ from: c.from, to: c.to });
 var BILL_NO = `(SELECT d.bill_no_text FROM bill_document d WHERE d.bill_id = b.id ORDER BY d.revision DESC LIMIT 1)`;
-var TABLE = `COALESCE((SELECT t.label FROM dining_table t WHERE t.id = o.table_id), 'Takeaway')`;
+var TABLE = `COALESCE((SELECT t.label FROM dining_table t WHERE t.id = o.table_id), CASE o.type WHEN 'delivery' THEN 'Delivery' ELSE 'Takeaway' END || COALESCE(' #' || o.ticket_no, ''))`;
 var rate = (bp) => `${Math.trunc(bp / 100)}${bp % 100 ? `.${String(bp % 100).padStart(2, "0").replace(/0$/, "")}` : ""}%`;
-var avg = (total, count) => count > 0 ? roundHalfUp(total, count) : 0;
+var avg2 = (total, count) => count > 0 ? roundHalfUp(total, count) : 0;
 var local = (c, iso) => {
   if (!iso) return "";
   const s = isoInZone(new Date(iso), c.timeZone);
   return `${s.slice(8, 10)}-${s.slice(5, 7)}-${s.slice(2, 4)} ${s.slice(11, 16)}`;
 };
-function totalsOf(columns, rows, label = "Total") {
+function totalsOf(columns, rows, label2 = "Total") {
   const t = {};
   columns.forEach((col2, i) => {
-    t[col2.key] = i === 0 ? label : col2.type === "text" ? null : rows.reduce((s, r) => s + n(r[col2.key]), 0);
+    t[col2.key] = i === 0 ? label2 : col2.type === "text" ? null : rows.reduce((s, r) => s + n(r[col2.key]), 0);
   });
   return t;
 }
-var col = (key, label, type = "text") => ({ key, label, type });
+var col = (key, label2, type = "text") => ({ key, label: label2, type });
 var daily = {
   key: "daily",
   title: "Daily sales",
@@ -88845,8 +91471,8 @@ var daily = {
       summary: [
         { label: "Net sales", value: n(totals.net), type: "money" },
         { label: "Bills", value: n(totals.bills), type: "int" },
-        { label: "Average bill", value: avg(n(totals.net), n(totals.bills)), type: "money" },
-        { label: "Per cover", value: avg(n(totals.net), n(totals.covers)), type: "money" }
+        { label: "Average bill", value: avg2(n(totals.net), n(totals.bills)), type: "money" },
+        { label: "Per cover", value: avg2(n(totals.net), n(totals.covers)), type: "money" }
       ]
     };
   }
@@ -88854,7 +91480,7 @@ var daily = {
 var ITEM_LINES = `SELECT oi.item_id, oi.name_snapshot AS name, COALESCE(c.name, 'Other') AS category, oi.qty,
          oi.qty * oi.unit_price_paise + COALESCE((SELECT sum(a.qty * a.price_paise) FROM order_item_addon a WHERE a.order_item_id = oi.id), 0) AS amount
        FROM order_item oi JOIN "order" o ON o.id = oi.order_id LEFT JOIN menu_item mi ON mi.id = oi.item_id LEFT JOIN category c ON c.id = mi.category_id
-       WHERE ${IN_RANGE} AND o.state = 'settled' AND oi.status = 'fired'`;
+       WHERE ${IN_RANGE} AND o.state = 'settled' AND oi.status = 'fired' AND oi.id NOT IN (SELECT order_item_id FROM order_item_combo)`;
 var items = {
   key: "items",
   title: "Item-wise sales",
@@ -88892,10 +91518,10 @@ var areas = {
        FROM bill b JOIN "order" o ON o.id = b.order_id LEFT JOIN dining_table t ON t.id = o.table_id LEFT JOIN area a ON a.id = t.area_id
        WHERE ${IN_RANGE} AND b.state = 'settled' GROUP BY a.id ORDER BY net DESC`,
       params(c)
-    ).map((r) => ({ ...r, perCover: avg(n(r.net), n(r.covers)) }));
+    ).map((r) => ({ ...r, perCover: avg2(n(r.net), n(r.covers)) }));
     const columns = [col("area", "Area"), col("bills", "Bills", "int"), col("covers", "Covers", "int"), col("net", "Net sales", "money"), col("perCover", "Per cover", "money")];
     const totals = totalsOf(columns, rows);
-    totals.perCover = avg(n(totals.net), n(totals.covers));
+    totals.perCover = avg2(n(totals.net), n(totals.covers));
     return { columns, rows, totals, summary: [] };
   }
 };
@@ -88960,7 +91586,7 @@ var gst = {
     };
   }
 };
-var MODE = { cash: "Cash", card: "Card", upi: "UPI", due: "Due (pay later)", complimentary: "Complimentary", other: "Other", online: "Online (website / app)" };
+var MODE3 = { cash: "Cash", card: "Card", upi: "UPI", due: "Due (pay later)", complimentary: "Complimentary", other: "Other", online: "Online (website / app)" };
 var payments = {
   key: "payments",
   title: "Payment modes",
@@ -88972,7 +91598,7 @@ var payments = {
       `SELECT p.mode, count(*) AS payments, sum(p.amount_paise) AS amount FROM payment p JOIN bill b ON b.id = p.bill_id JOIN "order" o ON o.id = b.order_id
        WHERE ${IN_RANGE} AND b.state = 'settled' GROUP BY p.mode ORDER BY amount DESC`,
       params(c)
-    ).map((r) => ({ ...r, mode: MODE[String(r.mode)] ?? String(r.mode) }));
+    ).map((r) => ({ ...r, mode: MODE3[String(r.mode)] ?? String(r.mode) }));
     const columns = [col("mode", "Mode"), col("payments", "Payments", "int"), col("amount", "Amount", "money")];
     return { columns, rows, totals: totalsOf(columns, rows), summary: [] };
   }
@@ -89153,7 +91779,7 @@ var captains = {
       `SELECT COALESCE(u.name, 'No captain') AS captain, count(*) AS orders, coalesce(sum(o.covers), 0) AS covers,
               sum((SELECT coalesce(sum(b.total_paise), 0) FROM bill b WHERE b.order_id = o.id AND b.state = 'settled')) AS net,
               sum((SELECT count(*) FROM bill b WHERE b.order_id = o.id AND b.state = 'settled')) AS bills,
-              sum((SELECT coalesce(sum(oi.qty), 0) FROM order_item oi WHERE oi.order_id = o.id AND oi.status = 'fired')) AS dishes,
+              sum((SELECT coalesce(sum(oi.qty), 0) FROM order_item oi WHERE oi.order_id = o.id AND oi.status = 'fired' AND oi.id NOT IN (SELECT parent_id FROM order_item_combo))) AS dishes,
               CAST(round(avg((julianday(o.closed_at) - julianday(o.opened_at)) * 1440)) AS INTEGER) AS minutes,
               sum((SELECT count(*) FROM kot k WHERE k.order_id = o.id AND k.kind IN ('modify', 'cancel'))) AS changes
        FROM "order" o LEFT JOIN app_user u ON u.id = o.captain_id
@@ -89162,8 +91788,8 @@ var captains = {
       params(c)
     ).map(({ bills, ...r }) => ({
       ...r,
-      perCover: avg(n(r.net), n(r.covers)),
-      avgBill: avg(n(r.net), n(bills)),
+      perCover: avg2(n(r.net), n(r.covers)),
+      avgBill: avg2(n(r.net), n(bills)),
       bills: n(bills),
       minutes: r.minutes === null ? "" : `${n(r.minutes)} min`
     }));
@@ -89179,8 +91805,8 @@ var captains = {
       col("changes", "Changes after KOT", "int")
     ];
     const totals = totalsOf(columns, rows);
-    totals.perCover = avg(n(totals.net), n(totals.covers));
-    totals.avgBill = avg(n(totals.net), rows.reduce((s, r) => s + n(r.bills), 0));
+    totals.perCover = avg2(n(totals.net), n(totals.covers));
+    totals.avgBill = avg2(n(totals.net), rows.reduce((s, r) => s + n(r.bills), 0));
     const named = rows.filter((r) => r.captain !== "No captain");
     const top = named[0];
     return {
@@ -89466,6 +92092,17 @@ function reportRoutes(app, deps) {
     requireRight(db, req, "reports.view", now());
     return reply.headers(noStore).send({ reports: REPORTS, businessDate: currentBusinessDate(db) });
   });
+  app.get("/v1/reports/dsr", (req, reply) => {
+    requireRight(db, req, "reports.view", now());
+    const q = rangeQuery.safeParse(req.query);
+    if (!q.success) throw new PosError("VALIDATION", "Use from and to (YYYY-MM-DD).");
+    const today = currentBusinessDate(db) ?? "";
+    const from = q.data.from ?? today;
+    const to = q.data.to ?? from;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) throw new PosError("VALIDATION", "Use from and to (YYYY-MM-DD), from not after to.");
+    const z2 = salesReportFor(db, from, to, timeZone, now());
+    return reply.headers(noStore).send({ from, to, report: z2, text: renderZReport(z2, { paper: 80 }).preview });
+  });
   app.get("/v1/reports/:key", (req, reply) => {
     requireRight(db, req, "reports.view", now());
     const q = rangeQuery.safeParse(req.query);
@@ -89496,8 +92133,8 @@ function reportRoutes(app, deps) {
 }
 
 // src/routes/web-apps.ts
-import { existsSync as existsSync2, readFileSync as readFileSync5, statSync as statSync3 } from "node:fs";
-import path8 from "node:path";
+import { existsSync as existsSync3, readFileSync as readFileSync6, statSync as statSync4 } from "node:fs";
+import path9 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 var TYPES3 = {
   ".html": "text/html; charset=utf-8",
@@ -89512,30 +92149,30 @@ var TYPES3 = {
   ".map": "application/json; charset=utf-8"
 };
 var CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; font-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'";
-function defaultWebDir(name4) {
-  const here = path8.dirname(fileURLToPath2(import.meta.url));
-  if (IS_BUNDLED) return path8.join(here, "web", name4);
-  return name4 === "pos" ? path8.resolve(here, "..", "..", "..", "desktop", "dist-renderer") : path8.resolve(here, "..", "..", "..", name4, "dist");
+function defaultWebDir(name5) {
+  const here = path9.dirname(fileURLToPath2(import.meta.url));
+  if (IS_BUNDLED) return path9.join(here, "web", name5);
+  return name5 === "pos" ? path9.resolve(here, "..", "..", "..", "desktop", "dist-renderer") : path9.resolve(here, "..", "..", "..", name5, "dist");
 }
 var isWebAppPath = (url2) => ["captain", "kds", "pos"].some((n2) => url2 === `/${n2}` || url2.startsWith(`/${n2}/`));
-function webAppRoutes(app, name4, dir) {
-  const prefix = `/${name4}`;
-  const send = (reply, file2, cache) => reply.header("content-type", TYPES3[path8.extname(file2).toLowerCase()] ?? "application/octet-stream").header("cache-control", cache).header("content-security-policy", CSP).header("x-content-type-options", "nosniff").header("referrer-policy", "no-referrer").send(readFileSync5(file2));
+function webAppRoutes(app, name5, dir) {
+  const prefix = `/${name5}`;
+  const send = (reply, file2, cache) => reply.header("content-type", TYPES3[path9.extname(file2).toLowerCase()] ?? "application/octet-stream").header("cache-control", cache).header("content-security-policy", CSP).header("x-content-type-options", "nosniff").header("referrer-policy", "no-referrer").send(readFileSync6(file2));
   app.get(prefix, (_req, reply) => reply.redirect(`${prefix}/`));
   app.get(`${prefix}/*`, (req, reply) => {
-    const index = path8.join(dir, "index.html");
-    if (!existsSync2(index)) {
-      return reply.status(404).type("text/plain; charset=utf-8").send(`The ${name4} app is not built on this server (npm run build -w @dinepos/${name4 === "pos" ? "desktop" : name4}).`);
+    const index = path9.join(dir, "index.html");
+    if (!existsSync3(index)) {
+      return reply.status(404).type("text/plain; charset=utf-8").send(`The ${name5} app is not built on this server (npm run build -w @dinepos/${name5 === "pos" ? "desktop" : name5}).`);
     }
     const rel = decodeURIComponent(req.params["*"] || "index.html");
-    if (name4 === "pos" && rel.startsWith("server.")) return reply.status(404).send();
-    const file2 = path8.resolve(dir, rel);
-    if (file2 !== dir && !file2.startsWith(dir + path8.sep)) return reply.status(404).send();
-    if (existsSync2(file2) && statSync3(file2).isFile()) {
+    if (name5 === "pos" && rel.startsWith("server.")) return reply.status(404).send();
+    const file2 = path9.resolve(dir, rel);
+    if (file2 !== dir && !file2.startsWith(dir + path9.sep)) return reply.status(404).send();
+    if (existsSync3(file2) && statSync4(file2).isFile()) {
       const fresh = rel === "index.html" || rel === "sw.js" || rel.endsWith(".webmanifest");
       return send(reply, file2, fresh ? "no-cache" : rel.startsWith("assets/") ? "public, max-age=31536000, immutable" : "public, max-age=3600");
     }
-    if (path8.extname(rel)) return reply.status(404).send();
+    if (path9.extname(rel)) return reply.status(404).send();
     return send(reply, index, "no-cache");
   });
 }
@@ -89793,6 +92430,8 @@ function buildApp(deps) {
   app.get("/v1/cloud", (_req, reply) => reply.header("cache-control", "no-store").send(cloud.status()));
   const agents = deps.agents ?? new AgentBroker();
   printAgentRoutes(app, { db, agents, now });
+  printerSetupRoutes(app, { db, now, ...deps.printerScan ? { scan: deps.printerScan } : {} });
+  mapRoutes(app, { now, ...deps.maps });
   app.addHook("onClose", async () => {
     await online.stop();
     await sync.stop();
@@ -89803,9 +92442,11 @@ function buildApp(deps) {
   const cloudUrl = deps.cloudUrl ?? process.env.DINEPOS_CLOUD_URL;
   licenceActivationRoutes(app, { db, now, licence: licenceGate, execute, connector: online, ...cloudUrl ? { cloudUrl } : {}, ...deps.onlineFetch ? { fetch: deps.onlineFetch } : {} });
   syncRoutes(app, { db, now, agent: sync });
+  whatsappRoutes(app, { db, now, ...deps.onlineFetch ? { fetch: deps.onlineFetch } : {} });
   sessionRoutes(app, { db, now, timeZone });
   stockRoutes(app, { db, now });
-  cashierRoutes(app, { db, now });
+  couponRoutes(app, { db, now, timeZone });
+  cashierRoutes(app, { db, now, timeZone });
   deviceRoutes(app, { db, now });
   reportRoutes(app, { db, now, timeZone });
   webAppRoutes(app, "captain", deps.captainDir ?? defaultWebDir("captain"));
@@ -89822,11 +92463,11 @@ function errorBody(code, message, details) {
 // src/licence/hardware.ts
 import { execFileSync } from "node:child_process";
 import { createHash as createHash12 } from "node:crypto";
-import { readFileSync as readFileSync6 } from "node:fs";
+import { readFileSync as readFileSync7 } from "node:fs";
 import { hostname as hostname4, platform } from "node:os";
-var run = (file2, args) => {
+var run = (file2, args2) => {
   try {
-    return execFileSync(file2, args, { encoding: "utf8", windowsHide: true, timeout: 5e3, stdio: ["ignore", "pipe", "ignore"] });
+    return execFileSync(file2, args2, { encoding: "utf8", windowsHide: true, timeout: 5e3, stdio: ["ignore", "pipe", "ignore"] });
   } catch {
     return "";
   }
@@ -89838,9 +92479,17 @@ function machineIdentifiers() {
     const serial = /([0-9A-F]{4}-[0-9A-F]{4})/i.exec(run("cmd", ["/c", "vol", drive]))?.[1] ?? "";
     return [guid3, serial];
   }
+  if (platform() === "android") {
+    const id = process.env.DINEPOS_ANDROID_ID ?? "";
+    return [/^[0-9a-f]{8,64}$/i.test(id) ? `android:${id.toLowerCase()}` : hostname4()];
+  }
+  if (platform() === "darwin") {
+    const uuid3 = /"IOPlatformUUID"\s*=\s*"([0-9A-F-]+)"/i.exec(run("ioreg", ["-rd1", "-c", "IOPlatformExpertDevice"]))?.[1] ?? "";
+    return [uuid3 || hostname4()];
+  }
   let machineId = "";
   try {
-    machineId = readFileSync6("/etc/machine-id", "utf8").trim();
+    machineId = readFileSync7("/etc/machine-id", "utf8").trim();
   } catch {
   }
   return [machineId || hostname4()];
@@ -89881,10 +92530,9 @@ function licenceGateFor(env = process.env, bundled = IS_BUNDLED) {
 }
 
 // src/db/connection.ts
-import Database2 from "better-sqlite3";
 var MEMORY = ":memory:";
 function openDatabase(file2) {
-  const db = new Database2(file2);
+  const db = openSqlite(file2);
   try {
     db.pragma("busy_timeout = 5000");
     db.pragma("foreign_keys = ON");
@@ -89914,20 +92562,20 @@ function fail(reason3) {
 }
 
 // src/db/lock.ts
-import { readFileSync as readFileSync7, unlinkSync as unlinkSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { readFileSync as readFileSync8, unlinkSync as unlinkSync2, writeFileSync as writeFileSync3 } from "node:fs";
 import { hostname as hostname5 } from "node:os";
-import path9 from "node:path";
+import path10 from "node:path";
 var LOCK_FILE = "dinepos.lock";
 var heldHere = /* @__PURE__ */ new Set();
 function acquireDataDirLock(dataDir, now = () => /* @__PURE__ */ new Date()) {
-  const file2 = path9.resolve(dataDir, LOCK_FILE);
+  const file2 = path10.resolve(dataDir, LOCK_FILE);
   if (heldHere.has(file2)) {
     throw new StartupError("DATA_DIR_LOCKED", `This process already runs a DinePOS server on ${dataDir}.`);
   }
   const info = { pid: process.pid, host: hostname5(), startedAt: now().toISOString() };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      writeFileSync2(file2, JSON.stringify(info), { flag: "wx" });
+      writeFileSync3(file2, JSON.stringify(info), { flag: "wx" });
       heldHere.add(file2);
       let released = false;
       return {
@@ -89961,7 +92609,7 @@ function acquireDataDirLock(dataDir, now = () => /* @__PURE__ */ new Date()) {
 }
 function readLock(file2) {
   try {
-    const parsed = JSON.parse(readFileSync7(file2, "utf8"));
+    const parsed = JSON.parse(readFileSync8(file2, "utf8"));
     if (typeof parsed.pid === "number" && typeof parsed.host === "string") {
       return { pid: parsed.pid, host: parsed.host, startedAt: String(parsed.startedAt ?? "unknown") };
     }
@@ -90207,7 +92855,8 @@ var PrintQueue = class {
       db.prepare(`UPDATE print_job SET state = 'failed', attempts = attempts + 1, last_error = ?, done_at = ? WHERE id = ?`).run(error62, at.toISOString(), job.id);
       const out = [this.statusEvent(job.printer_id, "offline", error62, at)];
       const backup = printer?.backup_printer_id ? this.printer(printer.backup_printer_id) : void 0;
-      if (printer && backup && !(job.preview_text ?? "").trimStart().startsWith(REROUTE_MARK)) {
+      const backupOn = backup?.active === 1;
+      if (printer && backup && backupOn && !(job.preview_text ?? "").trimStart().startsWith(REROUTE_MARK)) {
         const header2 = new EscPos(paper(backup.width_mm)).init().bold(true).center(`${REROUTE_MARK} ${printer.name} **`).bold(false);
         const copyId = newId();
         db.prepare(
@@ -90246,7 +92895,7 @@ var PrintQueue = class {
   }
 };
 function target(p) {
-  return { id: p.id, name: p.name, transport: p.transport, host: p.host, port: p.port, windowsName: p.windows_name };
+  return { id: p.id, name: p.name, transport: p.transport, host: p.host, port: p.port, windowsName: p.windows_name, device: p.device, profile: p.profile };
 }
 var paper = (mm) => mm === 58 ? 58 : 80;
 function repeat(bytes, n2) {
@@ -90257,12 +92906,12 @@ function repeat(bytes, n2) {
 }
 
 // src/backup/scheduler.ts
-import path10 from "node:path";
+import path11 from "node:path";
 var BACKUP_INTERVAL_MS = 15 * 6e4;
 var BackupScheduler = class {
   constructor(opts) {
     this.opts = opts;
-    this.dir = path10.join(opts.dataDir, "backups");
+    this.dir = path11.join(opts.dataDir, "backups");
   }
   opts;
   dir;
@@ -90374,11 +93023,11 @@ async function startDiscoveryResponder(info, opts) {
 // src/server.ts
 async function startServer(config2, opts = {}) {
   const now = opts.now ?? (() => /* @__PURE__ */ new Date());
-  for (const sub of ["", "backups", "logs", "prints"]) mkdirSync3(path11.join(config2.dataDir, sub), { recursive: true });
+  for (const sub of ["", "backups", "logs", "prints"]) mkdirSync4(path12.join(config2.dataDir, sub), { recursive: true });
   const lock = acquireDataDirLock(config2.dataDir, now);
   let db;
   try {
-    const dbPath = path11.join(config2.dataDir, config2.dbFile);
+    const dbPath = path12.join(config2.dataDir, config2.dbFile);
     const restored = applyPendingRestore(config2.dataDir, config2.dbFile, now());
     db = openDatabase(dbPath);
     const migrations = migrate(db, void 0, now);
@@ -90386,7 +93035,7 @@ async function startServer(config2, opts = {}) {
     const licence = opts.licence ?? licenceGateFor();
     const openedForLicence = db;
     const businessDate = ensureBusinessDay(db, config2.timeZone, now, () => licence.status(openedForLicence, now()).canOpenDay);
-    const logFile = config2.logToFile ? path11.join(config2.dataDir, "logs", `server-${localDate(now(), config2.timeZone)}.log`) : null;
+    const logFile = config2.logToFile ? path12.join(config2.dataDir, "logs", `server-${localDate(now(), config2.timeZone)}.log`) : null;
     const logger = opts.logger ?? {
       level: config2.logLevel,
       redact: LOG_REDACT,
@@ -90403,9 +93052,14 @@ async function startServer(config2, opts = {}) {
       now,
       backoffMs: opts.printBackoffMs,
       transports: opts.transports ?? {
-        fake: new FakeTransport(path11.join(config2.dataDir, "prints")),
+        fake: new FakeTransport(path12.join(config2.dataDir, "prints")),
         tcp: new TcpTransport(),
-        usb: new WindowsSpoolerTransport()
+        usb: new WindowsSpoolerTransport(),
+        // DinePOS for Android: USB and Bluetooth printers through the app (DINEPOS_ANDROID_BRIDGE)
+        usbdirect: bridgeConfig() ? new AndroidTransport() : new UsbDirectTransport(),
+        // quickPOS: a USB printer with no Windows driver
+        serial: bridgeConfig() ? new AndroidTransport() : new SerialTransport()
+        // a Bluetooth or COM port printer
       },
       log: (level, msg, data) => logSink.log?.(level, msg, data)
     });
@@ -90421,7 +93075,7 @@ async function startServer(config2, opts = {}) {
     });
     const addons = loadAddons({
       db,
-      dir: opts.addonsDir ?? process.env.DINEPOS_ADDONS_DIR ?? path11.join(config2.dataDir, "addons"),
+      dir: opts.addonsDir ?? process.env.DINEPOS_ADDONS_DIR ?? path12.join(config2.dataDir, "addons"),
       dataDir: config2.dataDir,
       posVersion: SERVER_VERSION,
       timeZone: config2.timeZone,
@@ -90445,6 +93099,7 @@ async function startServer(config2, opts = {}) {
       trustLoopback: config2.trustLoopback ?? true,
       ...config2.hostKey ? { hostKey: config2.hostKey } : {},
       backups: { scheduler: backups, dataDir: config2.dataDir, requestRestart: opts.requestRestart ?? (() => void 0) },
+      maps: { dir: path12.join(config2.dataDir, "tiles") },
       licence
     });
     logSink.log = (level, msg, data) => app.log[level](data ?? {}, msg);
@@ -90513,7 +93168,7 @@ async function main() {
   process.title = "DinePOS Server";
   const config2 = loadConfig();
   const discovery = process.env.DINEPOS_DISCOVERY === "0" ? {} : { discoveryPort: config2.port };
-  const backupDir = path12.join(config2.dataDir, "backups");
+  const backupDir = path13.join(config2.dataDir, "backups");
   const arg = process.argv.indexOf("--restore");
   if (process.argv.includes("--list-backups")) {
     const list = listBackups(backupDir);
@@ -90577,6 +93232,10 @@ async function main() {
     );
   };
   for (const signal of ["SIGINT", "SIGTERM", "SIGBREAK", "SIGHUP"]) process.on(signal, () => stop(signal));
+  if (process.env.DINEPOS_STOP_WITH_STDIN === "1") {
+    process.stdin.on("end", () => stop("app gone"));
+    process.stdin.resume();
+  }
 }
 async function holdWindowOpen() {
   if (!IS_BUNDLED || !process.stdin.isTTY) return;

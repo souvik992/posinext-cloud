@@ -87,7 +87,7 @@ export interface HubOptions {
 export interface DeviceRef { deviceId: string; storeId: string; slug: string }
 
 export interface StoreRow { id: string; slug: string; name: string; menu_json: string | null; menu_version: number; accepting: number; accepting_reason: string | null; order_counter: number; last_seen_at: number | null; created_at: number; paused_reason: string | null;
-  website_json: string | null; site_draft_json: string | null; site_published_at: number | null; site_draft_at: number | null; site_password_hash: string | null; pos_type: string | null }
+  website_json: string | null; site_draft_json: string | null; site_published_at: number | null; site_draft_at: number | null; site_password_hash: string | null; pos_type: string | null; deleted_at: number | null }
 interface OrderRow { id: string; store_id: string; number: string; state: OrderState; data_json: string; access_hash: string; accept_by: number | null }
 
 const isProduct = (v: unknown): v is ProductCode => typeof v === 'string' && Object.hasOwn(PRODUCTS, v);
@@ -390,10 +390,16 @@ export class Hub {
   }
 
   mailSetup() {
-    if (this.baseMailer.kind !== 'log') return { source: 'server' as const, configured: true, kind: this.baseMailer.kind };
+    if (this.baseMailer.kind !== 'log') return { source: 'server' as const, configured: true, kind: this.baseMailer.kind, ...(this.baseMailer.info ?? {}) };
     const c = this.savedMail();
     return c ? { source: 'admin' as const, configured: true, host: c.host, port: c.port, security: c.security, user: c.user, from: c.from, fromName: c.fromName ?? '', passwordEnding: c.pass.slice(-4) }
       : { source: 'none' as const, configured: false };
+  }
+
+  /** The admin page's SMTP login (host, user, password): the support mailbox reads the same mailbox with it (src/support.ts). */
+  mailLogin(): { host: string; user: string; pass: string } | null {
+    const c = this.savedMail();
+    return c ? { host: c.host, user: c.user, pass: c.pass } : null;
   }
 
   private mailOnServer() {
@@ -521,6 +527,60 @@ export class Hub {
     });
   }
 
+  /**
+   * Deletes a store (admin). Everything the hub keeps for it goes: devices and pairing codes (its POS is disconnected),
+   * orders and their events, menu photos, sales and stock sent up, website sign-ins, UrbanPiper details, its brand and
+   * account links, its cloud-hosted outlet row (the caller stops that server and removes its folder first). Licence keys
+   * are append-only, so a store that has any stays as an empty, hidden tombstone ("Deleted store", slug freed) for them
+   * to point at; one without keys is removed outright. revokeKeys: its keys still in use stop working too.
+   */
+  deleteStore(slug: string, o: { revokeKeys?: boolean } = {}) {
+    const s = this.store({ slug });
+    const tables = many<{ name: string }>(this.db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN ('store','licence_grant','trial_claim') AND name NOT LIKE 'sqlite_%'")
+      .map((t) => t.name).filter((t) => many<{ name: string }>(this.db, `PRAGMA table_info(${t})`).some((c) => c.name === 'store_id'));
+    const result = tx(this.db, () => {
+      let revokedKeys = 0;
+      if (o.revokeKeys) {
+        for (const g of many<{ id: string }>(this.db, 'SELECT id FROM licence_grant WHERE store_id = ? AND revoked_at IS NULL', s.id)) { this.licences.revoke(g.id, 'Store deleted'); revokedKeys++; }
+      }
+      const orders = one<{ n: number }>(this.db, 'SELECT COUNT(*) AS n FROM orders WHERE store_id = ?', s.id)!.n;
+      const devices = one<{ n: number }>(this.db, 'SELECT COUNT(*) AS n FROM device WHERE store_id = ? AND revoked_at IS NULL', s.id)!.n;
+      for (const t of tables) exec(this.db, `DELETE FROM ${t} WHERE store_id = ?`, s.id);
+      exec(this.db, 'UPDATE brand SET main_store_id = NULL WHERE main_store_id = ?', s.id);
+      const keys = one<{ n: number }>(this.db, 'SELECT COUNT(*) AS n FROM licence_grant WHERE store_id = ?', s.id)!.n;
+      if (keys > 0) {
+        exec(this.db, `UPDATE store SET slug = ?, name = 'Deleted store', menu_json = NULL, accepting = 0, accepting_reason = NULL, paused_reason = NULL,
+          website_json = NULL, site_draft_json = NULL, site_published_at = NULL, site_draft_at = NULL, site_password_hash = NULL, deleted_at = ? WHERE id = ?`,
+          `~deleted-${s.id}`, this.now(), s.id);
+      } else exec(this.db, 'DELETE FROM store WHERE id = ?', s.id);
+      return { deleted: true, slug: s.slug, name: s.name, orders, devices, keptAsTombstone: keys > 0, revokedKeys };
+    });
+    this.bus.emit('status', s.id);
+    this.opts.log?.info('store deleted by the admin', { store: s.id, slug: s.slug, ...result });
+    return result;
+  }
+
+  /** One customer account for the admin page: its people and its outlets, each with the licence keys signed for it. */
+  adminAccount(accountId: string) {
+    const a = one<{ id: string; name: string; phone: string; gstin: string | null; status: string; created_at: number; products_json: string; phone_verified_at: number | null }>(this.db,
+      "SELECT id, name, phone, gstin, status, created_at, products_json, phone_verified_at FROM account WHERE id = ? AND status != 'deleted'", accountId);
+    if (!a) throw new HubError('NOT_FOUND', 'No such account.', 404);
+    // passwords are scrypt hashes: never sent (nor could they be shown); the admin can set a new one instead
+    const people = many<{ id: string; name: string; email: string; role: string; verified_at: number | null; created_at: number; last_used_at: number | null; sessions: number }>(this.db,
+      `SELECT u.id, u.name, u.email, u.role, u.verified_at, u.created_at,
+         (SELECT MAX(s.last_used_at) FROM account_session s WHERE s.user_id = u.id) AS last_used_at,
+         (SELECT COUNT(*) FROM account_session s WHERE s.user_id = u.id AND s.expires_at >= ?) AS sessions
+       FROM account_user u WHERE u.account_id = ? ORDER BY u.created_at`, this.now(), a.id)
+      .map((u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, verified: u.verified_at !== null, verifiedAt: u.verified_at, createdAt: u.created_at, lastSignInAt: u.last_used_at, devicesSignedIn: u.sessions }));
+    const keys = one<{ total: number; active: number }>(this.db, `SELECT COUNT(*) AS total, COALESCE(SUM(revoked_at IS NULL AND expires_at > ?), 0) AS active FROM licence_grant WHERE account_id = ? AND kind != 'demo'`, this.now(), a.id)!;
+    const stores = many<StoreRow>(this.db, 'SELECT s.* FROM account_store x JOIN store s ON s.id = x.store_id WHERE x.account_id = ? AND s.deleted_at IS NULL ORDER BY s.name', a.id)
+      .map((s) => ({ slug: s.slug, name: s.name, posType: s.pos_type, createdAt: s.created_at, lastSeenAt: s.last_seen_at, connected: this.connected(s.id), grants: this.licences.forStore(s.id).map(({ key: _key, ...g }) => g) }));
+    return {
+      account: { id: a.id, name: a.name, phone: a.phone, phoneVerifiedAt: a.phone_verified_at, gstin: a.gstin, status: a.status, createdAt: a.created_at, products: JSON.parse(a.products_json) as ProductCode[], keys: { total: keys.total, active: keys.active } },
+      people, stores, signingReady: this.licences.ready,
+    };
+  }
+
   /** Stops (or restarts) a store's online orders from the hub, whatever its POS says. */
   pauseStore(slug: string, paused: boolean, reason?: unknown) {
     const s = this.store({ slug });
@@ -625,7 +685,9 @@ export class Hub {
   }
 
   adminOverview() {
-    const stores = many<StoreRow>(this.db, 'SELECT * FROM store ORDER BY slug').map((s) => this.storeSummary(s));
+    const stores = many<StoreRow & { account_id: string | null; account_name: string | null }>(this.db, `SELECT s.*, a.id AS account_id, a.name AS account_name FROM store s
+      LEFT JOIN account_store x ON x.store_id = s.id LEFT JOIN account a ON a.id = x.account_id WHERE s.deleted_at IS NULL ORDER BY s.slug`)
+      .map((s) => ({ ...this.storeSummary(s), account: s.account_id ? { id: s.account_id, name: s.account_name } : null }));
     return {
       hub: { devOtp: this.devOtpOn(), devOtpEnv: Boolean(this.opts.devOtp), onlinePayments: Boolean(this.opts.onlinePayments), smsProvider: Boolean(this.codeSender()), whatsapp: this.whatsapp.forPos(), whatsappCodes: this.whatsapp.codesOn(), mailProvider: this.mailSender().kind !== 'log', routingOverridden: Boolean(this.opts.roadKm), now: this.now() },
       settings: this.settings(), stores,
@@ -714,13 +776,18 @@ export class Hub {
 
   store(by: { id?: string; slug?: string }): StoreRow {
     const s = by.id ? one<StoreRow>(this.db, 'SELECT * FROM store WHERE id = ?', by.id) : one<StoreRow>(this.db, 'SELECT * FROM store WHERE slug = ?', by.slug ?? '');
-    if (!s) throw new HubError('NOT_FOUND', 'No such store.', 404);
+    if (!s || s.deleted_at !== null) throw new HubError('NOT_FOUND', 'No such store.', 404);
     return s;
   }
   menu(s: StoreRow): PublishedMenu | null { return s.menu_json ? JSON.parse(s.menu_json) as PublishedMenu : null; }
-  /** The menu as one channel sells it (menu sync): items listed for that channel only. */
-  forChannel(m: PublishedMenu, channel: 'app' | 'website' | 'swiggy' | 'zomato'): PublishedMenu {
-    return { ...m, items: m.items.filter((i) => !i.channels || i.channels.includes(channel)).map((i) => ({ ...i, price: i.prices?.[channel] ?? i.price })) };
+  /** The menu as one channel sells it (menu sync): items listed for that channel only, sold out where the POS switched them off (menu on/off). */
+  forChannel(m: PublishedMenu, channel: Order['channel']): PublishedMenu {
+    return {
+      ...m,
+      items: m.items
+        .filter((i) => i.channels ? i.channels.includes(channel) : channel !== 'ownly')
+        .map(({ soldOutOn, ...i }) => ({ ...i, price: i.prices?.[channel] ?? i.price, available: i.available && !(Array.isArray(soldOutOn) && soldOutOn.includes(channel)) })),
+    };
   }
 
   // ---------------------------------------------------------------- what a POS publishes
@@ -728,7 +795,7 @@ export class Hub {
   publishMenu(dev: DeviceRef, m: PublishedMenu) {
     if (!m || typeof m !== 'object' || !Number.isSafeInteger(m.version) || m.version < 1) throw new HubError('VALIDATION', 'The menu needs a version number.');
     if (!Array.isArray(m.items) || !Array.isArray(m.categories) || !Array.isArray(m.modifierGroups) || !m.options || typeof m.roundToRupee !== 'boolean') throw new HubError('VALIDATION', 'The menu is incomplete.');
-    for (const i of m.items) if (typeof i.id !== 'string' || typeof i.name !== 'string' || !Number.isSafeInteger(i.price) || i.price < 0 || !Number.isInteger(i.rateBp)) throw new HubError('VALIDATION', 'A menu item is not valid.');
+    for (const i of m.items) if (typeof i.id !== 'string' || typeof i.name !== 'string' || !Number.isSafeInteger(i.price) || i.price < 0 || !Number.isInteger(i.rateBp) || (i.soldOutOn !== undefined && !Array.isArray(i.soldOutOn))) throw new HubError('VALIDATION', 'A menu item is not valid.');
     const svc = checkServiceability(m.serviceability);
     if (!svc.ok) throw new HubError('VALIDATION', 'The serviceability settings are not valid.', 400, { fields: svc.errors });
     const cur = this.store({ id: dev.storeId });
@@ -827,7 +894,7 @@ export class Hub {
     const sv = m.serviceability;
     return {
       slug: s.slug, name: s.name, open: a.open, reason: a.reason, site,
-      menu: { version: m.version, categories: m.categories, items: m.items.filter((i) => i.available).map(({ rateBp: _r, cessBp: _c, priceIncludesTax: _p, channels: _ch, prices: _pr, ...i }) => i), modifierGroups: m.modifierGroups },
+      menu: { version: m.version, categories: m.categories, items: m.items.filter((i) => i.available).map(({ rateBp: _r, cessBp: _c, priceIncludesTax: _p, channels: _ch, prices: _pr, soldOutOn: _so, ...i }) => i), modifierGroups: m.modifierGroups },
       fulfilment: m.options.fulfilment, payments: { cod: m.options.payments.cod, online: m.options.payments.online && Boolean(this.opts.onlinePayments) },
       delivery: { location: sv.location ? { lat: sv.location.lat, lng: sv.location.lng } : null, zones: sv.zones, packagingFee: sv.packagingFee },
       pickup: sv.pickup, hours: sv.hours, acceptMode: m.options.acceptMode,
@@ -991,9 +1058,9 @@ export class Hub {
     const res = tx(this.db, () => {
       const n = one<{ order_counter: number }>(this.db, 'UPDATE store SET order_counter = order_counter + 1 WHERE id = ? RETURNING order_counter', s.id)!.order_counter;
       const id = randomUUID();
-      const manual = m?.options.acceptMode !== 'auto';
+      const manual = f.external.platform === 'ownly' || m?.options.acceptMode !== 'auto';
       const order: Order = {
-        id, number: `${f.external.platform === 'swiggy' ? 'S' : 'Z'}-${n}`, storeId: s.id, channel: f.external.platform, state: 'SENT_TO_STORE',
+        id, number: `${{ swiggy: 'S', zomato: 'Z', ownly: 'O' }[f.external.platform]}-${n}`, storeId: s.id, channel: f.external.platform, state: 'SENT_TO_STORE',
         fulfilment: f.fulfilment, payment: f.payment, paid: f.paid, customer: f.customer, address: f.address, lines: f.lines, note: f.note,
         itemsTotal: f.itemsTotal, deliveryFee: f.deliveryFee, packagingFee: f.packagingFee, total: f.total, distanceKm: null, location: f.location,
         prepMinutes: null, etaAt: null, menuVersion: m?.version ?? 0, placedAt: now, acceptBy: manual ? now + (m?.options.acceptTimeoutMin ?? 5) * 60_000 : null,
@@ -1103,6 +1170,7 @@ export class Hub {
       const type = to === 'AUTO_REJECTED' ? 'order.auto_rejected' : (by === 'customer' || by === 'aggregator') && to === 'CANCELLED' ? 'order.cancelled' : 'order.updated';
       const data = type === 'order.cancelled' ? { orderId, by, reasonText: next.reasonText } : type === 'order.auto_rejected' ? { orderId } : { orderId, state: to, by: by === 'aggregator' ? 'aggregator' : 'pos' };
       const ev = this.addEvent(storeId, orderId, type, data);
+      if (next.external?.platform === 'ownly') this.bus.emit('moving', next, by);
       return { next, ev, from: r.state };
     });
     this.bus.emit('pos', storeId, res.ev);
@@ -1123,7 +1191,7 @@ export class Hub {
     }
     exec(this.db, 'DELETE FROM order_attempt WHERE at < ?', now - ATTEMPT_DAYS * 86_400_000);
     this.accounts.sweep();
-    // the Free plan: trials ending, paid keys ended and free keys ending get a free key (src/licences.ts), every 10 minutes
+    // the Free plan: free keys ending get a new free key (src/licences.ts), every 10 minutes
     if (now - this.freeSweptAt >= 10 * 60_000) {
       this.freeSweptAt = now;
       try {

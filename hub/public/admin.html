@@ -66,6 +66,7 @@
   .ch svg { width: 13px; height: 13px; }
   .ch.swiggy { background: #FC8019; color: #fff; font-weight: 800; letter-spacing: -.2px; }
   .ch.zomato { background: #E23744; color: #fff; font-weight: 800; font-style: italic; letter-spacing: -.2px; }
+  .ch.ownly { background: #0f766e; color: #fff; font-weight: 700; }
   .ch.website, .ch.app { background: #ffedd5; color: var(--primary); }
   .chip.st-placed { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
   .chip.st-accepted, .chip.st-preparing { color: var(--ok); border-color: #bbe5c8; background: #f0fdf4; }
@@ -77,6 +78,44 @@
   .hidden { display: none !important; }
   .stack { display: grid; gap: 8px; }
   .sub { color: var(--muted); font-size: 12px; }
+
+  .wa-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:18px 0 12px; }
+  .wa-head h2 { margin:0; font-size:clamp(24px,4vw,32px); letter-spacing:-.04em; }
+  .wa-tools input,.wa-tools select { width:auto; max-width:100%; }
+  .wa-tabs { display:flex; overflow-x:auto; flex-wrap:nowrap; border-bottom:1px solid var(--line); padding-bottom:9px; }
+  .wa-tabs a { text-decoration:none; color:var(--text); padding:8px 11px; border-radius:8px; white-space:nowrap; font-size:14px; }
+  .wa-tabs a[aria-current] { color:#8e330a; background:#f9e5d5; font-weight:650; }
+  .wa-kpis,.wa-skeleton { display:grid; grid-template-columns:repeat(auto-fit,minmax(147px,1fr)); gap:10px; margin-bottom:14px; }
+  .wa-kpi { margin:0; display:grid; gap:5px; }
+  .wa-kpi span { font-size:13px; color:#69594c; }
+  .wa-kpi strong { font-size:25px; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .wa-card { min-width:0; padding:clamp(12px,2.2vw,22px); }
+  .wa-card h3 { font-size:17px; margin-bottom:12px; }
+  .wa-card canvas { display:block; width:100%; height:auto; background:#fffaf5; border-radius:10px; }
+  .wa-card details { margin-top:12px; }
+  .wa-card summary { color:#8e330a; cursor:pointer; width:max-content; }
+  .wa-legend { margin-top:10px; color:#69594c; font-size:13px; }
+  .wa-legend i { width:8px; height:8px; display:inline-block; margin-right:5px; border-radius:50%; }
+  .wa-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+  .wa-table-tools,.wa-table-foot { justify-content:space-between; margin:8px 0; }
+  .wa-table-foot { justify-content:flex-end; }
+  .wa-table-tools input { width:min(280px,100%); }
+  .wa-table-scroll { overflow:auto; }
+  .wa-table-scroll th button { font-weight:650; color:#75513a; }
+  .wa-table-scroll td { white-space:normal; overflow-wrap:anywhere; min-width:76px; }
+  .wa-table-scroll td:first-child { min-width:120px; }
+  .wa-bars { display:grid; gap:10px; }
+  .wa-bar { display:grid; align-items:center; grid-template-columns:minmax(100px,1fr) minmax(55px,4fr) minmax(25px,auto); gap:10px; font-size:13px; }
+  .wa-bar strong { text-align:right; }
+  .wa-bar meter { width:100%; height:22px; }
+  .wa-bar meter::-webkit-meter-optimum-value { background:#bf541e; }
+  .wa-bar meter::-moz-meter-bar { background:#bf541e; }
+  .wa-providers { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; }
+  .wa-provider { display:grid; justify-items:start; align-content:start; gap:6px; border-radius:8px; background:var(--soft); padding:10px; }
+  .wa-skeleton .card { height:92px; margin:0; background:linear-gradient(100deg,#f8eee4,#fff,#f8eee4); background-size:200% 100%; animation:wa-loading 1.4s linear infinite; }
+  @keyframes wa-loading { to { background-position:-200% 0; } }
+  @media(max-width:660px) { .wa-pair { grid-template-columns:1fr; } .wa-head { align-items:flex-start; flex-direction:column; } }
+  @media(prefers-reduced-motion:reduce) { .wa-skeleton .card { animation:none; } }
 </style>
 </head>
 <body>
@@ -88,6 +127,7 @@
     <a href="#brands" data-tab="brands">Brands</a>
     <a href="#accounts" data-tab="accounts">Accounts</a>
     <a href="#support" data-tab="support">Support</a>
+    <a href="#website-analytics" data-tab="website-analytics">Website Analytics</a>
     <a href="#settings" data-tab="settings">Hub settings</a>
     <a href="#" id="signout">Sign out</a>
   </nav>
@@ -176,6 +216,8 @@
     </div>
   </section>
 
+  <section id="account" class="hidden"></section>
+
   <!-- ===================================================== support (P8-08): tickets, announcements, knowledge base -->
   <section id="support" class="hidden">
     <div class="row between"><h2>Support</h2><span class="muted" data-updated></span></div>
@@ -236,7 +278,9 @@
     <h2>Swiggy & Zomato (UrbanPiper account)</h2>
     <div id="upAccount"></div>
   </section>
+  <section id="website-analytics" class="hidden" aria-label="Website Analytics"></section>
 </main>
+<script src="/v1/admin-assets/website-analytics.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -257,6 +301,12 @@
     }
     for (const k of kids.flat(3)) if (k !== null && k !== undefined && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
     return el;
+  }
+  // replaceChildren/append as h() takes its children: lists flattened, null/undefined/false left out (else the
+  // browser writes them as the text "null" or "[object HTMLDivElement],…" where a part is optional or a list)
+  for (const m of ['replaceChildren', 'append']) {
+    const orig = Element.prototype[m];
+    Element.prototype[m] = function (...kids) { return orig.apply(this, kids.flat(3).filter((k) => k !== null && k !== undefined && k !== false)); };
   }
   const when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
   const ago = (t) => { if (!t) return 'never'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : when(t); };
@@ -281,6 +331,7 @@
   function channelBadge(c) {
     if (c === 'swiggy') return h('span', { class: 'ch swiggy', title: 'Swiggy' }, 'Swiggy');
     if (c === 'zomato') return h('span', { class: 'ch zomato', title: 'Zomato' }, 'zomato');
+    if (c === 'ownly') return h('span', { class: 'ch ownly', title: 'Ownly' }, 'Ownly');
     if (c === 'app') return h('span', { class: 'ch app', title: "The store's app" }, svg(['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01']), 'App');
     if (c === 'website') return h('span', { class: 'ch website', title: "The store's website" }, svg(['M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z', 'M2 12h20', 'M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20z']), 'Website');
     return h('span', { class: 'chip plain' }, c || '-');
@@ -295,10 +346,13 @@
     return j;
   }
 
+  const websiteAnalytics = typeof createWebsiteAnalytics === 'function' ? createWebsiteAnalytics({ root: $('website-analytics'), api, h }) : null;
+
   // ------------------------------------------------------------ routing (#orders, #stores, #stores/<slug>, #settings)
   function route() {
     const [tab, slug] = location.hash.replace(/^#/, '').split('/');
-    return { tab: ['orders', 'stores', 'brands', 'accounts', 'support', 'settings'].includes(tab) ? tab : 'orders', slug: tab === 'stores' && slug ? decodeURIComponent(slug) : null };
+    return { tab: ['orders', 'stores', 'brands', 'accounts', 'support', 'settings', 'website-analytics'].includes(tab) ? tab : 'orders', slug: tab === 'stores' && slug ? decodeURIComponent(slug) : null,
+      accountId: tab === 'accounts' && slug ? decodeURIComponent(slug) : null, analytics: tab === 'website-analytics' ? slug || 'overview' : null };
   }
   function show() {
     const signedIn = Boolean(key), r = route();
@@ -310,11 +364,14 @@
     $('store').classList.toggle('hidden', !signedIn || !r.slug);
     $('settings').classList.toggle('hidden', !signedIn || r.tab !== 'settings');
     $('brands').classList.toggle('hidden', !signedIn || r.tab !== 'brands');
-    $('accounts').classList.toggle('hidden', !signedIn || r.tab !== 'accounts');
+    $('accounts').classList.toggle('hidden', !signedIn || r.tab !== 'accounts' || Boolean(r.accountId));
+    $('account').classList.toggle('hidden', !signedIn || !r.accountId);
     $('support').classList.toggle('hidden', !signedIn || r.tab !== 'support');
+    $('website-analytics').classList.toggle('hidden', !signedIn || !r.analytics);
+    websiteAnalytics?.activate(signedIn ? r.analytics : null);
     for (const a of document.querySelectorAll('nav [data-tab]')) a.classList.toggle('on', a.dataset.tab === r.tab);
   }
-  window.addEventListener('hashchange', () => { ui.pausing = false; show(); refresh(); });
+  window.addEventListener('hashchange', () => { ui.pausing = false; ui.acctEdit = null; ui.acctStore = ''; show(); refresh(); });
 
   function signOut(msg) { key = ''; keyStore.set(''); overview = null; clearInterval(timer); timer = null; $('loginErr').textContent = msg || ''; show(); }
   const typing = () => document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement.closest('#store, #storeList');
@@ -329,6 +386,7 @@
       if (r.tab === 'orders') await renderOrders();
       else if (r.slug) { if (!typing()) await renderStore(r.slug); }
       else if (r.tab === 'stores') renderStores();
+      else if (r.accountId) { if (!ui.acctEdit && !(document.activeElement && document.activeElement.closest('#account'))) await renderAccountDetail(r.accountId); }
       else if (r.tab === 'accounts') await renderAccounts();
       else if (r.tab === 'support' && !(document.activeElement && document.activeElement.closest('#support'))) await renderSupport();
       else if (r.tab === 'brands' && !(document.activeElement && document.activeElement.closest('#brands'))) await renderBrands();
@@ -422,11 +480,13 @@
     const list = $('storeList');
     if (!$('newPosType').options.length || $('newPosType').options.length === 1) fillPosTypes($('newPosType'), $('newPosType').value);
     if (!overview.stores.length) { list.replaceChildren(h('div', { class: 'card muted' }, 'No stores yet. Add the first one below.')); return; }
-    list.replaceChildren(...overview.stores.map((s) => h('div', { class: 'card storecard', onclick: () => { location.hash = `#stores/${encodeURIComponent(s.slug)}`; } },
-      h('div', { class: 'row between' }, h('div', {}, h('h3', { style: 'margin:0' }, s.name, ' ', posTypeChip(s)), h('div', { class: 'muted' }, `/order/${s.slug}`)), h('div', { class: 'row' }, statusChips(s))),
+    list.replaceChildren(...overview.stores.map((s) => { const errEl = h('div', { class: 'err', onclick: (e) => e.stopPropagation() }); return h('div', { class: 'card storecard', onclick: () => { location.hash = `#stores/${encodeURIComponent(s.slug)}`; } },
+      h('div', { class: 'row between' }, h('div', {}, h('h3', { style: 'margin:0' }, s.name, ' ', posTypeChip(s)), h('div', { class: 'muted' }, `/order/${s.slug}`, s.account ? ` · Account: ${s.account.name}` : ' · No account')),
+        h('div', { class: 'row' }, statusChips(s), h('button', { class: 'danger', onclick: (e) => { e.stopPropagation(); deleteStore(s, errEl); } }, 'Delete'))),
+      errEl,
       h('div', { class: 'stats' }, h('div', {}, h('b', {}, s.openOrders), 'open orders'), h('div', {}, h('b', {}, s.ordersLastDay), 'orders in 24 h'),
         h('div', {}, h('b', {}, s.menuVersion ? `v${s.menuVersion}` : '-'), `menu, ${s.menuItems} items`), h('div', {}, h('b', {}, s.devices.filter((d) => !d.revokedAt).length), 'POS connected'),
-        h('div', {}, h('b', {}, ago(s.lastSeenAt)), 'POS last seen')))));
+        h('div', {}, h('b', {}, ago(s.lastSeenAt)), 'POS last seen'))); }));
   }
 
   function linkBox(l, title) {
@@ -460,7 +520,7 @@
     $('accountList').replaceChildren(h('table', {},
       h('thead', {}, h('tr', {}, h('th', {}, 'Business'), h('th', {}, 'Owner'), h('th', {}, 'Mobile'), h('th', {}, 'Status'), h('th', { class: 'num' }, 'People'), h('th', { class: 'num' }, 'Outlets'), h('th', {}, 'Signed up'), h('th', {}, ''))),
       h('tbody', {}, accounts.map((a) => h('tr', {},
-        h('td', {}, a.name),
+        h('td', {}, h('a', { href: `#accounts/${encodeURIComponent(a.id)}`, title: 'Outlets and licence keys' }, a.name)),
         h('td', {}, a.owner ? [a.owner.name, h('div', { class: 'sub' }, a.owner.email, ' ', a.owner.verified ? chip('ok', 'verified') : chip('warn', 'not verified'))] : '-'),
         h('td', {}, a.phone),
         h('td', {}, chip('plain', ACCOUNT_STATUS[a.status] || a.status)),
@@ -468,8 +528,24 @@
         h('td', { class: 'num' }, String(a.stores)),
         h('td', {}, when(a.createdAt)),
         h('td', {}, h('div', { class: 'row', style: 'flex-wrap:nowrap' },
+          a.owner && !a.owner.verified ? h('button', { title: 'Email the owner a new confirmation code', onclick: () => resendCode(a) }, 'Send code') : null,
+          a.owner && !a.owner.verified ? h('button', { title: 'Mark the email confirmed: the owner can then sign in with their password', onclick: () => confirmEmail(a) }, 'Confirm email') : null,
           a.owner ? h('button', { onclick: () => resetTrial(a.owner.email, '', '') }, 'Reset trial') : null,
           h('button', { class: 'danger', onclick: () => deleteAccount(a) }, 'Delete'))))))));
+  }
+  async function resendCode(a) {
+    try {
+      const r = await api('POST', `/v1/admin/accounts/${encodeURIComponent(a.id)}/resend-code`);
+      $('trialMsg').textContent = `A new confirmation code was sent to ${r.email}.`;
+    } catch (e) { $('trialMsg').textContent = e.message; }
+  }
+  async function confirmEmail(a) {
+    if (!confirm(`Mark ${a.owner.email} as confirmed?\n\nDo this only when you know the address is theirs (for example, they wrote to you from it, or you checked by phone). They can then sign in with their password.`)) return;
+    try {
+      const r = await api('POST', `/v1/admin/accounts/${encodeURIComponent(a.id)}/confirm-email`);
+      $('trialMsg').textContent = `${r.email} is now confirmed: the owner can sign in.`;
+      await renderAccounts();
+    } catch (e) { $('trialMsg').textContent = e.message; }
   }
   async function deleteAccount(a) {
     const who = `${a.name}${a.owner ? ` (${a.owner.email})` : ''}`;
@@ -497,6 +573,9 @@
   // ------------------------------------------------------------ support (P8-08)
   const TICKET_STATUS = { open: ['warn', 'Waiting for us'], answered: ['ok', 'Answered'], closed: ['plain', 'Closed'] };
   const PRODUCT_NAME = { fine_dine: 'Fine Dine (DinePOS)', tiffin_qsr: 'QSR (Tiffin POS)' };
+  const TICKET_SOURCE = { portal: 'Portal', email: 'Email', website: 'Website' };
+  /** The business, or (email and website tickets from someone without an account) the sender. */
+  const ticketWho = (t) => t.account ? t.account.name : (t.openedBy && (t.openedBy.name || t.openedBy.email)) || '-';
   const productSelect = (label) => h('select', { 'aria-label': label }, h('option', { value: '' }, 'Both products'), h('option', { value: 'tiffin_qsr' }, PRODUCT_NAME.tiffin_qsr), h('option', { value: 'fine_dine' }, PRODUCT_NAME.fine_dine));
   let openTicket = null;
   async function supportRun(fn) {
@@ -507,22 +586,39 @@
     const [{ tickets }, { announcements }, { articles }] = await Promise.all([api('GET', '/v1/admin/tickets'), api('GET', '/v1/announcements'), api('GET', '/v1/kb')]);
     // tickets
     $('ticketList').replaceChildren(tickets.length ? h('table', {},
-      h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Subject'), h('th', {}, 'Business'), h('th', {}, 'Product'), h('th', {}, 'Status'), h('th', {}, 'Updated'))),
+      h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Subject'), h('th', {}, 'Business or sender'), h('th', {}, 'From'), h('th', {}, 'Product'), h('th', {}, 'Status'), h('th', {}, 'Updated'))),
       h('tbody', {}, tickets.map((t) => h('tr', { style: 'cursor:pointer', onclick: () => { openTicket = t.id; void renderSupport(); } },
-        h('td', {}, `#${t.number}`), h('td', {}, t.subject), h('td', {}, t.account.name, h('div', { class: 'sub' }, t.openedBy ? t.openedBy.email : '')),
+        h('td', {}, `#${t.number}`), h('td', {}, t.subject), h('td', {}, ticketWho(t), h('div', { class: 'sub' }, t.openedBy ? t.openedBy.email : '')),
+        h('td', {}, chip('plain', TICKET_SOURCE[t.source] || 'Portal')),
         h('td', {}, t.product ? PRODUCT_NAME[t.product] : '-'), h('td', {}, chip(...TICKET_STATUS[t.status])), h('td', {}, ago(t.updatedAt))))))
       : h('div', { class: 'muted' }, 'No tickets yet.'));
     if (openTicket) {
       const t = await api('GET', `/v1/admin/tickets/${openTicket}`);
-      const answer = h('textarea', { rows: '5', placeholder: 'Your answer (emailed to the customer)' });
+      const answer = h('textarea', { rows: '5', placeholder: t.openedBy && t.openedBy.email ? 'Your answer (emailed to the customer)' : 'Your note (no email address: call them, the answer is only saved here)' });
       const name = h('input', { placeholder: 'Signed (e.g. Ravi, support)', value: localStorage.getItem('supportName') || '' });
       const send = (close) => supportRun(async () => {
         localStorage.setItem('supportName', name.value);
         await api('POST', `/v1/admin/tickets/${t.id}/reply`, { body: answer.value, name: name.value, close });
       });
+      // "Request free licence" from a POS app (2026-11-30): the Free key is made only when we approve it here
+      const fr = t.freeRequest;
+      const rupee = (p) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
+      const declineWhy = h('input', { placeholder: 'Reason for the customer (optional)', style: 'min-width:280px' });
+      const freeBox = fr ? h('div', { style: 'margin:10px 0;padding:12px;border-radius:10px;border:2px solid var(--line)' },
+        h('div', { class: 'row between' }, h('b', {}, `Free licence request: ${PRODUCT_NAME[fr.product] || fr.product}`),
+          chip(...(fr.status === 'pending' ? ['warn', 'Waiting for you'] : fr.status === 'approved' ? ['ok', 'Approved'] : ['bad', 'Declined']))),
+        h('div', { class: 'sub' }, `PC ${fr.hardwareId} · outlet ${fr.outletName} · ${fr.account.name} · ${fr.account.email}${fr.account.phone ? ` · ${fr.account.phone}` : ''}`),
+        h('div', { class: 'sub' }, `Sales, last 365 days: ${rupee(fr.sales.salesPaise)} of ${rupee(fr.sales.limitPaise)}${fr.sales.eligible ? '' : ' (above the Free plan limit)'} · other PCs with a live key: ${fr.otherLivePcs}${fr.otherLivePcs ? ' (the Free plan is one PC)' : ''}`),
+        fr.status === 'pending' ? h('div', { class: 'row', style: 'margin-top:8px' },
+          h('button', { class: 'primary', onclick: () => confirm(`Give ${fr.account.name} the Free plan on PC ${fr.hardwareId}? The customer is emailed and the ticket closes.`) && supportRun(() => api('POST', `/v1/admin/free-requests/${fr.id}/approve`)) }, 'Approve: give the Free licence'),
+          declineWhy,
+          h('button', { class: 'danger', onclick: () => confirm('Decline this request? The customer is emailed and the ticket closes.') && supportRun(() => api('POST', `/v1/admin/free-requests/${fr.id}/decline`, { reason: declineWhy.value })) }, 'Decline'))
+          : h('div', { class: 'sub', style: 'margin-top:6px' }, `${fr.status === 'approved' ? 'Approved' : 'Declined'} ${fr.decidedAt ? when(fr.decidedAt) : ''}${fr.reason ? `: ${fr.reason}` : ''}`)) : null;
       $('ticketView').replaceChildren(
         h('div', { class: 'row between' }, h('h3', { style: 'margin:0' }, `#${t.number} ${t.subject}`), h('div', { class: 'row' }, chip(...TICKET_STATUS[t.status]), h('button', { onclick: () => { openTicket = null; void renderSupport(); } }, 'Close view'))),
-        h('div', { class: 'muted' }, `${t.account.name} · ${t.openedBy ? `${t.openedBy.name} <${t.openedBy.email}>` : ''} · ${t.product ? PRODUCT_NAME[t.product] : 'any product'} · opened ${when(t.createdAt)}`),
+        h('div', { class: 'muted' }, [t.account ? t.account.name : 'No account', t.openedBy ? `${t.openedBy.name} <${t.openedBy.email || 'no email'}>${t.openedBy.phone ? ` · ${t.openedBy.phone}` : ''}` : '',
+          `${fr ? 'POS app' : TICKET_SOURCE[t.source] || 'Portal'} ticket`, t.product ? PRODUCT_NAME[t.product] : 'any product', `opened ${when(t.createdAt)}`].filter(Boolean).join(' · ')),
+        freeBox,
         ...t.messages.map((m) => h('div', { style: `margin:10px 0;padding:10px 12px;border-radius:10px;white-space:pre-wrap;background:${m.from === 'staff' ? '#fff4ec' : '#f6f4f0'}` },
           h('div', { class: 'sub' }, `${m.from === 'staff' ? 'Us' : 'Customer'}: ${m.name} · ${when(m.at)}`), m.body)),
         answer, h('div', { class: 'row', style: 'margin-top:8px' }, name,
@@ -593,6 +689,8 @@
     catch (e) { box.replaceChildren(h('p', {}, h('a', { href: '#stores' }, '← All stores')), h('div', { class: 'card err' }, e.message)); return; }
     const p = s.published, link = ui.links.get(slug);
     const upState = await loadUp(slug).catch((e) => ({ error: e.message }));
+    const ownlyPath = `/v1/admin/stores/${encodeURIComponent(slug)}/ownly`;
+    const ownly = await api('GET', ownlyPath).catch((e) => ({ error: e.message }));
     const sales = await api('GET', `/v1/admin/stores/${encodeURIComponent(slug)}/sales`).catch((e) => ({ error: e.message }));
     const lic = await api('GET', `/v1/admin/stores/${encodeURIComponent(slug)}/licence`).catch((e) => ({ error: e.message }));
     const hosted = await api('GET', `/v1/admin/stores/${encodeURIComponent(slug)}/hosted`).catch((e) => ({ error: e.message }));
@@ -642,10 +740,160 @@
 
       h('h2', {}, 'Swiggy & Zomato (UrbanPiper)'),
       upState.error ? h('div', { class: 'card err' }, upState.error) : upCard(slug, upState, Boolean(p)),
+      ownlyCard(slug, ownlyPath, ownly),
 
       h('h2', {}, 'Store settings'),
       p ? storeSettings(p) : h('div', { class: 'card muted' }, 'Nothing published yet. The settings appear here once the shop’s POS connects and turns on online orders.'),
-      p ? h('p', { class: 'muted' }, `Set by the shop in its POS (Settings > Online orders and Serviceability) and sent here with menu version ${s.menuVersion}. Change them there.`) : null);
+      p ? h('p', { class: 'muted' }, `Set by the shop in its POS (Settings > Online orders and Serviceability) and sent here with menu version ${s.menuVersion}. Change them there.`) : null,
+
+      h('h2', {}, 'Delete this store'),
+      h('div', { class: 'card' },
+        h('p', { style: 'margin-top:0' }, 'Removes the store from the hub: its POS devices are disconnected, and its orders, menu, website, sales and stock data, Swiggy/Zomato details and links to an account or brand are deleted. A cloud-run outlet is stopped and its data folder removed. Licence keys are kept on record (marked revoked if you choose). This cannot be undone.'),
+        h('div', { class: 'actions' }, h('button', { class: 'danger', onclick: () => deleteStore(s, err, () => { location.hash = '#stores'; }) }, 'Delete store'))));
+  }
+
+  /** Deletes a store after the admin types its address; asks whether its keys in use should stop working too. */
+  async function deleteStore(s, errEl, after) {
+    const typed = prompt(`Delete the store "${s.name}" (${s.slug})?\n\nIts devices are disconnected and its orders, menu, website, sales and other data on the hub are deleted. This cannot be undone.\n\nType the store address (${s.slug}) to confirm.`);
+    if (typed === null) return;
+    if (typed.trim() !== s.slug) { errEl.textContent = `Not deleted: type ${s.slug} to confirm.`; return; }
+    let active = 0;
+    try { active = (await api('GET', `/v1/admin/stores/${encodeURIComponent(s.slug)}/grants`)).grants.filter((g) => !g.revokedAt && g.expiresAt > Date.now()).length; } catch { /* asked below anyway */ }
+    const revokeKeys = active > 0 && confirm(`${s.name} has ${active} licence key${active === 1 ? '' : 's'} in use.\n\nOK: revoke them too (the apps on those PCs stop working when the key is checked).\nCancel: keep them working.`);
+    try {
+      const r = await api('POST', `/v1/admin/stores/${encodeURIComponent(s.slug)}/delete`, { confirm: s.slug, revokeKeys });
+      alert(`Deleted ${r.name}: ${r.orders} order${r.orders === 1 ? '' : 's'} and ${r.devices} device${r.devices === 1 ? '' : 's'} removed${r.revokedKeys ? `, ${r.revokedKeys} key${r.revokedKeys === 1 ? '' : 's'} revoked` : ''}.`);
+      await refresh();
+      after && after();
+    } catch (e) { errEl.textContent = e.message; }
+  }
+
+  // ------------------------------------------------------------ one customer account: its outlets and their licence keys
+  const GRANT_KIND = { trial: 'Trial', paid: 'Paid', demo: 'Demo', manual: 'Made here', free: 'Free plan' };
+  async function renderAccountDetail(id) {
+    const box = $('account');
+    const back = h('p', { style: 'margin:14px 0 0' }, h('a', { href: '#accounts' }, '← All accounts'));
+    let v;
+    try { v = await api('GET', `/v1/admin/accounts/${encodeURIComponent(id)}`); }
+    catch (e) { box.replaceChildren(back, h('div', { class: 'card err' }, e.message)); return; }
+    const a = v.account, err = h('div', { class: 'err' });
+    const run = async (fn) => { err.textContent = ''; try { await fn(); ui.acctEdit = null; await refresh(); await renderAccountDetail(id); } catch (e) { err.textContent = e.message; } };
+    const ownerEmail = (v.people.find((p) => p.role === 'owner') || v.people[0] || {}).email;
+    // the account's own stores (linked when its POS was activated with the owner's email): pick one to manage only it
+    if (ui.acctStore && !v.stores.some((s) => s.slug === ui.acctStore)) ui.acctStore = '';
+    const mine = h('select', { 'aria-label': 'Linked store', style: 'max-width:420px', onchange: (e) => { ui.acctStore = e.target.value; renderAccountDetail(id); } },
+      h('option', { value: '' }, v.stores.length ? `All linked stores (${v.stores.length})` : 'No linked stores'),
+      ...v.stores.map((s) => h('option', { value: s.slug }, `${s.name} (${s.slug}) — ${s.grants.filter((g) => !g.revokedAt && g.expiresAt > Date.now()).length} active key(s)`)));
+    mine.value = ui.acctStore || '';
+    const shown = ui.acctStore ? v.stores.filter((s) => s.slug === ui.acctStore) : v.stores;
+    // other stores to link: unlinked first, then those on another account (linking moves them here)
+    const others = overview.stores.filter((s) => !s.account || s.account.id !== a.id).sort((x, y) => Number(Boolean(x.account)) - Number(Boolean(y.account)) || x.name.localeCompare(y.name));
+    const pick = h('select', { 'aria-label': 'Store to link' }, h('option', { value: '' }, others.length ? 'Choose a store…' : 'No other stores'),
+      ...others.map((s) => h('option', { value: s.slug }, `${s.name} (${s.slug})${s.account ? ` — linked to ${s.account.name}` : ' — no account'}`)));
+    const link = () => {
+      const s = others.find((x) => x.slug === pick.value);
+      if (!s) return;
+      if (s.account && !confirm(`${s.name} is linked to ${s.account.name}. Move it to ${a.name}?\n\n${s.account.name} no longer sees it in its portal. Its licence keys stay as they are.`)) return;
+      run(() => api('PUT', `/v1/admin/stores/${encodeURIComponent(s.slug)}/account`, { email: ownerEmail }));
+    };
+
+    box.replaceChildren(back,
+      h('div', { class: 'row between' }, h('div', {}, h('h2', { style: 'margin-bottom:0' }, a.name, ' ', chip('plain', ACCOUNT_STATUS[a.status] || a.status)),
+        h('div', { class: 'muted' }, `${a.phone}${a.gstin ? ` · GSTIN ${a.gstin}` : ''} · Signed up ${when(a.createdAt)} · Products: ${a.products.map((p) => posTypeName(p) || p).join(', ')}`))),
+      h('div', { class: 'card' }, h('h3', {}, 'Business details'),
+        kv('Business name', a.name), kv('Status', ACCOUNT_STATUS[a.status] || a.status),
+        kv('Mobile', [a.phone || '-', ' ', a.phoneVerifiedAt ? chip('ok', `verified ${day(a.phoneVerifiedAt)}`) : chip('plain', 'not verified')]),
+        kv('GSTIN', a.gstin || '-'), kv('Products', a.products.map((p) => posTypeName(p) || p).join(', ') || '-'),
+        kv('Signed up', when(a.createdAt)), kv('Linked stores', String(v.stores.length)), kv('Licence keys', `${a.keys.active} active of ${a.keys.total}`), kv('Account id', a.id)),
+      h('h2', {}, `People (${v.people.length})`),
+      ...(v.people.length ? v.people.map((p) => personCard(a, p, id)) : [h('div', { class: 'card muted' }, 'No one.')]),
+      h('div', { class: 'row between' }, h('h2', {}, `Linked stores (${v.stores.length})`), v.stores.length ? mine : null),
+      h('p', { class: 'muted', style: 'margin-top:0' }, 'A store is linked here when its POS is activated with this account’s email. Pick one to manage only its licence keys.'),
+      err,
+      ...(shown.length ? shown.map((s) => accountStoreCard(s, v, run)) : [h('div', { class: 'card muted' }, 'No stores linked to this account yet. Activating its POS with the owner’s email links it.')]),
+      h('div', { class: 'card' }, h('h3', {}, 'Link a store to this account'),
+        h('p', { class: 'muted', style: 'margin-top:0' }, 'The account then sees the store in its portal (sales, keys). A store linked to another account is moved here (a store belongs to one account).'),
+        h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:220px' }, pick),
+          h('button', { class: 'primary', disabled: !ownerEmail || !others.length, onclick: link }, 'Link store'))));
+  }
+
+  /** A person who signs in to the portal: every detail, and Set new password (their password is a hash, never shown). */
+  function personCard(a, p, accountId) {
+    const ROLE = { owner: 'Owner', admin: 'Admin', billing: 'Billing' };
+    const msg = h('div', { class: 'hint' });
+    const pw = h('input', { type: 'password', autocomplete: 'new-password', minlength: '8', maxlength: '200', placeholder: 'At least 8 characters', style: 'flex:1;min-width:200px' });
+    const eye = h('button', { type: 'button', title: 'Show or hide the password', onclick: () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.textContent = show ? 'Hide' : 'Show'; } }, 'Show');
+    const make = h('button', { type: 'button', title: 'Fill in a random password', onclick: () => {
+      const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint32Array(12));
+      pw.value = [...r].map((n) => abc[n % abc.length]).join(''); pw.type = 'text'; eye.textContent = 'Hide';
+    } }, 'Generate');
+    const save = async () => {
+      msg.className = 'hint'; msg.textContent = '';
+      if (!confirm(`Set a new password for ${p.email}?\n\nThey are signed out everywhere and sign in with the new password. Send it to them yourself; it is not emailed.`)) return;
+      try {
+        const r = await api('POST', `/v1/admin/accounts/${encodeURIComponent(accountId)}/users/${encodeURIComponent(p.id)}/password`, { password: pw.value });
+        msg.textContent = `Password set for ${r.email}${r.signedOut ? `; signed out of ${r.signedOut} device${r.signedOut === 1 ? '' : 's'}` : ''}. Send it to them; it is not shown again after you leave this page.`;
+      } catch (e) { msg.className = 'err'; msg.textContent = e.message; }
+    };
+    return h('div', { class: 'card' },
+      h('h3', {}, p.name, ' ', chip('plain', ROLE[p.role] || p.role)),
+      kv('Email', [p.email, ' ', p.verified ? chip('ok', 'verified') : chip('warn', 'not verified')]),
+      p.verifiedAt ? kv('Email confirmed', when(p.verifiedAt)) : null,
+      kv('Signed up', when(p.createdAt)), kv('Last sign-in', p.lastSignInAt ? ago(p.lastSignInAt) : 'never'),
+      kv('Devices signed in', String(p.devicesSignedIn)),
+      kv('Password', h('span', { class: 'muted' }, 'kept only as a secure hash: it cannot be shown. Set a new one below.')),
+      h('div', { class: 'box' },
+        h('label', { style: 'margin-top:0' }, 'Set a new password'),
+        h('div', { class: 'row' }, pw, eye, make, h('button', { class: 'primary', type: 'button', onclick: save }, 'Set password')),
+        msg));
+  }
+
+  function accountStoreCard(s, v, run) {
+    const path = `/v1/admin/stores/${encodeURIComponent(s.slug)}`;
+    const now = Date.now();
+    const status = (g) => g.revokedAt ? chip('bad', 'revoked') : g.expiresAt <= now ? chip('plain', 'ended') : chip('ok', 'active');
+    const seatsText = (g) => `${g.seats.terminals} T · ${g.seats.captains} C · ${g.seats.kds} K`;
+    const num = (value, min, max) => h('input', { type: 'number', min: String(min), ...(max ? { max: String(max) } : {}), value: String(value) });
+    // one form for "change a key" (prefilled; the new key replaces it) and "add a key"
+    const keyForm = (g) => {
+      const left = g ? Math.max(1, Math.min(400, Math.ceil((g.expiresAt - now) / 86_400_000))) : 365;
+      const f = { hw: h('input', { placeholder: 'AB12-CD34-EF56-7890-1A2B', value: g ? g.hardwareId : (s.grants.find((x) => !x.revokedAt) || {}).hardwareId || '' }),
+        days: num(left, 1, 400), t: num(g ? g.seats.terminals : 1, 1), c: num(g ? g.seats.captains : 2, 0), k: num(g ? g.seats.kds : 1, 0),
+        product: h('select', { 'aria-label': 'Product' }, ...(overview.posTypes ?? []).map((p) => h('option', { value: p.code }, `${p.name} (${p.app})`))) };
+      f.product.value = g ? g.product : (s.posType || (v.account.products[0] ?? 'fine_dine'));
+      if (g) f.product.disabled = true;
+      const body = () => ({ hardwareId: f.hw.value.trim(), days: Number(f.days.value), terminals: Number(f.t.value), captains: Number(f.c.value), kds: Number(f.k.value) });
+      const save = () => run(() => g ? api('POST', `/v1/admin/grants/${g.id}/replace`, body()) : api('POST', `${path}/grants`, { ...body(), product: f.product.value }));
+      return h('div', { class: 'box' },
+        h('b', {}, g ? 'Change this key' : 'Add a licence key'),
+        h('div', { class: 'hint' }, g ? 'Keys are signed, so a new key with these details replaces this one (it is revoked). The outlet installs it within an hour.' : 'A key signed by this cloud for one PC, put in the outlet’s slot: its POS installs it within an hour.'),
+        h('div', { class: 'grid' }, h('div', {}, h('label', {}, 'Hardware id'), f.hw), h('div', {}, h('label', {}, 'Product'), f.product), h('div', {}, h('label', {}, g ? 'Days from today (1 to 400)' : 'Days (1 to 400)'), f.days),
+          h('div', {}, h('label', {}, 'Terminals'), f.t), h('div', {}, h('label', {}, 'Captain phones'), f.c), h('div', {}, h('label', {}, 'Kitchen screens'), f.k)),
+        h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: save }, g ? 'Save: sign the new key' : 'Sign the key'), h('button', { onclick: () => { ui.acctEdit = null; renderAccountDetail(v.account.id); } }, 'Cancel')));
+    };
+    const edit = (key) => { ui.acctEdit = key; renderAccountDetail(v.account.id); };
+    const errEl = h('div', { class: 'err' });
+    return h('div', { class: 'card' },
+      h('div', { class: 'row between' },
+        h('div', {}, h('h3', { style: 'margin:0' }, h('a', { href: `#stores/${encodeURIComponent(s.slug)}` }, s.name), ' ', posTypeChip(s), ' ', s.connected ? chip('ok', 'POS online') : chip('bad', 'POS offline')),
+          h('div', { class: 'muted' }, `/order/${s.slug} · added ${when(s.createdAt)} · POS last seen ${ago(s.lastSeenAt)}`)),
+        h('div', { class: 'row' },
+          h('button', { onclick: () => confirm(`Unlink ${s.name} from ${v.account.name}? The store and its keys stay; the account no longer sees it in its portal.`) && run(() => api('PUT', `${path}/account`, { email: '' })) }, 'Unlink'),
+          h('button', { class: 'danger', onclick: () => deleteStore(s, errEl, () => renderAccountDetail(v.account.id)) }, 'Delete store'))),
+      errEl,
+      s.grants.length ? h('div', { class: 'scroll', style: 'margin-top:8px' }, h('table', {},
+        h('thead', {}, h('tr', {}, h('th', {}, 'Kind'), h('th', {}, 'Product'), h('th', {}, 'PC'), h('th', {}, 'Seats'), h('th', {}, 'Issued'), h('th', {}, 'Ends'), h('th', {}, 'Status'), h('th', {}, ''))),
+        h('tbody', {}, s.grants.map((g) => [
+          h('tr', {}, h('td', {}, GRANT_KIND[g.kind] || g.kind), h('td', {}, posTypeName(g.product) || g.product), h('td', {}, g.hardwareId), h('td', {}, seatsText(g)),
+            h('td', {}, day(g.issuedAt)), h('td', {}, day(g.expiresAt)), h('td', {}, status(g), g.revokedReason ? h('div', { class: 'sub' }, g.revokedReason) : null),
+            h('td', {}, g.revokedAt || !v.signingReady ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap' },
+              h('button', { onclick: () => edit(g.id) }, 'Change'),
+              h('button', { class: 'danger', onclick: () => confirm('Revoke this key? It is taken off the hub; a POS that already installed it keeps it until it ends.') && run(() => api('POST', `/v1/admin/grants/${g.id}/revoke`, { reason: 'revoked by admin' })) }, 'Revoke')))),
+          ui.acctEdit === g.id ? h('tr', { class: 'detail' }, h('td', { colspan: '8' }, keyForm(g))) : null,
+        ])))) : h('p', { class: 'muted' }, 'No licence keys yet.'),
+      v.signingReady
+        ? (ui.acctEdit === `add:${s.slug}` ? keyForm(null) : h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: () => edit(`add:${s.slug}`) }, 'Add licence')))
+        : h('p', { class: 'muted' }, 'This cloud has no signing key yet, so keys cannot be signed here.'));
   }
 
   // P6-04: an outlet whose DinePOS server runs in this cloud (no main PC at the outlet).
@@ -753,7 +1001,7 @@
 
   function storeSettings(p) {
     const o = p.options, sv = p.serviceability;
-    const channels = Object.entries(o.channels).filter(([, on]) => on).map(([c]) => ({ app: 'App', website: 'Website', swiggy: 'Swiggy', zomato: 'Zomato' })[c] || c);
+    const channels = Object.entries(o.channels).filter(([, on]) => on).map(([c]) => ({ app: 'App', website: 'Website', swiggy: 'Swiggy', zomato: 'Zomato', ownly: 'Ownly' })[c] || c);
     let from = 0;
     return h('div', { class: 'cols' },
       h('div', { class: 'card' }, h('h3', {}, 'Orders'),
@@ -782,6 +1030,44 @@
   // ------------------------------------------------------------ Swiggy & Zomato through UrbanPiper
   // One account for the hub (Hub settings) and each store's own details (store page). Forms keep what was typed
   // (st.draft) across the page's 15-second refresh; the API key is never shown back.
+  function ownlyCard(slug, path, view) {
+    if (view.error) return h('div', { class: 'card err' }, view.error);
+    if (!view.ready) return h('div', { class: 'card' }, h('h3', {}, 'Ownly'),
+      h('p', { class: 'muted' }, 'Set OWNLY_API_BASE_URL and HUB_PUBLIC_URL on the hub to connect an Ownly restaurant.'));
+    const notice = h('p', { class: 'err', role: 'alert' });
+    const field = (label, attrs) => {
+      const input = h('input', attrs);
+      return { input, row: h('label', {}, label, input) };
+    };
+    const restaurant = field('Ownly restaurant ID', { value: view.restaurantId, readonly: view.linked, required: true });
+    const secret = (label) => field(label, { type: 'password', autocomplete: 'new-password', placeholder: view.linked ? 'Keep current value' : '', required: !view.linked });
+    const key = secret('Ownly API key'), inventory = secret('Inventory Authorization (Basic …)'), hook = secret('Inbound webhook key');
+    const enabled = h('input', { type: 'checkbox', checked: view.enabled });
+    const saveButton = h('button', { type: 'submit', class: 'primary' }, 'Save Ownly settings');
+    const publishButton = h('button', { type: 'button', disabled: !view.enabled || view.menuPending }, 'Republish Ownly menu');
+    const run = async (method, url, body) => {
+      saveButton.disabled = true;
+      publishButton.disabled = true;
+      notice.textContent = '';
+      try { await api(method, url, body); await renderStore(slug); }
+      catch (e) { notice.textContent = e.message; saveButton.disabled = false; publishButton.disabled = !view.enabled || view.menuPending; }
+    };
+    publishButton.onclick = () => run('POST', `${path}/menu`);
+    return h('div', { class: 'card' }, h('h3', {}, 'Ownly'),
+      h('p', { class: 'muted' }, 'Enable Ownly in the POS Channels settings to send its menu and take orders.'),
+      view.linked ? h('p', {}, view.menuPending ? 'Ownly is processing the menu.' : view.menuPublished ? 'Ownly confirmed the menu.' : 'Waiting for a confirmed menu.',
+        view.ordering === null ? '' : view.ordering ? ' Ordering is on.' : ' Ordering is off.',
+        ` Pending order updates: ${view.pendingUpdates}. Failed order updates: ${view.failedUpdates}.`) : null,
+      view.lastError ? h('p', { class: 'err' }, view.lastError) : null,
+      h('form', { onsubmit: (e) => { e.preventDefault(); void run('PUT', path, { restaurantId: restaurant.input.value,
+        apiKey: key.input.value, inventoryAuth: inventory.input.value, webhookKey: hook.input.value, enabled: enabled.checked }); } },
+        h('div', { class: 'grid2' }, restaurant.row, key.row, inventory.row, hook.row),
+        h('label', { class: 'row' }, enabled, 'Enable Ownly for this store'),
+        h('div', { class: 'actions' }, saveButton, publishButton), notice),
+      view.webhooks ? h('div', { class: 'box' }, h('b', {}, 'Webhook URLs to register with Ownly'),
+        ...Object.entries(view.webhooks).map(([kind, url]) => h('p', {}, `${kind} `, h('code', {}, url)))) : null);
+  }
+
   const UP_PATH = (slug) => `/v1/admin/stores/${encodeURIComponent(slug)}/urbanpiper`;
   const DIR = { out: '→ UrbanPiper', in: '← UrbanPiper' };
   const acctDraft = (v) => ({ env: v.env, baseUrl: v.env === 'production' ? v.baseUrl : '', username: v.username, apiKey: '', bizId: v.bizId });
@@ -1127,9 +1413,15 @@
     if (mailDirty) return;
     const test = mailTestForm('mailTestTo', () => 'verify', 'Send a test email to', mailMsg);
     if (s.source === 'server') {
+      const SEC = { tls: 'SSL/TLS', starttls: 'STARTTLS' };
+      const rows = s.kind === 'brevo'
+        ? [kv('Provider', 'Brevo'), kv('From', s.from || '-'), kv('From name', s.fromName || '-'), kv('API key', s.secretEnding ? `ending …${s.secretEnding}` : '-')]
+        : [kv('Mail server', s.host || '-'), kv('Port', s.port ? `${s.port}${s.security ? ` (${SEC[s.security] || s.security})` : ''}` : '-'), kv('User name', s.user || '-'),
+          kv('Password', s.secretEnding ? `ending …${s.secretEnding}` : '-'), kv('From', s.from || '-'), kv('From name', s.fromName || '-')];
       $('mailCard').replaceChildren(h('p', {}, chip('ok', s.kind === 'brevo' ? 'Brevo set up on the server' : 'SMTP set up on the server')),
-        h('div', { class: 'hint' }, 'Set by HUB_BREVO_API_KEY or HUB_SMTP_HOST in /etc/posinext-cloud.env, so it is changed there (then restart the hub). Remove those lines to set it up here instead.'),
-        test, h('div', { id: 'mailMsg' }), await supportInboxBlock());
+        ...rows,
+        h('div', { class: 'hint', style: 'margin-top:8px' }, 'Set by HUB_BREVO_API_KEY or HUB_SMTP_* in /etc/posinext-cloud.env, so it is changed there (then restart the hub). Remove those lines to set it up here instead.'),
+        test, h('div', { id: 'mailMsg' }), await supportInboxBlock(), await supportMailboxBlock());
       return;
     }
     const field = (id, label, input, hint) => h('div', {}, h('label', { for: id }, label), input, hint ? h('div', { class: 'hint' }, hint) : null, h('div', { class: 'err', 'data-mail-err': id }));
@@ -1177,7 +1469,7 @@
         } }, 'Remove') : null,
         h('span', { class: 'muted' }, s.configured ? chip('ok', 'Set up') : chip('warn', 'Not set up: sign-up is closed'))),
       h('div', { class: 'hint' }, 'The password is kept in the hub database (and its backups); only its last 4 characters are shown here. Saving does not try the server: send a test email.'));
-    $('mailCard').replaceChildren(form, s.configured ? test : null, h('div', { id: 'mailMsg' }), await supportInboxBlock());
+    $('mailCard').replaceChildren(form, s.configured ? test : null, h('div', { id: 'mailMsg' }), await supportInboxBlock(), await supportMailboxBlock());
   }
   /** The support inbox: new tickets and customer replies are emailed there, and customers' email replies go to it. */
   async function supportInboxBlock() {
@@ -1199,6 +1491,60 @@
         h('button', { type: 'submit' }, 'Save inbox')),
       v.to ? null : h('div', { class: 'hint' }, 'Not set: new tickets are only shown under Support.'),
       msg);
+  }
+
+  /** The support mailbox (IMAP): each email to it becomes a support ticket with a number (checked every 2 minutes). */
+  async function supportMailboxBlock() {
+    let v;
+    try { v = await api('GET', '/v1/admin/support-mailbox'); } catch (e) { return h('div', { class: 'err' }, e.message); }
+    const msg = h('div');
+    const say = (text, ok) => msg.replaceChildren(text ? h('div', { class: ok ? 'box' : 'err' }, text) : '');
+    const status = () => [
+      v.lastCheck ? kv('Last check', `${when(v.lastCheck)}${v.lastError ? '' : ' · fine'}`) : kv('Last check', 'Not yet'),
+      v.lastError ? h('div', { class: 'err' }, `The last check failed: ${v.lastError}`) : null,
+      v.lastTicket ? kv('Last ticket from email', `#${v.lastTicket}`) : null];
+    const check = h('button', { type: 'button', onclick: async () => {
+      say(''); check.disabled = true;
+      try {
+        const r = await api('POST', '/v1/admin/support-mailbox/check');
+        v = r.mailbox;
+        say(r.error ? `Could not read the mailbox: ${r.error}` : r.checked ? `Checked: ${r.new} new ticket${r.new === 1 ? '' : 's'}, ${r.replies} repl${r.replies === 1 ? 'y' : 'ies'} added${r.skipped ? `, ${r.skipped} skipped (automatic mail, our own mail or already added)` : ''}.` : 'Not checked: the mailbox is switched off.', !r.error);
+        void renderSupport().catch(() => undefined);
+      } catch (e) { say(e.message); } finally { check.disabled = false; }
+    } }, 'Check now');
+    const head = [h('h3', { style: 'margin:22px 0 0' }, 'Support mailbox (incoming email)'),
+      h('div', { class: 'hint' }, 'Every email to this mailbox becomes a support ticket with its own number, and the sender gets the number by email. A reply with "[Ticket #1234]" in the subject is added to that ticket. The hub only reads the mail (it stays unread for you); it never moves or deletes any. The first check starts from the newest mail: mail already in the mailbox does not become tickets. Turn on IMAP access in the mailbox\'s settings (Zoho: Settings › Mail accounts › IMAP access).')];
+    if (v.source === 'server') return h('div', {}, head, h('p', {}, chip('ok', `${v.user} on ${v.host}`), ' ', h('span', { class: 'muted' }, 'set by HUB_IMAP_* on the server: change it there')), ...status(), h('div', { class: 'actions' }, check), msg);
+    const sug = v.suggested || {};
+    const host = h('input', { id: 'imapHost', value: v.host || sug.host || '', placeholder: 'imappro.zoho.in', autocomplete: 'off' });
+    const port = h('input', { id: 'imapPort', type: 'number', min: '1', max: '65535', value: String(v.port || sug.port || 993) });
+    const user = h('input', { id: 'imapUser', value: v.user || sug.user || '', placeholder: 'support@yourdomain.com', autocomplete: 'off' });
+    const pass = h('input', { id: 'imapPass', type: 'password', autocomplete: 'new-password',
+      placeholder: v.passwordEnding ? `Saved, ending ${v.passwordEnding}: leave empty to keep` : v.usesEmailPassword || sug.user ? 'Empty: the password of the mail server above' : 'App password' });
+    const on = h('input', { id: 'imapOn', type: 'checkbox', checked: v.source === 'none' ? true : v.on });
+    const errs = {};
+    const field = (id, label, input, hint) => h('div', {}, h('label', { for: id }, label), input, hint ? h('div', { class: 'hint' }, hint) : null, errs[id] = h('div', { class: 'err' }));
+    const FIELD_OF = { host: 'imapHost', port: 'imapPort', user: 'imapUser', pass: 'imapPass' };
+    const form = h('form', { style: 'margin-top:8px', oninput: () => { mailDirty = true; }, onsubmit: async (ev) => {
+        ev.preventDefault(); say(''); for (const el of Object.values(errs)) el.textContent = '';
+        try {
+          v = await api('PUT', '/v1/admin/support-mailbox', { host: host.value, port: port.value, user: user.value, pass: pass.value, on: on.checked });
+          mailDirty = false; pass.value = '';
+          say(v.on ? 'Saved. Press Check now to try it; then it is checked every 2 minutes.' : 'Saved, switched off: emails are not made into tickets.', true);
+        } catch (e) {
+          if (e.fields) for (const [k, m] of Object.entries(e.fields)) { const el = errs[FIELD_OF[k] || k]; if (el) el.textContent = m; }
+          else say(e.message);
+        }
+      } },
+      h('div', { class: 'grid' }, field('imapHost', 'IMAP server', host, 'Zoho: imappro.zoho.in (or imap.zoho.in). Gmail: imap.gmail.com.'), field('imapPort', 'Port', port, 'Usually 993 (SSL/TLS).')),
+      h('div', { class: 'grid' }, field('imapUser', 'User name', user, 'The support mailbox, e.g. support@posinext.com.'), field('imapPass', 'Password', pass, 'For Gmail and Zoho, an app password.')),
+      h('label', { class: 'row', style: 'gap:8px;margin:6px 0' }, on, 'Make a ticket of every email to this mailbox'),
+      h('div', { class: 'actions' }, h('button', { class: 'primary', type: 'submit' }, v.source === 'none' ? 'Save mailbox' : 'Save changes'), v.source !== 'none' ? check : null,
+        v.source !== 'none' ? h('button', { type: 'button', class: 'danger', onclick: async () => {
+          if (!confirm('Stop making tickets from the support mailbox?')) return;
+          try { v = await api('DELETE', '/v1/admin/support-mailbox'); mailDirty = false; await fillMail(); } catch (e) { say(e.message); }
+        } }, 'Remove') : null));
+    return h('div', {}, head, form, ...(v.source === 'none' ? [] : status()), msg);
   }
 
   // ------------------------------------------------------------ Email templates

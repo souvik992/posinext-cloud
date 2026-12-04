@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { Hub, HubError, RESERVED_SLUGS } from './hub.ts';
 import { UrbanPiper } from './urbanpiper.ts';
+import { Ownly } from './ownly.ts';
+import { DesktopUpdates, UPDATE_PATH } from './desktop-updates.ts';
 import { Brands } from './brands.ts';
 import { GuestRelay, GUEST_CSP } from './relay.ts';
 import { REQUEST_HEADERS, Tunnels } from './tunnel.ts';
@@ -20,7 +22,8 @@ import { productOf } from './products.ts';
 import { orderingChannel } from './settings.ts';
 import { Downloads } from './downloads.ts';
 import { DemoRequests } from './demo-requests.ts';
-import { Support } from './support.ts';
+import { WebsiteAnalytics, WEBSITE_REPORTS } from './website-analytics.ts';
+import { Support, type MailboxConfig } from './support.ts';
 import type { Portal } from './portal.ts';
 import type { DemoHost, DemoSeed } from './demos.ts';
 import type { PublishedMenu } from '../../contract/src/menu.ts';
@@ -40,6 +43,7 @@ export interface HttpOptions {
   publicUrl?: string;
   /** Swiggy / Zomato through UrbanPiper. Not given: one is made here (it listens to the hub; make only one per hub). */
   urbanpiper?: UrbanPiper;
+  ownly?: Ownly;
   /** DinePOS add-on guest pages relayed to the store's POS (P5-03). Not given: one is made here. */
   relay?: GuestRelay;
   /**
@@ -69,8 +73,11 @@ export interface HttpOptions {
   portal?: Portal;
   /** posinext.com "Book a Demo" requests are emailed here (HUB_DEMO_REQUEST_TO; never shown anywhere). Not set: only saved. */
   demoRequestTo?: string;
+  websiteAnalytics?: WebsiteAnalytics;
   /** New support tickets and customer replies are emailed here (HUB_SUPPORT_NOTIFY_TO, e.g. support@posinext.com). Not set: none. */
   supportNotifyTo?: string;
+  /** The support mailbox read for tickets (HUB_IMAP_*): each email to it gets a ticket number. Not set: the admin page's, if any. */
+  supportMailbox?: MailboxConfig;
   /** Warnings from the demo requests (an email that could not be sent). */
   log?: { warn(m: string): void };
 }
@@ -114,7 +121,7 @@ export function clientIp(req: IncomingMessage): string {
   return fwd.at(-1) ?? remote;
 }
 
-export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { demos: Demos | null } {
+export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { demos: Demos | null; support: Support } {
   const routes: Route[] = [];
   const add = (method: string, path: string, handler: Handler, opt: { cors?: boolean; maxBody?: number; raw?: boolean } = {}) => {
     const keys: string[] = [];
@@ -140,6 +147,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   const heartbeat = o.heartbeatMs ?? 15_000;
 
   const up = o.urbanpiper ?? new UrbanPiper(hub);
+  const ownly = o.ownly ?? new Ownly(hub);
   const relay = o.relay ?? new GuestRelay(hub);
   const tunnels = o.tunnels ?? new Tunnels();
   const deviceDomain = (o.deviceDomain ?? (o.publicUrl ? new URL(o.publicUrl).hostname : '')).toLowerCase();
@@ -279,6 +287,8 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return r;
   });
   add('POST', '/v1/account/resend', (c) => { signupLimit(c.ip); return hub.accounts.resendVerify((c.body as B)?.email); });
+  // before the email is confirmed: correct it (the password proves the account), a new code goes to the new address
+  add('POST', '/v1/account/change-email', (c) => { signupLimit(c.ip); const b = c.body as B; return hub.accounts.changeUnverifiedEmail(b?.email, b?.password, b?.newEmail); });
   add('POST', '/v1/account/verify', async (c) => { codeLimit(c.ip); const b = c.body as B; return setSession(c, await hub.accounts.verifyEmail(b?.email, b?.code, ua(c), isPortal(c))); });
   add('POST', '/v1/account/login', async (c) => { loginLimit(c.ip); captcha(c); const b = c.body as B; return setSession(c, await hub.accounts.login(b?.email, b?.password, ua(c), isPortal(c))); });
   // mobile verification: after PHONE_NOT_VERIFIED (details.pending), the SMS code signs in
@@ -311,15 +321,34 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('GET', '/v1/account/inventory', (c) => { analyticsLimit(c.ip); return hub.inventory.query(hub.accounts.session(accountToken(c)).account_id, c.query); });
   add('GET', '/v1/account/licences', (c) => {
     const user = hub.accounts.session(accountToken(c));
-    return { licences: hub.licences.forAccount(user.account_id).map(({ id, product, kind, hardwareId, storeName, licensee, seats, issuedAt, expiresAt, revokedAt, key }) => ({ id, product, kind, hardwareId, outlet: storeName, licensee, seats, issuedAt, expiresAt, revoked: revokedAt !== null, key })) };
+    return { freePlan: hub.licences.freeSales(user.account_id), licences: hub.licences.forAccount(user.account_id).map(({ id, product, kind, hardwareId, storeName, licensee, seats, issuedAt, expiresAt, revokedAt, key }) => ({ id, product, kind, hardwareId, outlet: storeName, licensee, seats, issuedAt, expiresAt, revoked: revokedAt !== null, key })) };
   });
   add('POST', '/v1/account/products', (c) => hub.accounts.setProducts(accountToken(c), (c.body as B)?.products));
   add('GET', '/v1/account/status', () => ({ signupOpen: hub.accounts.open }));
-  // P7-03: the Windows app activating on a PC (its outlet server calls this with the account's email and password)
-  const activations = new Activations(hub);
 
   // ---- P8-04: Windows downloads (src/downloads.ts). The list is public; a download needs a signed-in account (recorded).
   const downloads = o.downloads ?? new Downloads(hub.db, { log: console, now: () => hub.now(), ...(o.githubFetch ? { fetch: o.githubFetch } : {}), ...(o.downloadsDir ? { dir: o.downloadsDir } : {}) });
+  const desktopUpdates = new DesktopUpdates(hub.db, downloads);
+  add('GET', UPDATE_PATH, (c) => {
+    const release = desktopUpdates.latest();
+    if (release) return release;
+    c.res.writeHead(204, { 'Cache-Control': 'no-store' });
+    c.res.end();
+    return Symbol.for('handled');
+  });
+  add('GET', `${UPDATE_PATH}/:version/installer`, (c) => {
+    const { target, stream } = desktopUpdates.download(c.params.version!);
+    c.res.writeHead(200, {
+      'Content-Type': 'application/vnd.microsoft.portable-executable', 'Content-Length': target.size,
+      'Content-Disposition': `attachment; filename="${target.fileName}"`, 'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    stream.on('error', () => c.res.destroy());
+    stream.pipe(c.res);
+    c.res.on('close', () => stream.destroy());
+    return Symbol.for('handled');
+  });
+  add('PUT', '/v1/admin/desktop-updates/windows-x64', (c) => { admin(c); return desktopUpdates.publish(c.body, hub.now()); }, { maxBody: 16 * 1024 });
   add('GET', '/v1/downloads', async () => ({ downloads: await downloads.list() }));
   add('GET', '/v1/account/downloads/:id', async (c) => {
     const user = hub.accounts.session(accountToken(c));
@@ -349,14 +378,26 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   }, { raw: true });
   add('DELETE', '/v1/admin/downloads/:item/:version', (c) => { admin(c); downloads.remove(c.params.item!, decodeURIComponent(c.params.version!)); return { ok: true }; });
 
+  const websiteAnalytics = o.websiteAnalytics ?? new WebsiteAnalytics(hub, o.log);
+  add('GET', '/v1/website/tracking', () => websiteAnalytics.publicConfig(), { cors: true });
+  const webAnalyticsPath = '/v1/admin/website-analytics';
+  add('GET', webAnalyticsPath + '/integrations', (c) => { admin(c); return websiteAnalytics.integrations(); });
+  add('PUT', webAnalyticsPath + '/integrations', (c) => { admin(c); return { settings: websiteAnalytics.save(c.body) }; }, { maxBody: 4096 });
+  for (const report of WEBSITE_REPORTS) {
+    add('GET', webAnalyticsPath + '/' + report, (c) => { admin(c); return websiteAnalytics.report(report, c.query); });
+  }
+
   // ---- posinext.com "Book a Demo" form (src/demo-requests.ts): open to the website (CORS), rate limited
-  const demoRequests = new DemoRequests(hub, o.demoRequestTo, o.log);
+  const support = new Support(hub, o.supportNotifyTo, o.log, o.supportMailbox);
+  // P7-03: the Windows app activating on a PC (its outlet server calls this with the account's email and password);
+  // a free licence request from the app opens a support ticket (src/activation.ts)
+  const activations = new Activations(hub, support);
+  const demoRequests = new DemoRequests(hub, o.demoRequestTo, o.log, support);
   const demoRequestLimit = limiter(() => 10);
   add('POST', '/v1/demo-requests', (c) => { demoRequestLimit(c.ip); return demoRequests.submit(c.body, c.ip); }, { cors: true, maxBody: 8 * 1024 });
   add('GET', '/v1/admin/demo-requests', (c) => { admin(c); return { requests: demoRequests.list() }; });
 
   // ---- P8-08: support tickets, announcements, knowledge base, service status (src/support.ts)
-  const support = new Support(hub, o.supportNotifyTo, o.log);
   const inboxView = () => ({ source: support.serverInbox ? 'server' : support.notifyTo ? 'admin' : 'none', to: support.notifyTo ?? '' });
   add('GET', '/v1/admin/support-inbox', (c) => { admin(c); return inboxView(); });
   add('PUT', '/v1/admin/support-inbox', (c) => {
@@ -371,8 +412,13 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('GET', '/v1/account/tickets/:id', (c) => support.oneOfMine(accountToken(c), c.params.id!));
   add('POST', '/v1/account/tickets/:id/reply', (c) => { ticketLimit(c.ip); return support.reply(accountToken(c), c.params.id!, c.body); });
   add('POST', '/v1/account/tickets/:id/close', (c) => support.closeMine(accountToken(c), c.params.id!));
+  // the support mailbox (src/imap.ts): each email to it gets a ticket number (checked every 2 minutes by src/main.ts)
+  add('GET', '/v1/admin/support-mailbox', (c) => { admin(c); return support.mailboxView(); });
+  add('PUT', '/v1/admin/support-mailbox', (c) => { admin(c); return support.saveMailbox(c.body); });
+  add('DELETE', '/v1/admin/support-mailbox', (c) => { admin(c); return support.removeMailbox(); });
+  add('POST', '/v1/admin/support-mailbox/check', async (c) => { admin(c); const r = await support.checkMailbox(); return { ...r, mailbox: support.mailboxView() }; });
   add('GET', '/v1/admin/tickets', (c) => { admin(c); return { tickets: support.adminList() }; });
-  add('GET', '/v1/admin/tickets/:id', (c) => { admin(c); return support.adminGet(c.params.id!); });
+  add('GET', '/v1/admin/tickets/:id', (c) => { admin(c); const t = support.adminGet(c.params.id!); return { ...t, freeRequest: activations.freeRequestForTicket(t.id) }; });
   add('POST', '/v1/admin/tickets/:id/reply', async (c) => { admin(c); return support.adminReply(c.params.id!, c.body); });
   add('POST', '/v1/admin/tickets/:id/close', (c) => { admin(c); return support.adminClose(c.params.id!); });
   add('GET', '/v1/announcements', (c) => ({ announcements: support.announcements(c.query.get('product') ?? undefined) }));
@@ -398,6 +444,12 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   });
   const activateLimit = limiter(() => 10);
   add('POST', '/v1/activate', async (c) => { activateLimit(c.ip); return activations.activate((c.body ?? {}) as ActivateInput); });
+  // "Request free licence" in the apps (2026-11-30): a ticket; the admin approves or declines it
+  const freeRequestLimit = limiter(() => 5);
+  add('POST', '/v1/free-licence/request', async (c) => { freeRequestLimit(c.ip); return activations.requestFree((c.body ?? {}) as ActivateInput); });
+  add('GET', '/v1/admin/free-requests', (c) => { admin(c); return { requests: activations.freeRequests() }; });
+  add('POST', '/v1/admin/free-requests/:id/approve', async (c) => { admin(c); return activations.approveFree(c.params.id!); });
+  add('POST', '/v1/admin/free-requests/:id/decline', async (c) => { admin(c); return activations.declineFree(c.params.id!, (c.body as { reason?: unknown } | null)?.reason); });
   // P7-04: the browser demo (src/demos.ts), for a signed-in person. P8-05 (ADR-0007): off unless the cloud is started
   // with it (HUB_BROWSER_DEMO=1); the trial is the Windows app.
   const demoLimit = limiter(() => 5);
@@ -414,6 +466,8 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   });
   add('GET', '/v1/admin/demos', (c) => { admin(c); return { demos: demos?.adminList() ?? [], available: demos ? demos.unavailable() === null : false, reason: demos?.unavailable() ?? 'Not set up.' }; });
   add('GET', '/v1/admin/accounts', (c) => { admin(c); return { accounts: hub.accounts.adminList(), signupOpen: hub.accounts.open }; });
+  add('POST', '/v1/admin/accounts/:id/confirm-email', (c) => { admin(c); return hub.accounts.adminConfirmEmail(c.params.id!); });
+  add('POST', '/v1/admin/accounts/:id/resend-code', (c) => { admin(c); return hub.accounts.adminResendCode(c.params.id!); });
   add('POST', '/v1/admin/accounts/:id/delete', (c) => { admin(c); return hub.deleteAccount(c.params.id!, { revokeKeys: (c.body as { revokeKeys?: unknown } | null)?.revokeKeys === true }); });
   // a second 30-day trial (testing, or agreed with a customer): revokes the trial keys, clears the trial claims
   add('POST', '/v1/admin/trials/reset', (c) => {
@@ -481,6 +535,14 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return { store: st.slug, account: acc.name };
   });
   add('POST', '/v1/admin/grants/:id/revoke', (c) => { admin(c); return hub.licences.revoke(c.params.id!, (c.body as { reason?: unknown } | null)?.reason); });
+  // change a key: a new key with the changes replaces it (keys are signed and append-only)
+  add('POST', '/v1/admin/grants/:id/replace', (c) => {
+    admin(c);
+    const b = (c.body ?? {}) as { hardwareId?: unknown; days?: unknown; terminals?: unknown; captains?: unknown; kds?: unknown; licensee?: unknown };
+    return hub.licences.replace(c.params.id!, { hardwareId: b.hardwareId, days: b.days, licensee: b.licensee, seats: { terminals: b.terminals as number, captains: b.captains as number, kds: b.kds as number } });
+  });
+  add('GET', '/v1/admin/accounts/:id', (c) => { admin(c); return hub.adminAccount(c.params.id!); });
+  add('POST', '/v1/admin/accounts/:id/users/:user/password', (c) => { admin(c); return hub.accounts.adminSetPassword(c.params.id!, c.params.user!, (c.body as { password?: unknown } | null)?.password); });
   add('POST', '/v1/admin/stores/:slug/site-password', (c) => { admin(c); return hub.newSitePassword(c.params.slug!); });
   add('GET', '/v1/admin/stores/:slug/orders', (c) => { admin(c); return hub.adminOrders({ slug: c.params.slug!, limit: Number(c.query.get('limit') ?? 50) }); });
   add('POST', '/v1/admin/devices/:id/revoke', (c) => { admin(c); hub.revokeDevice(c.params.id!); return { ok: true }; });
@@ -510,12 +572,27 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('POST', '/v1/admin/stores/:slug/urbanpiper/store', (c) => { admin(c); return up.pushStore(c.params.slug!); });
   add('POST', '/v1/admin/stores/:slug/urbanpiper/menu', (c) => { admin(c); return up.pushMenu(c.params.slug!, base(c)); });
   add('POST', '/v1/urbanpiper/:bizId', (c) => up.webhook(c.params.bizId!, c.req.headers, c.body), { maxBody: 2 * 1024 * 1024 });
+  add('GET', '/v1/admin/stores/:slug/ownly', (c) => { admin(c); return ownly.view(c.params.slug!); });
+  add('PUT', '/v1/admin/stores/:slug/ownly', (c) => { admin(c); return ownly.save(c.params.slug!, c.body); });
+  add('POST', '/v1/admin/stores/:slug/ownly/menu', (c) => { admin(c); return ownly.republish(c.params.slug!); });
+  add('POST', '/v1/ownly-menu-result/:token', (c) => ownly.callback(c.params.token!, c.body), { maxBody: 256 * 1024 });
+  for (const kind of ['order', 'order-status', 'rider-status'] as const) {
+    const receive = (c: Ctx) => ownly.webhook(c.params.slug!, kind, c.req.headers.key, c.body);
+    add('POST', `/v1/ownly/:slug/api/v1/${kind}`, receive, { maxBody: kind === 'order' ? 2 * 1024 * 1024 : 64 * 1024 });
+    if (kind === 'order') add('POST', '/v1/ownly/:slug/api/v1/order/', receive, { maxBody: 2 * 1024 * 1024 });
+  }
 
   // ---- POS
   add('POST', '/v1/pos/pair', (c) => { pairLimit(c.ip); const b = c.body as { code?: string; deviceName?: string }; return hub.pair(String(b?.code ?? ''), String(b?.deviceName ?? 'POS')); });
   add('PUT', '/v1/pos/menu', (c) => hub.publishMenu(device(c), c.body as PublishedMenu), { maxBody: 4 * 1024 * 1024 });
-  add('PUT', '/v1/pos/status', (c) => hub.setStatus(device(c), c.body as { accepting: boolean; reason?: string }));
+  add('PUT', '/v1/pos/status', (c) => {
+    const dev = device(c);
+    const result = hub.setStatus(dev, c.body as { accepting: boolean; reason?: string });
+    const ownlyStatus = ownly.posStatus(dev.storeId);
+    return ownlyStatus ? { ...result, ownly: ownlyStatus } : result;
+  });
   add('GET', '/v1/pos/orders', (c) => hub.openOrders(device(c)));
+  add('GET', '/v1/pos/orders/:id/ownly-contact', (c) => ownly.contact(device(c).storeId, c.params.id!, c.query.get('to')));
   add('POST', '/v1/pos/sync/batches', (c) => hub.sync.receive(device(c), c.body), { maxBody: 4 * 1024 * 1024 }); // DinePOS sales sync
   add('GET', '/v1/pos/licence', (c) => hub.sync.licence(device(c)));
   add('PUT', '/v1/pos/inventory', (c) => hub.inventory.putStock(device(c), c.body), { maxBody: 2 * 1024 * 1024 }); // the outlet's stock list as it is now
@@ -538,8 +615,14 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   };
   // ---- bills on WhatsApp (src/whatsapp-bills.ts): the POS sends a bill to a number, or keeps it here for its QR
   add('GET', '/v1/pos/whatsapp', (c) => { device(c); return hub.whatsapp.forPos(); });
-  add('PUT', '/v1/pos/bills/:code', (c) => hub.whatsapp.putBill(device(c), c.params.code!, c.body), { maxBody: 256 * 1024 });
-  add('POST', '/v1/pos/bills/:code/whatsapp', (c) => hub.whatsapp.sendBill(device(c), c.params.code!, c.body, base(c)), { maxBody: 256 * 1024 });
+  // not in the Free plan (2026-11-29): an outlet on a Free key gets PLAN_REQUIRED (the app says so; its bill QR stays off)
+  const paidDevice = (c: Ctx) => {
+    const d = device(c);
+    if (hub.licences.storeOnFree(d.storeId)) throw new HubError('PLAN_REQUIRED', 'Bills on WhatsApp are not in the Free plan. Choose a plan at portal.posinext.com to use them.', 403, { feature: 'whatsapp' });
+    return d;
+  };
+  add('PUT', '/v1/pos/bills/:code', (c) => hub.whatsapp.putBill(paidDevice(c), c.params.code!, c.body), { maxBody: 256 * 1024 });
+  add('POST', '/v1/pos/bills/:code/whatsapp', (c) => hub.whatsapp.sendBill(paidDevice(c), c.params.code!, c.body, base(c)), { maxBody: 256 * 1024 });
   // the customer's bill: a page and its PDF (the code is the only key), and the QR printed on the bill
   const billLimit = limiter(() => 120);
   add('GET', '/b/:code', (c) => {
@@ -640,6 +723,15 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return { available: !!hosted?.available, ...s, deviceUrl: outletUrl(slug), setup };
   };
   add('GET', '/v1/admin/stores/:slug/hosted', (c) => { admin(c); return hostedView(c.params.slug!); });
+  // deleting a store: a cloud-hosted outlet's server is stopped and its data folder removed first, then Hub.deleteStore
+  add('POST', '/v1/admin/stores/:slug/delete', async (c) => {
+    admin(c);
+    const b = (c.body ?? {}) as { confirm?: unknown; revokeKeys?: unknown };
+    const st = hub.store({ slug: c.params.slug! });
+    if (b.confirm !== st.slug) throw new HubError('VALIDATION', `Type the store address (${st.slug}) to confirm.`, 400, { fields: { confirm: 'Type the store address.' } });
+    if (hosted && one(hub.db, 'SELECT 1 FROM hosted_outlet WHERE store_id = ?', st.id)) await hosted.remove(st.slug);
+    return hub.deleteStore(st.slug, { revokeKeys: b.revokeKeys === true });
+  });
   add('PUT', '/v1/admin/stores/:slug/hosted', async (c) => {
     admin(c);
     const on = (c.body as { enabled?: unknown } | null)?.enabled === true;
@@ -761,9 +853,28 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
 
   const pub = o.publicDir ?? join(import.meta.dirname, '..', 'public');
 
+  add('GET', '/v1/admin-assets/:name', (c) => {
+    const name = c.params.name!;
+    const types: Record<string, string> = {
+      'website-analytics.js': 'text/javascript; charset=utf-8',
+      'world-countries.json': 'application/json; charset=utf-8',
+    };
+    if (!Object.hasOwn(types, name)) throw new HubError('NOT_FOUND', 'Not found.', 404);
+    c.res.writeHead(200, { 'Content-Type': types[name]!, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' });
+    c.res.end(readFileSync(join(pub, name)));
+    return Symbol.for('handled');
+  });
+
+  add('GET', '/v1/website/tracker\\.js', (c) => {
+    c.res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-site' });
+    c.res.end(readFileSync(join(pub, 'website-tracker.js')));
+    return Symbol.for('handled');
+  });
+
   // ---- admin page (no secrets inside: it asks for the admin key and sends it with each call)
   add('GET', '/admin', (c) => {
-    c.res.writeHead(200, { ...PAGE_HEADERS, 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'" });
+    c.res.writeHead(200, { ...PAGE_HEADERS, 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'" });
     c.res.end(readFileSync(join(pub, 'admin.html')));
     return Symbol.for('handled');
   });
@@ -885,7 +996,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   // Node ends a request that takes longer than 5 minutes to arrive; an installer (150 MB) over a slow upload link can
   // take longer (P8-11). Headers must still arrive within headersTimeout (60 s), so a slow-headers client gains nothing.
   server.requestTimeout = 60 * 60_000;
-  return Object.assign(server, { demos });
+  return Object.assign(server, { demos, support });
 }
 
 /**

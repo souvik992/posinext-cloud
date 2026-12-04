@@ -4,7 +4,7 @@
 import { computeInvoice } from '../../core/tax.ts';
 import { mulDivRound } from '../../core/money.ts';
 import type { TaxableLineInput } from '../../core/tax.ts';
-import type { OrderLine } from './types.ts';
+import type { OrderLine, SalesChannel } from './types.ts';
 import type { ServiceabilityConfig } from './serviceability.ts';
 
 export interface MenuItem {
@@ -15,9 +15,11 @@ export interface MenuItem {
   /** A short description for the online menu. */
   description?: string | null;
   /** The sales channels that list this item (menu sync per channel). Missing: every channel. */
-  channels?: Array<'app' | 'website' | 'swiggy' | 'zomato'>;
+  channels?: SalesChannel[];
+  /** Menu on/off: channels where this item is sold out although `available` is true (the others still sell it). Missing: none. */
+  soldOutOn?: SalesChannel[];
   /** A channel's own price for this item (paise) when the channel does not use the POS price. */
-  prices?: Partial<Record<'app' | 'website' | 'swiggy' | 'zomato', number>>;
+  prices?: Partial<Record<SalesChannel, number>>;
 }
 
 /** How a channel prices the menu: the POS price, or the POS price plus a percentage (to whole rupees) with per-item prices. */
@@ -35,7 +37,8 @@ export function channelPrice(itemId: string, posPrice: number, p: ChannelPricing
 export interface MenuModifierGroup { id: string; name: string; minSelect: number; maxSelect: number; modifiers: Array<{ id: string; name: string; price: number }> }
 export interface StoreOptions {
   acceptMode: 'manual' | 'auto'; acceptTimeoutMin: number;
-  channels: { app: boolean; website: boolean; swiggy: boolean; zomato: boolean };
+  channels: { app: boolean; website: boolean; swiggy: boolean; zomato: boolean; ownly?: boolean };
+  ownlyPrepMinutes?: number;
   fulfilment: { pickup: boolean; delivery: boolean }; payments: { online: boolean; cod: boolean };
 }
 /** Everything a POS publishes (PUT /v1/pos/menu). `version` increases with every change. */
