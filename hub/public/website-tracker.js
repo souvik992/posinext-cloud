@@ -6,6 +6,8 @@
 
   const consentCookie = 'posinext_analytics';
   const readConsent = () => document.cookie.split('; ').find((item) => item.startsWith(consentCookie + '='))?.split('=')[1];
+  // Analytics is on by default. Only a visitor who turned it off in Analytics preferences is left out.
+  const allowed = () => readConsent() !== 'no';
   const cookieScope = '; Path=/; Domain=posinext.com; Secure; SameSite=Lax';
   const api = marketing ? 'https://portal.posinext.com/v1/website/tracking' : '/v1/website/tracking';
   const canonical = new URL(portal ? '/register' : document.querySelector('link[rel=canonical]')?.href ?? '/', location.origin);
@@ -26,7 +28,7 @@
   }
 
   function emit(name, buttonName) {
-    if (!actions.has(name) || !buttonNames.has(buttonName) || readConsent() !== 'yes') return;
+    if (!actions.has(name) || !buttonNames.has(buttonName) || !allowed()) return;
     if (!loaded) { if (queue.length < 12) queue.push([name, buttonName]); return; }
     if (active) window.gtag('event', name, { send_to: ids.measurementId, page_location: page, button_name: buttonName });
   }
@@ -49,7 +51,7 @@
   }
 
   function start() {
-    if (readConsent() !== 'yes') return;
+    if (!allowed()) return;
     if (ids.measurementId && !active) {
       active = true;
       window['ga-disable-' + ids.measurementId] = false;
@@ -99,8 +101,8 @@
 
   // A shared preference can change on another tab or the other POSINEXT subdomain.
   window.addEventListener('focus', () => {
-    if (active || clarityLoaded) { if (readConsent() !== 'yes') stop(); }
-    else if (loaded && readConsent() === 'yes') start();
+    if (active || clarityLoaded) { if (!allowed()) stop(); }
+    else if (loaded && allowed()) start();
   });
 
   function preferences() {
@@ -109,7 +111,7 @@
     panel.className = 'analytics-consent';
     panel.setAttribute('aria-label', 'Analytics preferences');
     const text = document.createElement('p');
-    text.textContent = 'Allow optional analytics to help us understand how people use POSINEXT. You can change your choice in Analytics preferences.';
+    text.textContent = 'POSINEXT uses analytics to understand how people use the site. You can turn it off here.';
     const actions = document.createElement('div');
     const button = (label, allowed) => {
       const element = document.createElement('button');
@@ -124,9 +126,9 @@
     };
     const privacy = document.createElement('a');
     privacy.href = '/privacy/'; privacy.textContent = 'Privacy notice';
-    actions.append(button('Decline', false), button('Allow analytics', true), privacy);
+    actions.append(button('Turn off analytics', false), button('Keep analytics on', true), privacy);
     panel.append(text, actions);
-    panel.hidden = Boolean(readConsent());
+    panel.hidden = true; // no banner: the panel opens only from the footer's Analytics preferences link
     document.body.append(panel);
     if (settings) {
       settings.hidden = false;
@@ -147,7 +149,7 @@
       else if (protocol === 'https:' && ['wa.me', 'api.whatsapp.com', 'www.whatsapp.com', 'web.whatsapp.com'].includes(hostname)) emit('whatsapp_click', 'whatsapp_link');
     });
   }
-  if (portal && readConsent() !== 'yes') return;
+  if (portal && !allowed()) return;
   fetch(api, { credentials: 'omit', signal: AbortSignal.timeout(5000) }).then((r) => r.ok ? r.json() : null).then((config) => {
     if (!config) return;
     const measurementId = portal ? config.portalMeasurementId || config.measurementId : config.measurementId;
