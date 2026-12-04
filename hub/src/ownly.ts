@@ -1,3 +1,5 @@
+import { runOperation } from './request-context.ts';
+import { outbox as outboxMetrics } from './metrics.ts';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { TERMINAL } from '../../contract/src/order.ts';
 import type { Order, RejectReason } from '../../contract/src/types.ts';
@@ -57,6 +59,11 @@ export class Ownly {
     this.publicBase = httpsUrl(options.publicBase);
     this.defaultImage = httpsUrl(options.defaultImage);
     hub.bus.on('moving', (order: Order, by: string) => this.queueStatus(order, by));
+    // metrics (src/metrics.ts), read when /metrics is asked for: pending rows only, through ownly_outbox_due (a covering
+    // index). The outbox keeps no creation time, so its age is how long the most overdue item has been due.
+    const depth = () => one<{ n: number; due: number | null }>(this.hub.db, 'SELECT COUNT(*) AS n, MIN(next_at) AS due FROM ownly_outbox WHERE done_at IS NULL');
+    outboxMetrics.pending.collectWith(() => [[{ outbox: 'ownly' }, depth()?.n ?? 0]], 'ownly');
+    outboxMetrics.overdue.collectWith(() => { const d = depth(); return [[{ outbox: 'ownly' }, d?.due == null ? 0 : Math.max(0, (this.hub.now() - d.due) / 1000)]]; }, 'ownly');
   }
 
   private link(id: string) { return one<Link>(this.hub.db, 'SELECT * FROM ownly_link WHERE store_id = ?', id); }
@@ -238,9 +245,16 @@ export class Ownly {
   }
 
   pump(): Promise<void> {
-    if (!this.apiBase || !this.publicBase) return Promise.resolve();
-    this.running ??= this.pumpOnce().finally(() => { this.running = null; });
+    if (!this.apiBase || !this.publicBase || this.stopped) return Promise.resolve();
+    // a round is its own operation: it sends whatever is due, not only what the request that kicked it queued
+    this.running ??= runOperation('ownly-outbox', () => this.pumpOnce()).finally(() => { this.running = null; });
     return this.running;
+  }
+  private stopped = false;
+  /** Shutdown: no new rounds start (the outbox keeps what is due for the next start); resolves when the round already running has finished. Never rejects. */
+  stop(): Promise<void> {
+    this.stopped = true;
+    return (this.running ?? Promise.resolve()).catch(() => undefined);
   }
 
   private async pumpOnce() {
@@ -256,11 +270,13 @@ export class Ownly {
         try {
           await this.post(link, 'order-status', JSON.parse(row.body_json));
           exec(this.hub.db, 'UPDATE ownly_outbox SET done_at = ?, last_error = NULL WHERE id = ? AND done_at IS NULL', this.hub.now(), row.id);
+          outboxMetrics.processed.inc({ outbox: 'ownly', result: 'sent' });
         } catch (e) {
           const permanent = e instanceof OwnlyRequestError && e.status >= 400 && e.status < 500 && ![401, 403, 408, 429].includes(e.status);
           const next = this.hub.now() + Math.min(5 * 60_000, RETRY_MS * 2 ** Math.min(row.attempts, 4));
           exec(this.hub.db, 'UPDATE ownly_outbox SET attempts = attempts + 1, next_at = ?, done_at = ?, last_error = ? WHERE id = ? AND done_at IS NULL',
             next, permanent ? this.hub.now() : null, (e as Error).message, row.id);
+          outboxMetrics.processed.inc({ outbox: 'ownly', result: permanent ? 'failed' : 'retry' });
         }
       }
     };

@@ -7,6 +7,7 @@ import { productOf, type ProductCode } from './products.ts';
 import { renderMail } from './mail-templates.ts';
 import { fetchNewMail, imapHostFor, type ImapState } from './imap.ts';
 import { parseMail, type ParsedMail } from './mime.ts';
+import { logger } from './logger.ts';
 
 /**
  * Support in the customer portal (P8-08, ADR-0007): tickets with replies (customer and vendor), announcements and a
@@ -86,7 +87,7 @@ export class Support {
   /** `notifyTo`: the support inbox from the server (HUB_SUPPORT_NOTIFY_TO); else the one saved on the admin page (Email). */
   /** HUB_IMAP_HOST, HUB_IMAP_USER, HUB_IMAP_PASS (+ HUB_IMAP_PORT): the support mailbox, set on the server. */
   readonly serverMailbox: MailboxConfig | undefined;
-  constructor(hub: Hub, notifyTo?: string, log: { warn(m: string): void } = console, mailbox?: MailboxConfig) {
+  constructor(hub: Hub, notifyTo?: string, log: { warn(m: string): void } = logger, mailbox?: MailboxConfig) {
     this.hub = hub;
     this.serverInbox = notifyTo?.trim() || undefined;
     this.serverMailbox = mailbox;

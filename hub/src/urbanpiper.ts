@@ -1,3 +1,5 @@
+import { runOperation } from './request-context.ts';
+import { outbox as outboxMetrics } from './metrics.ts';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { exec, many, one } from './db.ts';
 import { HubError } from './hub.ts';
@@ -107,8 +109,13 @@ export class UrbanPiper {
     this.kick = o.kick ?? true;
     this.allowLocal = o.allowLocalWebhooks ?? false;
     this.log = o.log;
+    // metrics (src/metrics.ts), read when /metrics is asked for: pending rows only, through up_outbox_due (done_at, next_at)
+    const depth = () => one<{ n: number; due: number | null; oldest: number | null }>(this.hub.db, 'SELECT COUNT(*) AS n, MIN(next_at) AS due, MIN(created_at) AS oldest FROM up_outbox WHERE done_at IS NULL');
+    outboxMetrics.pending.collectWith(() => [[{ outbox: 'urbanpiper' }, depth()?.n ?? 0]], 'urbanpiper');
+    outboxMetrics.overdue.collectWith(() => { const d = depth(); return [[{ outbox: 'urbanpiper' }, d?.due == null ? 0 : Math.max(0, (this.hub.now() - d.due) / 1000)]]; }, 'urbanpiper');
+    outboxMetrics.oldest.collectWith(() => { const d = depth(); return [[{ outbox: 'urbanpiper' }, d?.oldest == null ? 0 : Math.max(0, (this.hub.now() - d.oldest) / 1000)]]; }, 'urbanpiper');
     // never let a problem here break what the hub was doing (the event already happened)
-    const safe = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => { try { fn(...a); } catch (e) { this.log?.warn('urbanpiper', String(e)); } };
+    const safe = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => { try { fn(...a); } catch (e) { this.log?.warn('urbanpiper: a step failed', { event: 'URBANPIPER_STEP_FAILED', error: e }); } };
     hub.bus.on('moved', safe((storeId: string, order: Order, by: string) => this.onMoved(storeId, order, by)));
     // the POS's sales channels come with its menu: a platform switched off there closes the store on it
     hub.bus.on('menu', safe((storeId: string) => { this.onMenu(storeId); this.onStatus(storeId, true); }));
@@ -575,8 +582,16 @@ export class UrbanPiper {
 
   /** Sends what is due. Safe to call often (the hub's timer calls it every few seconds). */
   pump(): Promise<void> {
-    if (!this.running) this.running = this.pumpOnce().finally(() => { this.running = null; });
+    if (this.stopped) return Promise.resolve();
+    // a round is its own operation: it sends whatever is due, not only what the request that kicked it queued
+    if (!this.running) this.running = runOperation('urbanpiper-outbox', () => this.pumpOnce()).finally(() => { this.running = null; });
     return this.running;
+  }
+  private stopped = false;
+  /** Shutdown: no new rounds start (the outbox keeps what is due for the next start); resolves when the round already running has finished. Never rejects. */
+  stop(): Promise<void> {
+    this.stopped = true;
+    return (this.running ?? Promise.resolve()).catch(() => undefined);
   }
   private async pumpOnce() {
     const due = many<{ id: number; store_id: string | null; kind: string; method: string; path: string; body_json: string; label: string; order_id: string | null; attempts: number }>(this.hub.db,
@@ -586,6 +601,7 @@ export class UrbanPiper {
       const l = row.store_id ? this.link(row.store_id) : null;
       const finish = (ok: boolean, text: string) => {
         exec(this.hub.db, 'UPDATE up_outbox SET done_at = ?, last_error = ? WHERE id = ?', this.hub.now(), ok ? null : text, row.id);
+        outboxMetrics.processed.inc({ outbox: 'urbanpiper', result: ok ? 'sent' : 'failed' });
         this.note(row.store_id, 'out', row.label, ok, text);
         // the store should know when Swiggy / Zomato did not take something about one of its orders
         if (!ok && row.order_id && row.store_id) try { this.hub.addNotice(row.store_id, row.order_id, `Not taken by ${row.label}: ${text}`); } catch { /* order gone */ }
@@ -601,6 +617,7 @@ export class UrbanPiper {
         if (!(e instanceof Retry)) { finish(false, String((e as Error).message)); continue; }
         const attempts = row.attempts + 1;
         if (attempts >= 10) { finish(false, `Gave up after ${attempts} tries: ${e.message}`); continue; }
+        outboxMetrics.processed.inc({ outbox: 'urbanpiper', result: 'retry' });
         exec(this.hub.db, 'UPDATE up_outbox SET attempts = ?, next_at = ?, last_error = ? WHERE id = ?', attempts, this.hub.now() + Math.min(600_000, 15_000 * 2 ** row.attempts) + (/too many/.test(e.message) ? 60_000 : 0), e.message, row.id);
       }
     }

@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import type { Duplex } from 'node:stream';
 import { exec, many, one } from './db.ts';
 import { HubError } from './hub.ts';
+import { hosted as hostedMetrics } from './metrics.ts';
+import { runOperation } from './request-context.ts';
 import type { Hub } from './hub.ts';
 
 /**
@@ -62,6 +64,11 @@ export class HostedOutlets {
     this.hub = hub;
     this.o = { node: process.execPath, basePort: 5100, ...o };
     exec(hub.db, `CREATE TABLE IF NOT EXISTS hosted_outlet (store_id TEXT PRIMARY KEY REFERENCES store(id), port INTEGER NOT NULL UNIQUE, host_key TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL)`);
+    // metrics (src/metrics.ts), read when /metrics is asked for: the table has one row per hosted outlet
+    hostedMetrics.outlets.collectWith(() => [
+      [{ state: 'configured' }, one<{ n: number }>(this.hub.db, 'SELECT COUNT(*) AS n FROM hosted_outlet WHERE enabled = 1')?.n ?? 0],
+      [{ state: 'running' }, [...this.running.values()].filter((x) => x.child && x.child.exitCode === null).length],
+    ]);
   }
 
   get available(): boolean {
@@ -127,7 +134,15 @@ export class HostedOutlets {
     return { hosted: r?.enabled === 1, running: !!run?.child && run.child.exitCode === null, port: r?.port ?? null, restarts: run?.restarts ?? 0, lastExit: run?.lastExit ?? null, startedAt: run?.startedAt ?? null };
   }
 
+  /**
+   * The outlet server process is its own operation (src/request-context.ts): it outlives the admin request that may
+   * have started it, so its exit, restart and log lines never carry that request's id.
+   */
   private spawn(r: Row): void {
+    runOperation('hosted-outlet', () => this.startChild(r));
+  }
+
+  private startChild(r: Row): void {
     if (this.stopping) return;
     const run = this.running.get(r.store_id) ?? { child: null, restarts: 0, lastExit: null, startedAt: null, timer: null };
     this.running.set(r.store_id, run);
@@ -165,6 +180,7 @@ export class HostedOutlets {
       run.lastExit = `${signal ?? `exit ${code}`}${stderr.trim() ? `: ${stderr.trim().split('\n').slice(-3).join(' | ')}` : ''}`;
       if (this.stopping || !this.isHosted(r.store_id)) return;
       run.restarts++;
+      hostedMetrics.restarts.inc();
       this.o.log?.warn('hosted outlet stopped; restarting', { storeId: r.store_id, lastExit: run.lastExit });
       const wait = Math.min(30_000, 1000 * 2 ** Math.min(run.restarts, 5));
       run.timer = setTimeout(() => {
@@ -192,8 +208,21 @@ export class HostedOutlets {
     });
   }
 
-  async stop(): Promise<void> {
+  /**
+   * Shutdown has begun: outlet servers keep running (requests in progress finish), but one that exits is not started
+   * again, and restarts already waiting are cancelled. systemd's default KillMode (control-group) signals the outlet
+   * servers together with the cloud, so they may exit while the cloud is still draining.
+   */
+  stopRestarts(): void {
     this.stopping = true;
+    for (const run of this.running.values()) {
+      if (run.timer) clearTimeout(run.timer);
+      run.timer = null;
+    }
+  }
+
+  async stop(): Promise<void> {
+    this.stopRestarts();
     await Promise.all([...this.running.keys()].map((id) => this.kill(id)));
   }
 
@@ -250,18 +279,25 @@ export class HostedOutlets {
     for (const [k, v] of Object.entries(req.headers)) if (!STRIP.has(k.toLowerCase()) && v !== undefined) headers[k] = v;
     const up = http.request({ host: '127.0.0.1', port: r.port, method: req.method, path: req.url, headers }, (ures) => {
       res.writeHead(ures.statusCode ?? 502, ures.headers);
+      // the outlet's server ending mid-answer: the device's answer is cut short (it cannot be replaced)
+      ures.on('error', () => res.destroy());
       ures.pipe(res);
     });
-    up.on('error', () => unavailable(res));
+    // the outlet's server is starting, restarting or gone: expected while it (re)starts, so info, not error
+    up.on('error', (e) => {
+      this.o.log?.info('hosted outlet did not answer', { event: 'HOSTED_PROXY_FAILED', storeId, error: e });
+      unavailable(res);
+    });
     req.pipe(up);
   }
 
   /** A device's live stream: the upgrade request (stripped) and then the raw connection, both ways. */
-  proxyUpgrade(storeId: string, req: IncomingMessage, socket: Duplex, head: Buffer): void {
+  /** Returns false when the stream was refused (the outlet's server is not running), true once it is being passed on. */
+  proxyUpgrade(storeId: string, req: IncomingMessage, socket: Duplex, head: Buffer): boolean {
     const r = this.row(storeId);
     if (!r?.enabled || !this.running.get(storeId)?.child) {
       socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
-      return;
+      return false;
     }
     const up = net.connect(r.port, '127.0.0.1', () => {
       let head1 = `${req.method} ${req.url} HTTP/1.1\r\n`;
@@ -279,6 +315,7 @@ export class HostedOutlets {
     socket.on('error', end);
     up.on('close', end);
     socket.on('close', end);
+    return true;
   }
 }
 

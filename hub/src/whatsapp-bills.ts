@@ -3,6 +3,7 @@ import { exec, many, one } from './db.ts';
 import type { Db } from './db.ts';
 import { HubError } from './hub.ts';
 import type { DeviceRef } from './hub.ts';
+import { externalMessage } from './errors.ts';
 import type { SalesSync } from './sync.ts';
 import type { SendSms } from './sms.ts';
 import { checkBillDoc, rupees } from './bill-doc.ts';
@@ -215,7 +216,7 @@ export class WhatsAppHub {
     } catch (e) {
       if (e instanceof HubError) throw e;
       this.record(null, 'test', mobile, false, String((e as Error).message ?? e));
-      throw new HubError('WHATSAPP_FAILED', String((e as Error).message ?? e), 502);
+      throw new HubError('WHATSAPP_FAILED', externalMessage(e), 502);
     }
   }
 
@@ -261,7 +262,7 @@ export class WhatsAppHub {
     try { await this.sendBillTemplate(c, wa, mobile, code, doc, base); }
     catch (e) {
       this.record(dev.storeId, 'bill', mobile, false, String((e as Error).message ?? e));
-      throw new HubError('WHATSAPP_FAILED', `WhatsApp did not take the bill: ${String((e as Error).message ?? e)}`, 502);
+      throw new HubError('WHATSAPP_FAILED', `WhatsApp did not take the bill: ${externalMessage(e)}`, 502);
     }
     exec(this.db, 'UPDATE wa_bill SET sent_to = ?, sent_at = ?, sends = sends + 1 WHERE code = ?', mask(mobile), this.now(), code);
     this.record(dev.storeId, 'bill', mobile, true, doc.billNo);

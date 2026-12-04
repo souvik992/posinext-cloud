@@ -31,6 +31,7 @@ import type { Mail, Mailer, SmtpOptions, SmtpSecurity } from './mailer.ts';
 import { checkTemplates, fullTemplates, MAIL_TEMPLATES, renderMail, templatesView } from './mail-templates.ts';
 import type { MailTemplates } from './mail-templates.ts';
 import { PRODUCTS, type ProductCode } from './products.ts';
+import { externalMessage } from './errors.ts';
 
 /**
  * The online order hub: stores and their paired POS devices, published menus, customer orders, and the numbered event
@@ -181,7 +182,11 @@ export class Hub {
   }
   /** The picture captcha (src/captcha.ts), asked where the security checks say (settings `checks.captcha`). */
   readonly captchas: Captchas;
-  close() { this.db.close(); }
+  /**
+   * Closes the database (the last connection: SQLite checkpoints the WAL into hub.db). Safe to call more than once; the
+   * journal mode (WAL) and synchronous FULL are settings of the file and connection, unchanged here.
+   */
+  close() { if (this.db.isOpen) this.db.close(); }
 
   // ---------------------------------------------------------------- stores, pairing, devices
 
@@ -357,7 +362,7 @@ export class Hub {
     if (!MOBILE_RE.test(mobile)) throw new HubError('VALIDATION', 'Enter a 10-digit mobile number.', 400, { fields: { mobile: 'Enter a 10-digit mobile number.' } });
     const code = String(randomInt(100000, 1000000));
     try { await send(mobile, `${code} is your PosiNext code. It expires in 10 minutes. Do not share it with anyone.`, code); }
-    catch (e) { throw new HubError('SMS_FAILED', e instanceof Error ? e.message : String(e), 502); }
+    catch (e) { throw new HubError('SMS_FAILED', externalMessage(e), 502); }
     return { sent: true, code };
   }
 
@@ -455,7 +460,7 @@ export class Hub {
     if (sender.kind === 'log' && !this.opts.allowLogMailer) throw new HubError('MAIL_NOT_SET_UP', 'Set up email first.', 400);
     const m = renderMail(this.mailTemplates()[id], MAIL_TEMPLATES[id].vars);
     try { await sender.send({ ...m, to, subject: `[Test] ${m.subject}` }); }
-    catch (e) { throw new HubError('MAIL_FAILED', e instanceof Error ? e.message : String(e), 502); }
+    catch (e) { throw new HubError('MAIL_FAILED', externalMessage(e), 502); }
     return { sent: true, to, template: id };
   }
 
@@ -762,7 +767,7 @@ export class Hub {
         s.id, this.now(), pick(b.channel ?? 'website', ['app', 'website']), pick(b.fulfilment, ['PICKUP', 'DELIVERY']), pick(b.payment, ['COD', 'ONLINE']),
         typeof cust.name === 'string' ? cust.name.slice(0, 60) : null, MOBILE_RE.test(mobile) ? mask(mobile) : null,
         Number.isSafeInteger(b.expectedTotal) ? b.expectedTotal as number : null, he?.code ?? 'INTERNAL', String(he?.message ?? (e as Error)?.message ?? e).slice(0, 300));
-    } catch (err) { this.opts.log?.warn('could not record a failed order attempt', String(err)); }
+    } catch (err) { this.opts.log?.warn('could not record a failed order attempt', { event: 'ORDER_ATTEMPT_NOT_RECORDED', error: err }); }
   }
 
   /** The road-distance service in use (options, or the routingUrl setting), or undefined: straight line x road factor. */
@@ -1197,7 +1202,7 @@ export class Hub {
       try {
         const made = this.licences.sweepFree();
         if (made) this.opts.log?.info('free plan keys made', { made });
-      } catch (e) { this.opts.log?.warn('free plan sweep failed', String(e)); }
+      } catch (e) { this.opts.log?.warn('free plan sweep failed', { event: 'FREE_PLAN_SWEEP_FAILED', error: e }); }
     }
     return n;
   }

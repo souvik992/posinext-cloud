@@ -560,7 +560,7 @@ export class Accounts {
     try {
       await send(phone, text, code);
     } catch (e) {
-      this.o.log?.warn('SMS not sent', { phone: maskPhone(phone), error: String(e) });
+      this.o.log?.warn('SMS not sent', { event: 'SMS_SEND_FAILED', phone: maskPhone(phone), error: e });
       throw new HubError('SMS_FAILED', 'We could not send the SMS. Please try again in a minute.', 502);
     }
   }
@@ -574,7 +574,7 @@ export class Accounts {
     try {
       await this.o.mailer.send({ to: email, subject, text, ...(html ? { html } : {}) });
     } catch (e) {
-      this.o.log?.warn('email not sent', { email, error: String(e) });
+      this.o.log?.warn('email not sent', { event: 'EMAIL_SEND_FAILED', email, error: e });
       throw new HubError('EMAIL_FAILED', 'We could not send the email. Please try again in a minute.', 502);
     }
     return true;

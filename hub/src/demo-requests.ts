@@ -4,6 +4,7 @@ import type { Db } from './db.ts';
 import { HubError } from './hub.ts';
 import type { Hub } from './hub.ts';
 import type { Support } from './support.ts';
+import { logger } from './logger.ts';
 
 /**
  * "Book a Demo" requests from the posinext.com website (a static site, so it posts here, CORS open, rate limited).
@@ -42,7 +43,7 @@ export class DemoRequests {
   private support: Support | undefined;
   private get db(): Db { return this.hub.db; }
   /** `to`: where requests are emailed (HUB_DEMO_REQUEST_TO). Not set: they are only saved. */
-  constructor(hub: Hub, to?: string, log: { warn(m: string): void } = console, support?: Support) {
+  constructor(hub: Hub, to?: string, log: { warn(m: string): void } = logger, support?: Support) {
     this.hub = hub;
     this.support = support;
     this.to = to?.trim() || undefined;

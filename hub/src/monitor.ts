@@ -127,7 +127,7 @@ export class Monitor {
       // Slack and Google Chat read `text`, Discord reads `content`
       await this.o.fetch(this.o.webhook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, content: text }), signal: AbortSignal.timeout(10_000) });
     } catch (e) {
-      this.o.log?.warn('alert could not be sent', String(e));
+      this.o.log?.warn('alert could not be sent', { event: 'MONITOR_ALERT_FAILED', error: e });
     }
   }
 }

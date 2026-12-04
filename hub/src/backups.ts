@@ -54,25 +54,32 @@ export class BackupStore {
     const tmp = join(d, `.upload-${randomUUID()}.tmp`);
     const h = createHash('sha256');
     let size = 0, tooBig = false;
+    const out = createWriteStream(tmp);
     try {
       await new Promise<void>((resolve, reject) => {
-        const out = createWriteStream(tmp);
-        out.on('error', reject);
-        body.on('error', reject);
+        // settles once: the whole body written, or the first failure (a write error, the upload cut off part way)
+        let ended = false, settled = false;
+        const fail = (e: unknown) => { if (settled) return; settled = true; reject(e); };
+        out.on('error', fail);
+        body.on('error', fail);
+        // the connection closed before the body ended (the POS went away, or the hub is shutting down)
+        body.on('close', () => { if (!ended) fail(new HubError('UPLOAD_ABORTED', 'The upload was cut off before it finished. Try again.', 400)); });
         body.on('data', (ch: Buffer) => {
           size += ch.length;
           if (size > this.maxBytes) tooBig = true; // keep reading (and dropping) so the POS gets a clear answer
-          if (tooBig) return;
+          if (tooBig || settled) return;
           h.update(ch);
           if (!out.write(ch)) { body.pause(); out.once('drain', () => body.resume()); }
         });
-        body.on('end', () => out.end(() => resolve()));
+        body.on('end', () => { ended = true; out.end(() => { if (!settled) { settled = true; resolve(); } }); });
       });
       if (tooBig) throw new HubError('TOO_LARGE', 'This backup is larger than the server accepts.', 413);
       if (h.digest('hex') !== sha256) throw new HubError('VALIDATION', 'The backup was damaged on the way (its SHA-256 does not match). Try again.');
       writeFileSync(join(d, `${name}.sha256`), sha256);
       renameSync(tmp, join(d, name));
     } finally {
+      // the file is closed before it is removed (Windows cannot delete an open file)
+      if (!out.closed) await new Promise<void>((r) => { out.once('close', () => r()); out.destroy(); });
       try { unlinkSync(tmp); } catch { /* renamed or never written */ }
     }
     this.prune(d);

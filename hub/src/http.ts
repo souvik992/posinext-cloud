@@ -1,8 +1,9 @@
 import http from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Duplex } from 'node:stream';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { Hub, HubError, RESERVED_SLUGS } from './hub.ts';
 import { UrbanPiper } from './urbanpiper.ts';
 import { Ownly } from './ownly.ts';
@@ -14,6 +15,10 @@ import type { HostedOutlets } from './hosted.ts';
 import type { Monitor } from './monitor.ts';
 import { randomUUID } from 'node:crypto';
 import { acceptUpgrade, refuseUpgrade } from './ws.ts';
+import { INTERNAL_MESSAGE, classifyError, isHubError, publicError, reportError } from './errors.ts';
+import { logger } from './logger.ts';
+import { REQUEST_ID_HEADER, bindContext, currentContext, requestIdFrom, runConnection, runRequest, type RequestContext } from './request-context.ts';
+import { connections as connM, http as httpM, methodLabel, metrics as registry, startProcessMetrics, statusLabel, trackConnection, type ConnectionType } from './metrics.ts';
 import { exec, one } from './db.ts';
 import { Demos } from './demos.ts';
 import { Activations } from './activation.ts';
@@ -35,10 +40,13 @@ import { billHtml, billPdf } from './bill-doc.ts';
  *   POS      Authorization: Bearer <device key>   publish menu/status, event stream (SSE), order actions
  *   customer open (CORS), rate limited   store page, quote, OTP, place/track/cancel orders, demo page
  *   UrbanPiper  x-posinext-token header   Swiggy / Zomato orders and callbacks (src/urbanpiper.ts)
+ *   metrics  Authorization: Bearer <HUB_METRICS_TOKEN>, or X-Admin-Key   GET /metrics (src/metrics.ts); 404 when neither is set
  */
 
 export interface HttpOptions {
   adminKey?: string; heartbeatMs?: number; publicDir?: string;
+  /** HUB_METRICS_TOKEN: a read-only key for GET /metrics (a monitoring agent's, so it never holds the admin key). */
+  metricsToken?: string;
   /** The hub's address as shops reach it (HUB_PUBLIC_URL), for connection links. Not set: taken from the admin's request. */
   publicUrl?: string;
   /** Swiggy / Zomato through UrbanPiper. Not given: one is made here (it listens to the hub; make only one per hub). */
@@ -79,13 +87,23 @@ export interface HttpOptions {
   /** The support mailbox read for tickets (HUB_IMAP_*): each email to it gets a ticket number. Not set: the admin page's, if any. */
   supportMailbox?: MailboxConfig;
   /** Warnings from the demo requests (an email that could not be sent). */
-  log?: { warn(m: string): void };
+  log?: { warn(m: string, d?: unknown): void; info?(m: string, d?: unknown): void; error?(m: string, d?: unknown): void; debug?(m: string, d?: unknown): void };
 }
 
 interface Ctx { req: IncomingMessage; res: ServerResponse; params: Record<string, string>; query: URLSearchParams; body: unknown; ip: string }
 type Handler = (c: Ctx) => unknown | Promise<unknown>;
-interface Route { method: string; re: RegExp; keys: string[]; cors: boolean; maxBody: number; raw: boolean; handler: Handler }
+interface Route { method: string; path: string; re: RegExp; keys: string[]; cors: boolean; maxBody: number; raw: boolean; handler: Handler }
 
+const METRICS_PATH = '/metrics';
+/**
+ * The route as a metric label: the matched pattern without its method ('GET /v1/orders/:id' -> '/v1/orders/:id'), or a
+ * fixed name for what has no pattern: (outlet), (hosted-outlet), (portal), (unmatched). Never the URL itself.
+ */
+export function routeLabel(route: string | undefined): string {
+  if (!route) return '(unmatched)';
+  const i = route.indexOf(' ');
+  return i >= 0 ? route.slice(i + 1) : route;
+}
 const json = (res: ServerResponse, status: number, body: unknown, cors = false) => {
   const text = JSON.stringify(body);
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(text), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
@@ -93,7 +111,7 @@ const json = (res: ServerResponse, status: number, body: unknown, cors = false) 
     ...(cors ? CORS : { 'Cross-Origin-Resource-Policy': 'same-origin' }) });
   res.end(text);
 };
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key, X-Order-Token, X-Site-Token', 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS', 'Access-Control-Max-Age': '600' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key, X-Order-Token, X-Site-Token', 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS', 'Access-Control-Max-Age': '600', 'Access-Control-Expose-Headers': 'X-Request-ID' };
 
 /** Requests per minute per IP and kind (simple fixed window). The limit is read on each request (admin settings). */
 function limiter(perMinute: () => number) {
@@ -121,12 +139,21 @@ export function clientIp(req: IncomingMessage): string {
   return fwd.at(-1) ?? remote;
 }
 
-export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { demos: Demos | null; support: Support } {
+export interface HubServer extends http.Server {
+  demos: Demos | null;
+  support: Support;
+  /** Graceful shutdown (see the end of createHubServer); safe to call more than once. graceMs: default 10 s. */
+  shutdown(o?: { graceMs?: number }): Promise<{ unfinished: number }>;
+  /** True once shutdown has begun. */
+  isDraining(): boolean;
+}
+
+export function createHubServer(hub: Hub, o: HttpOptions = {}): HubServer {
   const routes: Route[] = [];
   const add = (method: string, path: string, handler: Handler, opt: { cors?: boolean; maxBody?: number; raw?: boolean } = {}) => {
     const keys: string[] = [];
     const re = new RegExp('^' + path.replace(/:([a-zA-Z]+)/g, (_, k: string) => { keys.push(k); return '([^/]+)'; }) + '$');
-    routes.push({ method, re, keys, cors: opt.cors ?? false, maxBody: opt.maxBody ?? 64 * 1024, raw: opt.raw ?? false, handler });
+    routes.push({ method, path, re, keys, cors: opt.cors ?? false, maxBody: opt.maxBody ?? 64 * 1024, raw: opt.raw ?? false, handler });
   };
   // wrong admin keys: 10 per minute per IP, then refused for the rest of the minute (guessing is slowed down)
   const adminFails = new Map<string, { n: number; start: number }>();
@@ -140,11 +167,82 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
       throw new HubError('FORBIDDEN', o.adminKey ? 'Admin key required.' : 'Admin over the internet is off: start the hub with HUB_ADMIN_KEY set.', 403);
     }
   };
+  /**
+   * GET /metrics: the metrics token (Authorization: Bearer) or the admin key (X-Admin-Key). Every request reaches the
+   * hub from Caddy on 127.0.0.1, so "local only" would let anyone in: a key is always needed. Neither key set: the
+   * address does not exist (404, as an unknown route). Wrong keys count toward the admin key's limit (same map, same
+   * 10 a minute per IP). Keys are compared as SHA-256 digests (constant time, equal lengths, nothing about the key's
+   * length given away).
+   */
+  const sameKey = (got: string, want: string) => timingSafeEqual(createHash('sha256').update(got).digest(), createHash('sha256').update(want).digest());
+  const metricsAccess = (c: Ctx) => {
+    if (!o.metricsToken && !o.adminKey) throw new HubError('NOT_FOUND', 'Not found.', 404);
+    const now = Date.now(), f = adminFails.get(c.ip);
+    if (f && now - f.start <= 60_000 && f.n >= 10) throw new HubError('TOO_MANY_REQUESTS', 'Too many wrong keys. Wait a minute and try again.', 429);
+    const bearer = /^Bearer (.+)$/.exec(String(c.req.headers.authorization ?? ''))?.[1];
+    const adminHeader = c.req.headers['x-admin-key'];
+    const byToken = !!o.metricsToken && typeof bearer === 'string' && sameKey(bearer, o.metricsToken);
+    const byAdmin = !!o.adminKey && typeof adminHeader === 'string' && sameKey(adminHeader, o.adminKey);
+    if (byToken || byAdmin) return;
+    if (!f || now - f.start > 60_000) adminFails.set(c.ip, { n: 1, start: now }); else f.n++;
+    throw new HubError('UNAUTHENTICATED', 'Metrics key required.', 401);
+  };
   const device = (c: Ctx) => hub.device(/^Bearer (.+)$/.exec(String(c.req.headers.authorization ?? ''))?.[1]);
   const idem = (c: Ctx) => (typeof c.req.headers['idempotency-key'] === 'string' ? c.req.headers['idempotency-key'] : undefined);
   const orderToken = (c: Ctx) => (typeof c.req.headers['x-order-token'] === 'string' ? c.req.headers['x-order-token'] : c.query.get('token') ?? undefined);
   const otpLimit = limiter(() => hub.settings().otpPerMinute), orderLimit = limiter(() => hub.settings().ordersPerMinute), pairLimit = limiter(() => hub.settings().pairPerMinute);
   const heartbeat = o.heartbeatMs ?? 15_000;
+  // this server's log: the one given (main.ts gives src/logger.ts), else the process's logger (structured JSON)
+  const L = {
+    debug: (m: string, d?: unknown) => { if (o.log?.debug) o.log.debug(m, d); else if (!o.log) logger.debug(m, d); },
+    info: (m: string, d?: unknown) => { if (o.log?.info) o.log.info(m, d); else if (!o.log) logger.info(m, d); },
+    warn: (m: string, d?: unknown) => { if (o.log) o.log.warn(m, d); else logger.warn(m, d); },
+    error: (m: string, d?: unknown) => { if (o.log?.error) o.log.error(m, d); else logger.error(m, d); },
+  };
+  /**
+   * A file streamed as the answer (installers, backups). The status line has gone out, so a read error (a file removed
+   * or a disk failing mid-way) cannot become an error answer: it is logged and the connection is cut, so the caller sees
+   * a short download, not a complete-looking one. Without the 'error' listener such a failure would end the process.
+   */
+  const pipeFile = (c: { res: ServerResponse }, stream: NodeJS.ReadableStream, what: string) => {
+    stream.on('error', bindContext((e: unknown) => {
+      reportError(L, 'file could not be sent', e, { event: 'HTTP_FILE_STREAM_FAILED', what });
+      c.res.destroy();
+    }));
+    stream.pipe(c.res);
+    c.res.on('close', () => (stream as { destroy?: () => void }).destroy?.());
+  };
+  // shutdown (server.shutdown below): once draining, new requests and upgrades are refused and open streams are ended
+  let draining = false;
+  /** Open event streams (SSE), ended when the hub shuts down. */
+  const sseStreams = new Set<ServerResponse>();
+  /** Answers that became live streams: counted as connections (src/metrics.ts), not as requests in flight or timed. */
+  const liveStreams = new WeakSet<ServerResponse>();
+  const trackSse = (res: ServerResponse) => {
+    sseStreams.add(res);
+    if (!liveStreams.has(res)) { liveStreams.add(res); httpM.inFlight.dec(); }
+    const closed = trackConnection('sse');
+    res.on('close', () => { sseStreams.delete(res); closed(draining ? 'shutdown' : 'closed'); });
+  };
+  startProcessMetrics();
+  /**
+   * Counts an answered request once its connection closes. The route is the matched pattern (never the URL) or one of
+   * a few fixed names; a request whose answer never finished because the caller left is status 499.
+   */
+  const countRequest = (req: IncomingMessage, res: ServerResponse, rc: RequestContext | undefined, t0: number) => {
+    const live = liveStreams.has(res);
+    if (!live) httpM.inFlight.dec();
+    const route = routeLabel(rc?.route);
+    if (route === METRICS_PATH) return; // the scrape itself is not traffic
+    const method = methodLabel(req.method);
+    const status = res.writableFinished || res.headersSent ? res.statusCode : 499;
+    httpM.requests.inc({ method, route, status: statusLabel(status) });
+    if (status >= 400 && status <= 498) httpM.responses.inc({ class: '4xx' });
+    else if (status >= 500 && status <= 599) httpM.responses.inc({ class: '5xx' });
+    if (!live) httpM.duration.observe({ method, route }, (performance.now() - t0) / 1000);
+  };
+  /** Upgraded sockets (tunnels, device streams, hosted outlets' streams): http.Server.close() does not end them. */
+  const upgraded = new Set<Duplex>();
 
   const up = o.urbanpiper ?? new UrbanPiper(hub);
   const ownly = o.ownly ?? new Ownly(hub);
@@ -204,14 +302,27 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
       res.writeHead(a.status, { ...a.headers, 'Content-Length': a.body.length });
       res.end(req.method === 'HEAD' ? undefined : a.body);
     } catch (e) {
+      // src/errors.ts: an offline or slow outlet is expected (debug / warn); anything else is a fault of the cloud (error)
+      const info = classifyError(e, { req, res });
+      if (info.kind === 'client_disconnect') { L.info('request ended: the client disconnected', { event: 'HTTP_CLIENT_DISCONNECTED', method: req.method, errorCode: (e as { code?: unknown }).code }); return; }
+      reportError(L, 'outlet request failed', e, { event: 'OUTLET_FORWARD_FAILED', method: req.method, status: info.status }, info);
+      if (info.status >= 500) httpM.failures.inc({ kind: info.kind });
       if (res.headersSent) return void res.end();
-      const err = e instanceof HubError ? e : new HubError('INTERNAL', 'Something went wrong. Please try again.', 500);
-      json(res, err.status, { ok: false, error: { code: err.code, message: err.message } });
+      const p = publicError(e, info);
+      json(res, p.status, { ok: false, error: { code: p.error.code, message: p.error.message } });
     }
   };
   // a guest page load is the page, its script and style, the menu, photos, then a status check every few seconds
   const guestLimit = limiter(() => 240);
   add('GET', '/health', () => ({ ok: true }));
+  // the hub's metrics (src/metrics.ts) for a monitoring agent; not counted in the HTTP metrics themselves
+  add('GET', METRICS_PATH, (c) => {
+    metricsAccess(c);
+    const body = registry.render();
+    c.res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8', 'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    c.res.end(body);
+    return Symbol.for('handled');
+  });
   /** For an uptime service: 503 while a hosted outlet is down or backups fail (store addresses only, no data). */
   add('GET', '/health/deep', (c) => {
     const r = o.monitor?.report() ?? { ok: true, problems: [], hosted: { total: 0, running: 0, down: [] }, backup: null, checkedAt: new Date().toISOString() };
@@ -327,7 +438,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('GET', '/v1/account/status', () => ({ signupOpen: hub.accounts.open }));
 
   // ---- P8-04: Windows downloads (src/downloads.ts). The list is public; a download needs a signed-in account (recorded).
-  const downloads = o.downloads ?? new Downloads(hub.db, { log: console, now: () => hub.now(), ...(o.githubFetch ? { fetch: o.githubFetch } : {}), ...(o.downloadsDir ? { dir: o.downloadsDir } : {}) });
+  const downloads = o.downloads ?? new Downloads(hub.db, { log: L, now: () => hub.now(), ...(o.githubFetch ? { fetch: o.githubFetch } : {}), ...(o.downloadsDir ? { dir: o.downloadsDir } : {}) });
   const desktopUpdates = new DesktopUpdates(hub.db, downloads);
   add('GET', UPDATE_PATH, (c) => {
     const release = desktopUpdates.latest();
@@ -343,9 +454,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
       'Content-Disposition': `attachment; filename="${target.fileName}"`, 'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
     });
-    stream.on('error', () => c.res.destroy());
-    stream.pipe(c.res);
-    c.res.on('close', () => stream.destroy());
+    pipeFile(c, stream, 'desktop-installer');
     return Symbol.for('handled');
   });
   add('PUT', '/v1/admin/desktop-updates/windows-x64', (c) => { admin(c); return desktopUpdates.publish(c.body, hub.now()); }, { maxBody: 16 * 1024 });
@@ -365,8 +474,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
       'Content-Type': d.fileName.endsWith('.apk') ? 'application/vnd.android.package-archive' : d.fileName.endsWith('.tiffinaddon') ? 'application/zip' : d.fileName.endsWith('.dmg') ? 'application/x-apple-diskimage' : 'application/vnd.microsoft.portable-executable', 'Content-Length': d.size, 'Cache-Control': 'no-store',
       'Content-Disposition': `attachment; filename="${d.fileName}"`, 'X-Content-Type-Options': 'nosniff', 'X-Content-SHA256': d.sha256,
     });
-    stream.pipe(c.res);
-    c.res.on('close', () => stream.destroy());
+    pipeFile(c, stream, 'download');
     return Symbol.for('handled');
   });
   add('GET', '/v1/admin/downloads', (c) => { admin(c); return { stats: downloads.stats(), files: downloads.files() }; });
@@ -378,7 +486,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   }, { raw: true });
   add('DELETE', '/v1/admin/downloads/:item/:version', (c) => { admin(c); downloads.remove(c.params.item!, decodeURIComponent(c.params.version!)); return { ok: true }; });
 
-  const websiteAnalytics = o.websiteAnalytics ?? new WebsiteAnalytics(hub, o.log);
+  const websiteAnalytics = o.websiteAnalytics ?? new WebsiteAnalytics(hub, L);
   add('GET', '/v1/website/tracking', () => websiteAnalytics.publicConfig(), { cors: true });
   const webAnalyticsPath = '/v1/admin/website-analytics';
   add('GET', webAnalyticsPath + '/integrations', (c) => { admin(c); return websiteAnalytics.integrations(); });
@@ -388,11 +496,11 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   }
 
   // ---- posinext.com "Book a Demo" form (src/demo-requests.ts): open to the website (CORS), rate limited
-  const support = new Support(hub, o.supportNotifyTo, o.log, o.supportMailbox);
+  const support = new Support(hub, o.supportNotifyTo, L, o.supportMailbox);
   // P7-03: the Windows app activating on a PC (its outlet server calls this with the account's email and password);
   // a free licence request from the app opens a support ticket (src/activation.ts)
   const activations = new Activations(hub, support);
-  const demoRequests = new DemoRequests(hub, o.demoRequestTo, o.log, support);
+  const demoRequests = new DemoRequests(hub, o.demoRequestTo, L, support);
   const demoRequestLimit = limiter(() => 10);
   add('POST', '/v1/demo-requests', (c) => { demoRequestLimit(c.ip); return demoRequests.submit(c.body, c.ip); }, { cors: true, maxBody: 8 * 1024 });
   add('GET', '/v1/admin/demo-requests', (c) => { admin(c); return { requests: demoRequests.list() }; });
@@ -473,7 +581,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('POST', '/v1/admin/trials/reset', (c) => {
     admin(c);
     const r = activations.resetTrial((c.body ?? {}) as { email?: unknown; hardwareId?: unknown; product?: unknown });
-    console.log(new Date().toISOString(), 'trial reset by admin', JSON.stringify({ ...(c.body as object), ...r }));
+    L.info('trial reset by admin', { event: 'ADMIN_TRIAL_RESET', request: c.body, result: r });
     return r;
   });
 
@@ -610,7 +718,7 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   };
   const sendFile = (c: Ctx, type: string, bytes: number, stream: NodeJS.ReadableStream, extra: Record<string, string> = {}) => {
     c.res.writeHead(200, { 'Content-Type': type, 'Content-Length': bytes, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra });
-    stream.pipe(c.res);
+    pipeFile(c, stream, 'backup');
     return Symbol.for('handled');
   };
   // ---- bills on WhatsApp (src/whatsapp-bills.ts): the POS sends a bill to a number, or keeps it here for its QR
@@ -686,12 +794,25 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     let last = after;
     const send = (ev: { seq: number; type: string }) => { if (ev.seq <= last) return; last = ev.seq; c.res.write(`id: ${ev.seq}\nevent: ${ev.type}\ndata: ${JSON.stringify(ev)}\n\n`); };
     for (let batch = hub.eventsSince(dev.storeId, last); batch.length; batch = hub.eventsSince(dev.storeId, last)) for (const ev of batch) send(ev);
-    const onEvent = (storeId: string, ev: { seq: number; type: string }) => { if (storeId === dev.storeId) send(ev); };
-    hub.bus.on('pos', onEvent);
-    const onRelay = (storeId: string, ev: unknown) => { if (storeId === dev.storeId) c.res.write(`event: guest.request\ndata: ${JSON.stringify(ev)}\n\n`); };
-    hub.bus.on('relay', onRelay);
-    const beat = setInterval(() => { try { c.res.write(': ping\n\n'); hub.streamOpened(dev.storeId); hub.streamClosed(dev.storeId); } catch { clearInterval(beat); } }, heartbeat);
-    c.req.on('close', () => { clearInterval(beat); hub.bus.off('pos', onEvent); hub.bus.off('relay', onRelay); hub.streamClosed(dev.storeId); });
+    // from here on a live stream: its own connection id (the opening request is its origin), on its timers and its end
+    runConnection('pos-events', () => {
+      L.info('POS event stream opened', { event: 'POS_STREAM_OPENED', storeId: dev.storeId, after });
+      const onEvent = (storeId: string, ev: { seq: number; type: string }) => { if (storeId === dev.storeId) send(ev); };
+      hub.bus.on('pos', onEvent);
+      const onRelay = (storeId: string, ev: unknown) => { if (storeId === dev.storeId) c.res.write(`event: guest.request\ndata: ${JSON.stringify(ev)}\n\n`); };
+      hub.bus.on('relay', onRelay);
+      const beat = setInterval(() => { try { c.res.write(': ping\n\n'); hub.streamOpened(dev.storeId); hub.streamClosed(dev.storeId); } catch { clearInterval(beat); } }, heartbeat);
+      trackSse(c.res);
+      // once, whichever closes first (the POS going away, or the hub ending the stream when it shuts down)
+      let ended = false;
+      const end = bindContext(() => {
+        if (ended) return;
+        ended = true; clearInterval(beat); hub.bus.off('pos', onEvent); hub.bus.off('relay', onRelay); hub.streamClosed(dev.storeId);
+        L.info('POS event stream closed', { event: 'POS_STREAM_CLOSED', storeId: dev.storeId });
+      });
+      c.req.on('close', end);
+      c.res.on('close', end);
+    });
     return Symbol.for('handled');
   });
 
@@ -845,9 +966,20 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     c.res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', ...CORS });
     c.res.write(`event: order.state\ndata: ${JSON.stringify({ type: 'order.state', orderId: order.id, state: order.state, order })}\n\n`);
     const on = (id: string, ev: unknown) => { if (id === order.id) c.res.write(`event: order.state\ndata: ${JSON.stringify({ ...(ev as object), order: hub.orderForCustomer(order.id, orderToken(c)) })}\n\n`); };
-    hub.bus.on('customer', on);
-    const beat = setInterval(() => c.res.write(': ping\n\n'), heartbeat);
-    c.req.on('close', () => { clearInterval(beat); hub.bus.off('customer', on); });
+    runConnection('order-events', () => {
+      L.debug('order event stream opened', { event: 'ORDER_STREAM_OPENED', orderId: order.id });
+      hub.bus.on('customer', on);
+      const beat = setInterval(() => { try { c.res.write(': ping\n\n'); } catch { clearInterval(beat); } }, heartbeat);
+      trackSse(c.res);
+      let ended = false;
+      const end = bindContext(() => {
+        if (ended) return;
+        ended = true; clearInterval(beat); hub.bus.off('customer', on);
+        L.debug('order event stream closed', { event: 'ORDER_STREAM_CLOSED', orderId: order.id });
+      });
+      c.req.on('close', end);
+      c.res.on('close', end);
+    });
     return Symbol.for('handled');
   }, { cors: true });
 
@@ -914,16 +1046,27 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
     return Symbol.for('handled');
   });
 
-  const server = http.createServer(async (req, res) => {
+  const handle = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     let route: Route | undefined;
+    // shutting down: a request that arrives on an open keep-alive connection is refused (the client retries elsewhere/later)
+    if (draining) {
+      res.setHeader('Connection', 'close');
+      return json(res, 503, { error: { code: 'SHUTTING_DOWN', message: 'The server is restarting. Please try again in a moment.' } });
+    }
     // P6-02: everything for https://<store>.<cloud>/ goes to that outlet's main PC
     const outlet = outletOf(req);
     if (outlet === 'unknown') return json(res, 404, { ok: false, error: { code: 'NOT_FOUND', message: 'No DinePOS outlet at this address.' } });
-    if (outlet && hosted?.isHosted(outlet.id)) return void hosted.proxy(outlet.id, req, res);
-    if (outlet) return void forwardToOutlet(req, res, outlet);
+    const rc0 = currentContext();
+    if (outlet && hosted?.isHosted(outlet.id)) { if (rc0) rc0.route = '(hosted-outlet)'; return void hosted.proxy(outlet.id, req, res); }
+    if (outlet) { if (rc0) rc0.route = '(outlet)'; return void forwardToOutlet(req, res, outlet); }
     // P8-09: the customer portal's pages on its own address; its /v1 calls fall through to the routes below
     if (o.portal?.isPortalHost(req)) {
-      try { if (o.portal.serve(req, res)) return; } catch { return json(res, 500, { error: { code: 'ERROR', message: 'The portal page could not be read.' } }); }
+      if (rc0) rc0.route = '(portal)'; // a page; a /v1 call below sets its own route
+      try { if (o.portal.serve(req, res)) return; } catch (e) {
+        reportError(L, 'portal page failed', e, { event: 'PORTAL_PAGE_FAILED', method: req.method });
+        if (res.headersSent) return void res.end();
+        return json(res, 500, { error: { code: 'ERROR', message: 'The portal page could not be read.' } });
+      }
     }
     try {
       const url = new URL(req.url ?? '/', 'http://hub');
@@ -936,6 +1079,8 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
         if (req.method === 'OPTIONS' && r.cors) { res.writeHead(204, CORS); res.end(); return; }
         if (r.method !== req.method) continue;
         route = r; params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1]!)]));
+        const rc = currentContext();
+        if (rc) rc.route = `${r.method} ${r.path}`; // the pattern, never the URL (it may hold tokens)
         break;
       }
       if (!route) throw new HubError(pathOk ? 'METHOD_NOT_ALLOWED' : 'NOT_FOUND', pathOk ? 'Method not allowed.' : 'Not found.', pathOk ? 405 : 404);
@@ -954,41 +1099,120 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
       if (out === Symbol.for('handled')) return;
       json(res, req.method === 'POST' && /\/orders$/.test(url.pathname) ? 201 : 200, out ?? { ok: true }, route.cors);
     } catch (e) {
-      if (res.headersSent) { res.end(); return; }
-      if (e instanceof HubError) return json(res, e.status, { error: { code: e.code, message: e.message, details: e.details } }, route?.cors);
-      console.error('hub error', e);
-      json(res, 500, { error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.' } }, route?.cors);
+      // src/errors.ts decides what the error is, how loud its log line is, and what the caller may be told
+      const info = classifyError(e, { req, res });
+      // the caller went away (src/client-disconnect.ts): nobody to answer, and not a fault of the cloud
+      if (info.kind === 'client_disconnect') { L.info('request ended: the client disconnected', { event: 'HTTP_CLIENT_DISCONNECTED', method: req.method, errorCode: (e as { code?: unknown }).code }); return; }
+      if (info.status >= 500) httpM.failures.inc({ kind: info.kind });
+      if (res.headersSent) {
+        // the answer had begun: it is ended, never replaced by a second one
+        reportError(L, 'hub error (after the answer had begun)', e, { event: 'HTTP_RESPONSE_FAILED', method: req.method }, info);
+        res.end();
+        return;
+      }
+      // a refusal (4xx) is recorded at debug; a 5xx at warn (an outside service) or error (a fault of the cloud)
+      reportError(L, info.status >= 500 ? 'hub error' : 'request refused', e, { event: info.status >= 500 ? 'HTTP_REQUEST_FAILED' : 'HTTP_REQUEST_REFUSED', method: req.method, status: info.status }, info);
+      const p = publicError(e, info);
+      json(res, p.status, { error: p.error }, route?.cors);
     }
+  };
+  // requests being handled, so shutdown can wait for them (a handler may outlive its connection, e.g. a demo being made)
+  const inflight = new Set<Promise<void>>();
+  // each request runs in its own context (src/request-context.ts): its id is on every log line it causes and on its answer
+  const server = http.createServer((req, res) => {
+    const { id } = requestIdFrom(req.headers);
+    res.setHeader(REQUEST_ID_HEADER, id); // before anything is written: 2xx, 4xx, 5xx, shutdown refusals alike
+    // metrics (src/metrics.ts): in flight from now until the connection's answer closes (a live stream leaves earlier)
+    const t0 = performance.now();
+    let rc: RequestContext | undefined;
+    httpM.inFlight.inc();
+    res.once('close', () => countRequest(req, res, rc, t0));
+    const p = runRequest({ request_id: id, method: req.method ?? 'GET' }, () => { rc = currentContext(); return handle(req, res); })
+      .catch((e) => {
+        // a failure outside handle()'s own catch (writing its answer, a forwarder): logged, and the caller gets the
+        // generic 500 if nothing has been sent yet, rather than a request left hanging
+        const info = classifyError(e);
+        httpM.failures.inc({ kind: info.kind });
+        reportError(L, 'hub error', e, { event: 'HTTP_HANDLER_CRASHED', request_id: id, method: req.method }, { ...info, level: 'error' });
+        try {
+          if (!res.headersSent && !res.destroyed) json(res, 500, { error: { code: 'INTERNAL', message: INTERNAL_MESSAGE } });
+          else if (!res.writableEnded) res.end();
+        } catch { res.destroy(); }
+      });
+    inflight.add(p);
+    void p.finally(() => inflight.delete(p));
   });
-  // P6-02: the outlet's tunnel (its main PC connects out), and devices' live streams through it
-  server.on('upgrade', (req: IncomingMessage, socket, head: Buffer) => {
+  // P6-02: the outlet's tunnel (its main PC connects out), and devices' live streams through it. The handshake is a
+  // request (its id on the 101 or the refusal); the stream after it is a connection with its own id.
+  server.on('upgrade', (req: IncomingMessage, socket: Duplex, head: Buffer) => {
+    const { id } = requestIdFrom(req.headers);
+    runRequest({ request_id: id, method: req.method ?? 'GET', route: 'UPGRADE' }, () => upgrade(req, socket, head, { [REQUEST_ID_HEADER]: id }));
+  });
+  /** A WebSocket counted from open to close (src/metrics.ts): close code 4000 is a replaced tunnel, 1001 while draining a shutdown. */
+  const watchConnection = (type: ConnectionType, conn: { on(ev: 'close', fn: (code: number) => void): unknown }) => {
+    const closed = trackConnection(type);
+    conn.on('close', (code: number) => closed(code === 4000 ? 'replaced' : draining ? 'shutdown' : 'closed'));
+  };
+  const upgrade = (req: IncomingMessage, socket: Duplex, head: Buffer, rid: Record<string, string>) => {
+    // metrics: a refused or broken handshake is a failed connection of the type asked for (unknown until it is known)
+    let type: ConnectionType | 'unknown' = 'unknown';
+    const refuse = (status: number, text: string) => { connM.failed.inc({ type, status: statusLabel(status) }); refuseUpgrade(socket, status, text, rid); };
+    if (draining) return refuse(503, 'Service Unavailable');
+    upgraded.add(socket);
+    socket.once('close', () => upgraded.delete(socket));
     try {
       const path = new URL(req.url ?? '/', 'http://x').pathname;
       const outlet = outletOf(req);
-      if (outlet === 'unknown') return refuseUpgrade(socket, 404, 'Not Found');
+      if (outlet === 'unknown') return refuse(404, 'Not Found');
       // P6-04: a hosted outlet's server checks the stream itself (origin, device token)
-      if (outlet && hosted?.isHosted(outlet.id)) return hosted.proxyUpgrade(outlet.id, req, socket, head);
+      if (outlet && hosted?.isHosted(outlet.id)) {
+        type = 'hosted_stream';
+        if (!hosted.proxyUpgrade(outlet.id, req, socket, head)) { connM.failed.inc({ type, status: '503' }); return; }
+        const closed = trackConnection('hosted_stream');
+        socket.once('close', () => closed(draining ? 'shutdown' : 'closed'));
+        return;
+      }
       if (outlet) {
-        if (path !== '/v1/stream') return refuseUpgrade(socket, 404, 'Not Found');
+        type = 'device_stream';
+        if (path !== '/v1/stream') return refuse(404, 'Not Found');
         const origin = req.headers.origin;
         // a page of this outlet's own address, the DinePOS terminal app, or a native client (no Origin)
-        if (origin && origin !== 'app://dinepos' && origin.toLowerCase() !== `${deviceScheme}//${String(req.headers.host ?? '').toLowerCase()}`) return refuseUpgrade(socket, 403, 'Forbidden');
-        if (!tunnels.online(outlet.id)) return refuseUpgrade(socket, 503, 'Service Unavailable');
-        const conn = acceptUpgrade(req, socket, head, 1024 * 1024);
-        if (conn) tunnels.openStream(outlet.id, conn, pickHeaders(req));
+        if (origin && origin !== 'app://dinepos' && origin.toLowerCase() !== `${deviceScheme}//${String(req.headers.host ?? '').toLowerCase()}`) return refuse(403, 'Forbidden');
+        if (!tunnels.online(outlet.id)) return refuse(503, 'Service Unavailable');
+        const conn = acceptUpgrade(req, socket, head, 1024 * 1024, rid);
+        if (!conn) connM.failed.inc({ type, status: '400' }); // not a WebSocket handshake (refused by acceptUpgrade)
+        if (conn) {
+          watchConnection('device_stream', conn);
+          runConnection('device-stream', () => {
+            L.debug('device stream opened', { event: 'DEVICE_STREAM_OPENED', store: outlet.slug });
+            conn.on('close', bindContext((code: number) => L.debug('device stream closed', { event: 'DEVICE_STREAM_CLOSED', store: outlet.slug, code })));
+            tunnels.openStream(outlet.id, conn, pickHeaders(req));
+          });
+        }
         return;
       }
       if (path === '/v1/pos/tunnel') {
+        type = 'tunnel';
         const dev = hub.device(/^Bearer (.+)$/.exec(String(req.headers.authorization ?? ''))?.[1]);
-        const conn = acceptUpgrade(req, socket, head, 32 * 1024 * 1024);
-        if (conn) tunnels.attachOutlet(dev.storeId, conn);
+        const conn = acceptUpgrade(req, socket, head, 32 * 1024 * 1024, rid);
+        if (!conn) connM.failed.inc({ type, status: '400' });
+        if (conn) {
+          watchConnection('tunnel', conn);
+          runConnection('outlet-tunnel', () => {
+            L.info('outlet tunnel connected', { event: 'TUNNEL_CONNECTED', storeId: dev.storeId });
+            conn.on('close', bindContext((code: number) => L.info('outlet tunnel closed', { event: 'TUNNEL_CLOSED', storeId: dev.storeId, code })));
+            tunnels.attachOutlet(dev.storeId, conn);
+          });
+        }
         return;
       }
-      refuseUpgrade(socket, 404, 'Not Found');
+      refuse(404, 'Not Found');
     } catch (e) {
-      refuseUpgrade(socket, e instanceof HubError ? e.status : 500, e instanceof HubError ? 'Refused' : 'Error');
+      // a refused device token (401) is expected (debug); anything else that fails here is a fault of the cloud (error)
+      const info = reportError(L, 'stream request refused', e, { event: 'HTTP_UPGRADE_FAILED' });
+      refuse(isHubError(e) ? info.status : 500, isHubError(e) ? 'Refused' : 'Error');
     }
-  });
+  };
   server.on('close', () => {
     relay.close();
     tunnels.close();
@@ -996,7 +1220,50 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   // Node ends a request that takes longer than 5 minutes to arrive; an installer (150 MB) over a slow upload link can
   // take longer (P8-11). Headers must still arrive within headersTimeout (60 s), so a slow-headers client gains nothing.
   server.requestTimeout = 60 * 60_000;
-  return Object.assign(server, { demos, support });
+
+  /**
+   * Graceful shutdown, once (later calls return the same promise):
+   *   1. draining: the listening socket closes; requests on open keep-alive connections and new upgrades get 503
+   *   2. guest relay requests waiting for a POS answer get 503; outlet tunnels get close code 1001, which also ends the
+   *      device requests and live streams carried in them (http.Server.close() alone never ends upgraded sockets)
+   *   3. event streams (SSE) get a last comment and retry hint, then end; the POS and customer pages reconnect by themselves
+   *   4. requests already running finish (their connections close when idle), for up to graceMs; then every connection
+   *      still open, upgraded ones included, is cut.
+   *   5. handlers still running after their connection ended (e.g. a demo being made) get the rest of the grace period
+   *      (at least 1 s). Resolves with how many are still running then, for the caller to log.
+   */
+  let stopping: Promise<{ unfinished: number }> | null = null;
+  const shutdown = (s: { graceMs?: number } = {}): Promise<{ unfinished: number }> => {
+    stopping ??= (async () => {
+      draining = true;
+      const graceMs = s.graceMs ?? 10_000;
+      const closed = new Promise<void>((r) => { server.close(() => r()); }); // also called back (with an error) when never listening
+      relay.close();
+      tunnels.close();
+      for (const res of sseStreams) {
+        try { if (!res.writableEnded) res.end(': the server is restarting\nretry: 3000\n\n'); } catch { res.destroy(); }
+      }
+      // wait for running requests; each connection is closed as soon as it is idle
+      const wait = (ms: number) => new Promise<'timeout'>((r) => { const t = setTimeout(() => r('timeout'), ms); t.unref(); });
+      const deadline = Date.now() + graceMs;
+      let done = false;
+      void closed.then(() => { done = true; });
+      while (!done && Date.now() < deadline) {
+        server.closeIdleConnections();
+        await Promise.race([closed, wait(Math.min(100, Math.max(0, deadline - Date.now())))]);
+      }
+      if (!done) {
+        server.closeAllConnections();
+        for (const sock of upgraded) sock.destroy();
+        await Promise.race([closed, wait(1000)]);
+      }
+      // handlers still running (their connection may be gone) get what is left of the grace period, at least 1 s
+      if (inflight.size) await Promise.race([Promise.allSettled([...inflight]), wait(Math.max(1000, deadline - Date.now()))]);
+      return { unfinished: inflight.size };
+    })();
+    return stopping;
+  };
+  return Object.assign(server, { demos, support, shutdown, isDraining: () => draining });
 }
 
 /**

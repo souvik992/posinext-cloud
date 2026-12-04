@@ -149,7 +149,7 @@ export class Demos {
         this.o.log?.info('browser demo ended', { slug: r.slug });
         n++;
       } catch (e) {
-        this.o.log?.warn('browser demo could not be ended', { slug: r.slug, error: String(e) });
+        this.o.log?.warn('browser demo could not be ended', { event: 'DEMO_END_FAILED', slug: r.slug, error: e });
       } finally {
         this.ending.delete(r.store_id);
       }

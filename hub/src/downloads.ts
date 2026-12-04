@@ -129,7 +129,7 @@ export class Downloads {
     if (this.now() - this.fetchedAt > (this.o.cacheMs ?? 600_000)) {
       const r = this.refresh();
       if (this.fetchedAt === 0 && this.found.size === 0) await r;
-      else r.catch((e: unknown) => this.o.log?.warn('downloads: refresh failed', { error: String(e) }));
+      else r.catch((e: unknown) => this.o.log?.warn('downloads: refresh failed', { event: 'DOWNLOADS_REFRESH_FAILED', error: e }));
     }
     const uploads = new Map<string, UploadedFile>();
     for (const f of this.files()) if (!uploads.has(f.item)) uploads.set(f.item, f); // newest first
@@ -178,7 +178,7 @@ export class Downloads {
       if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
       return (await res.json()) as GhRelease[];
     } catch (e) {
-      this.o.log?.warn('downloads: could not read GitHub releases', { repo, error: String(e) });
+      this.o.log?.warn('downloads: could not read GitHub releases', { event: 'DOWNLOADS_RELEASES_FAILED', repo, error: e });
       return null;
     }
   }

@@ -16,14 +16,26 @@ export class WsConn extends EventEmitter {
   private frags: Buffer[] = [];
   private fragOp = 0;
   private fragSize = 0;
+  private readonly closeTimeoutMs: number;
+  private closeTimer: NodeJS.Timeout | null = null;
 
-  constructor(socket: Duplex, maxMessage: number) {
+  /** closeTimeoutMs: once this side closes, how long the other side has to end the connection before it is cut. */
+  constructor(socket: Duplex, maxMessage: number, closeTimeoutMs = 2000) {
     super();
     this.socket = socket;
     this.maxMessage = maxMessage;
+    this.closeTimeoutMs = closeTimeoutMs;
     socket.on('data', (d: Buffer) => this.feed(d));
-    socket.on('close', () => this.finish(1006, 'connection lost'));
+    socket.on('close', () => {
+      if (this.closeTimer) clearTimeout(this.closeTimer);
+      this.closeTimer = null;
+      this.finish(1006, 'connection lost');
+    });
     socket.on('error', () => socket.destroy());
+    // the other side ended the TCP connection without a close frame (a device switched off, a dropped network): the
+    // hub's HTTP server keeps sockets half-open (allowHalfOpen), so without this the hub's side stayed open, the stream
+    // counted as live, until something was next written to it. Ending this side completes the close ('close' above).
+    socket.on('end', () => { if (!socket.destroyed) socket.end(); });
   }
 
   send(text: string): void {
@@ -34,6 +46,7 @@ export class WsConn extends EventEmitter {
     if (!this.closed) this.frame(0x9, Buffer.alloc(0));
   }
 
+  /** Sends a close frame and ends the connection, once. A peer that does not close in time is cut off. */
   close(code = 1000, reason = ''): void {
     if (this.closed) return;
     const r = Buffer.from(reason.slice(0, 120), 'utf8');
@@ -42,6 +55,10 @@ export class WsConn extends EventEmitter {
     r.copy(payload, 2);
     this.frame(0x8, payload);
     this.socket.end();
+    if (!this.socket.destroyed && !this.closeTimer) {
+      this.closeTimer = setTimeout(() => this.socket.destroy(), this.closeTimeoutMs);
+      this.closeTimer.unref?.();
+    }
     this.finish(code, reason);
   }
 
@@ -142,24 +159,31 @@ export class WsConn extends EventEmitter {
   }
 }
 
-/** Completes the WebSocket handshake, or refuses it with an HTTP status. */
-export function acceptUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer, maxMessage: number): WsConn | null {
+/**
+ * Completes the WebSocket handshake, or refuses it with an HTTP status. extra: headers added to the answer (e.g.
+ * X-Request-ID).
+ */
+export function acceptUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer, maxMessage: number, extra: Record<string, string> = {}): WsConn | null {
   const key = req.headers['sec-websocket-key'];
   if (typeof key !== 'string' || String(req.headers.upgrade ?? '').toLowerCase() !== 'websocket') {
-    refuseUpgrade(socket, 400, 'Bad Request');
+    refuseUpgrade(socket, 400, 'Bad Request', extra);
     return null;
   }
   const accept = createHash('sha1').update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
-  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n${headerLines(extra)}\r\n`);
   const conn = new WsConn(socket, maxMessage);
   if (head.length) conn.feed(head);
   return conn;
 }
 
-export function refuseUpgrade(socket: Duplex, status: number, text: string): void {
+export function refuseUpgrade(socket: Duplex, status: number, text: string, extra: Record<string, string> = {}): void {
   try {
-    socket.write(`HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
+    socket.write(`HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Length: 0\r\n${headerLines(extra)}\r\n`);
   } finally {
     socket.destroy();
   }
 }
+
+/** Header lines for a raw answer; anything that could break the answer (CR or LF, an odd name) is left out. */
+const headerLines = (h: Record<string, string>) =>
+  Object.entries(h).filter(([k, v]) => /^[A-Za-z0-9-]+$/.test(k) && !/[\r\n]/.test(v)).map(([k, v]) => `${k}: ${v}\r\n`).join('');
