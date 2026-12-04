@@ -603,7 +603,11 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('PUT', '/v1/pos/urbanpiper', (c) => up.posSave(device(c), c.body));
   add('POST', '/v1/pos/urbanpiper/store', (c) => up.posPushStore(device(c)));
   add('POST', '/v1/pos/urbanpiper/menu', (c) => up.posPushMenu(device(c), base(c)));
-  add('POST', '/v1/pos/orders/:id/platform-action',(c) => up.platformAction(device(c), c.params.id!, c.body, idem(c))); // Swiggy / Zomato requests
+  // the shop's own Ownly link from its POS (its own store only)
+  add('GET', '/v1/pos/ownly', (c) => ownly.posView(device(c)));
+  add('PUT', '/v1/pos/ownly', (c) => ownly.posSave(device(c), c.body));
+  add('POST', '/v1/pos/ownly/menu', (c) => ownly.posRepublish(device(c)));
+  add('POST', '/v1/pos/orders/:id/platform-action', (c) => up.platformAction(device(c), c.params.id!, c.body, idem(c))); // Swiggy / Zomato requests
   for (const action of ['received', 'accept', 'reject', 'state'] as const) {
     add('POST', `/v1/pos/orders/:id/${action}`, (c) => hub.posAction(device(c), c.params.id!, action, (c.body ?? {}) as Record<string, unknown>, idem(c)));
   }

@@ -485,6 +485,11 @@ One UrbanPiper account serves all stores. On the admin page:
    `POST /v1/pos/urbanpiper/store` and, once the activity shows the store accepted, `POST /v1/pos/urbanpiper/menu`
    (each at most once a minute per store). The POS sees the last 10 activity lines, never the account.
 
+Ownly works the same way from the POS (DinePOS: Settings › Online orders › Channels › Ownly › Setup):
+`GET/PUT /v1/pos/ownly` and `POST /v1/pos/ownly/menu` run the store page's own checks for the device's store only
+(restaurant ID, API key, inventory authorization, inbound webhook key; the keys are never sent back). Refused until
+`OWNLY_API_BASE_URL` and `HUB_PUBLIC_URL` are set.
+
 `npm run urbanpiper-sample -- <store> [swiggy|zomato] [--self] [--cash]` sends a sample order into a hub on this PC, as
 UrbanPiper would (development only).
 

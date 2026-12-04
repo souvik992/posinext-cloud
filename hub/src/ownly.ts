@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { TERMINAL } from '../../contract/src/order.ts';
 import type { Order, RejectReason } from '../../contract/src/types.ts';
 import { exec, many, one } from './db.ts';
-import { HubError, type Hub, type StoreRow } from './hub.ts';
+import { HubError, type DeviceRef, type Hub, type StoreRow } from './hub.ts';
 import { ownlyMenu } from './ownly-menu.ts';
 import { identifier, object, ownlyOrder, string } from './ownly-order.ts';
 
@@ -112,6 +112,27 @@ export class Ownly {
     if (link.pending_token) throw new HubError('OWNLY_PENDING', 'Ownly is processing the previous menu.', 409);
     exec(this.hub.db, 'UPDATE ownly_link SET menu_hash = NULL, retry_at = 0 WHERE store_id = ?', store.id);
     return this.view(slug);
+  }
+
+  // ---- the shop itself, from its POS (/v1/pos/ownly): its own store only, the same checks as the admin page
+
+  /** The store's Ownly link as its POS shows it (never the keys: view() carries none). */
+  posView(dev: DeviceRef) { return this.view(dev.slug); }
+
+  /** The shop saves its Ownly restaurant ID and keys (from Ownly). Keys left empty keep the saved ones. */
+  posSave(dev: DeviceRef, input: unknown) {
+    this.needReadyForPos();
+    return this.save(dev.slug, input);
+  }
+
+  /** The shop sends its menu to Ownly again. */
+  posRepublish(dev: DeviceRef) {
+    this.needReadyForPos();
+    return this.republish(dev.slug);
+  }
+
+  private needReadyForPos() {
+    if (!this.apiBase || !this.publicBase) throw new HubError('OWNLY_NOT_CONFIGURED', 'Ownly is not available on this hub yet. Ask your POS provider to turn it on.', 409);
   }
 
   private canTake(store: StoreRow, link: Link) {
