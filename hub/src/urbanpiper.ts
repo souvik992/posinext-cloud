@@ -58,6 +58,8 @@ interface LinkRow {
   store_id: string; location_ref: string; city: string; address: string; phone: string;
   platforms_json: string; enabled: number; items_json: string | null; menu_sig: string | null; store_on: number | null; created_at: number; updated_at: number;
   pack_mode: 'none' | 'per_item' | 'percent'; pack_value: number;
+  /** The restaurant's own id at Swiggy / Zomato (null: not given). */
+  swiggy_id: string | null; zomato_id: string | null;
 }
 /** Packaging charge on Swiggy and Zomato. Both take only item-level packaging: an amount per item, or a share of the item price. */
 export interface Packaging { mode: 'none' | 'per_item' | 'percent'; /** paise per item, or basis points of the item price */ value: number }
@@ -73,10 +75,24 @@ export interface LinkView {
   city: string; address: string; phone: string; platforms: Platform[]; enabled: boolean;
   /** Packaging as typed: rupees per item, or a percentage. */
   packMode: Packaging['mode']; packValue: string;
+  /** The restaurant's own ids at Swiggy and Zomato ('' when not given). */
+  swiggyId: string; zomatoId: string;
   menuSent: boolean; pending: number; log: LogLine[]; logTotal: number;
 }
 /** Activity lines per page on the admin page (up to 500 are kept per store, and 500 for the account). */
 export const LOG_PAGE = 20;
+/** What the store's own POS sees (Settings › Online orders › Swiggy & Zomato): its link, without the account. */
+export interface PosLinkView {
+  /** The hub has an UrbanPiper account: the shop can set itself up. */
+  available: boolean;
+  set: boolean; city: string; address: string; phone: string; platforms: Platform[]; enabled: boolean;
+  swiggyId: string; zomatoId: string; packMode: Packaging['mode']; packValue: string;
+  menuSent: boolean; pending: number; log: LogLine[];
+}
+/** A restaurant id at Swiggy or Zomato: letters, digits, dashes (Zomato's Res ID and Swiggy's restaurant id are numbers). */
+const PLATFORM_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+/** The POS may send the store or the menu to UrbanPiper once a minute (each is a call UrbanPiper counts). */
+export const POS_PUSH_GAP_MS = 60_000;
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
 const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN);
@@ -99,6 +115,8 @@ export class UrbanPiper {
   /** Tests only: webhooks may point at this PC (UrbanPiper itself can never reach it). */
   private allowLocal: boolean;
   private running: Promise<void> | null = null;
+  /** When the POS last sent the store / menu ("<storeId>|store"): POS_PUSH_GAP_MS between them. */
+  private posPushed = new Map<string, number>();
   private log?: { info(m: string, d?: unknown): void; warn(m: string, d?: unknown): void };
 
   constructor(hub: Hub, o: { fetch?: Fetcher; kick?: boolean; allowLocalWebhooks?: boolean; log?: UrbanPiper['log'] } = {}) {
@@ -205,10 +223,11 @@ export class UrbanPiper {
     const l = this.link(s.id), a = this.account();
     const account = { set: Boolean(a), env: (a && a.base_url !== STAGING_URL ? 'production' : 'staging') as 'staging' | 'production' };
     const log = this.logOf(s.id), logTotal = this.logCount(s.id), pending = this.pendingOf(s.id);
-    if (!l) return { set: false, account, locationRef: slug, city: '', address: s.menu_json ? (this.hub.menu(s)?.serviceability.location?.label ?? '') : '', phone: '', platforms: ['swiggy', 'zomato'], enabled: true, packMode: 'none', packValue: '', menuSent: false, pending, log, logTotal };
+    if (!l) return { set: false, account, locationRef: slug, city: '', address: s.menu_json ? (this.hub.menu(s)?.serviceability.location?.label ?? '') : '', phone: '', platforms: ['swiggy', 'zomato'], enabled: true, packMode: 'none', packValue: '', swiggyId: '', zomatoId: '', menuSent: false, pending, log, logTotal };
     return {
       set: true, account, locationRef: l.location_ref, city: l.city, address: l.address, phone: l.phone, platforms: this.platforms(l), enabled: Boolean(l.enabled),
-      packMode: l.pack_mode, packValue: l.pack_mode === 'none' ? '' : String(l.pack_value / 100), menuSent: l.menu_sig !== null, pending, log, logTotal,
+      packMode: l.pack_mode, packValue: l.pack_mode === 'none' ? '' : String(l.pack_value / 100),
+      swiggyId: l.swiggy_id ?? '', zomatoId: l.zomato_id ?? '', menuSent: l.menu_sig !== null, pending, log, logTotal,
     };
   }
 
@@ -226,6 +245,9 @@ export class UrbanPiper {
     if (phone && !/^[0-9+\- ]{6,15}$/.test(phone)) errors.phone = 'Enter a phone number (digits only).';
     const platforms = PLATFORMS.filter((p) => arr(b.platforms).includes(p));
     if (!platforms.length) errors.platforms = 'Choose Swiggy, Zomato or both.';
+    // the ids at Swiggy / Zomato: left out keeps the saved ones (the admin page sends none), '' clears
+    const ids = { swiggy: 'swiggyId' in b ? str(b.swiggyId) : cur?.swiggy_id ?? '', zomato: 'zomatoId' in b ? str(b.zomatoId) : cur?.zomato_id ?? '' };
+    for (const p of PLATFORMS) if (ids[p] && !PLATFORM_ID_RE.test(ids[p])) errors[`${p}Id`] = `Enter the ${NAME[p]} restaurant ID as ${NAME[p]} shows it (letters and digits).`;
     // packaging on the platforms: rupees per item (to paise) or a percentage (to basis points); typed text, parsed here
     const packMode: Packaging['mode'] = b.packMode === 'per_item' || b.packMode === 'percent' ? b.packMode : 'none';
     let packValue = 0;
@@ -240,12 +262,12 @@ export class UrbanPiper {
     const now = this.hub.now();
     const enabled = b.enabled === false ? 0 : 1;
     if (cur) {
-      exec(this.hub.db, `UPDATE up_link SET location_ref = ?, city = ?, address = ?, phone = ?, platforms_json = ?, enabled = ?, pack_mode = ?, pack_value = ?, updated_at = ?,
+      exec(this.hub.db, `UPDATE up_link SET location_ref = ?, city = ?, address = ?, phone = ?, platforms_json = ?, enabled = ?, pack_mode = ?, pack_value = ?, swiggy_id = ?, zomato_id = ?, updated_at = ?,
         menu_sig = CASE WHEN location_ref = ? THEN menu_sig ELSE NULL END, items_json = CASE WHEN location_ref = ? THEN items_json ELSE NULL END, store_on = CASE WHEN location_ref = ? THEN store_on ELSE NULL END
-        WHERE store_id = ?`, locationRef, city, address, phone, JSON.stringify(platforms), enabled, packMode, packValue, now, locationRef, locationRef, locationRef, s.id);
+        WHERE store_id = ?`, locationRef, city, address, phone, JSON.stringify(platforms), enabled, packMode, packValue, ids.swiggy || null, ids.zomato || null, now, locationRef, locationRef, locationRef, s.id);
     } else {
-      exec(this.hub.db, 'INSERT INTO up_link (store_id, location_ref, city, address, phone, platforms_json, enabled, pack_mode, pack_value, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-        s.id, locationRef, city, address, phone, JSON.stringify(platforms), enabled, packMode, packValue, now, now);
+      exec(this.hub.db, 'INSERT INTO up_link (store_id, location_ref, city, address, phone, platforms_json, enabled, pack_mode, pack_value, swiggy_id, zomato_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        s.id, locationRef, city, address, phone, JSON.stringify(platforms), enabled, packMode, packValue, ids.swiggy || null, ids.zomato || null, now, now);
     }
     this.note(s.id, 'out', 'Settings', true, `Store details saved (${platforms.map((p) => NAME[p]).join(' and ')}${enabled ? '' : ', orders off'}).`);
     return this.view(slug);
@@ -257,6 +279,61 @@ export class UrbanPiper {
     exec(this.hub.db, 'UPDATE up_outbox SET done_at = ?, last_error = ? WHERE store_id = ? AND done_at IS NULL', this.hub.now(), 'UrbanPiper details removed', s.id);
     this.note(s.id, 'out', 'Settings', true, 'UrbanPiper details removed. Swiggy and Zomato orders for this store are refused until they are saved again.');
     return { ok: true };
+  }
+
+  // ---------------------------------------------------------------- the shop itself, from its POS (/v1/pos/urbanpiper)
+
+  /** The store's link as its POS shows it. Never the account, the UrbanPiper store id or other stores. */
+  posView(dev: DeviceRef): PosLinkView {
+    const v = this.view(dev.slug);
+    return {
+      available: v.account.set, set: v.set, city: v.city, address: v.address, phone: v.phone, platforms: v.platforms, enabled: v.enabled,
+      swiggyId: v.swiggyId, zomatoId: v.zomatoId, packMode: v.packMode, packValue: v.packValue, menuSent: v.menuSent, pending: v.pending, log: v.log.slice(0, 10),
+    };
+  }
+
+  /**
+   * The shop saves its own details. Like the store page, except: the UrbanPiper store id is kept (the store address
+   * at first; only the admin changes it), and each platform chosen needs the restaurant's id there.
+   */
+  posSave(dev: DeviceRef, input: unknown): PosLinkView {
+    this.needAccountForPos();
+    const b = obj(input);
+    const errors: Record<string, string> = {};
+    for (const p of PLATFORMS) if (arr(b.platforms).includes(p) && !str(b[`${p}Id`])) errors[`${p}Id`] = `Enter your ${NAME[p]} restaurant ID (in the ${NAME[p]} partner app, under your outlet's details).`;
+    if (Object.keys(errors).length) throw new HubError('VALIDATION', Object.values(errors)[0]!, 400, { fields: errors });
+    const cur = this.link(dev.storeId);
+    this.saveLink(dev.slug, { ...b, locationRef: cur?.location_ref ?? dev.slug });
+    this.note(dev.storeId, 'out', 'Settings', true, 'Saved from the shop\'s POS.');
+    return this.posView(dev);
+  }
+
+  /** The shop sends its store details to UrbanPiper (step 1), at most once a minute. */
+  async posPushStore(dev: DeviceRef) {
+    this.needAccountForPos();
+    this.posGap(dev.storeId, 'store');
+    const r = await this.pushStore(dev.slug); // a refusal before calling UrbanPiper (not set up, no menu) throws: no wait
+    this.posPushed.set(`${dev.storeId}|store`, this.hub.now());
+    return r;
+  }
+
+  /** The shop sends its menu to UrbanPiper (step 2, once the store is accepted), at most once a minute. */
+  async posPushMenu(dev: DeviceRef, base: string) {
+    this.needAccountForPos();
+    this.posGap(dev.storeId, 'menu');
+    const r = await this.pushMenu(dev.slug, base);
+    this.posPushed.set(`${dev.storeId}|menu`, this.hub.now());
+    return r;
+  }
+
+  private needAccountForPos() {
+    if (!this.account()) throw new HubError('NOT_SET_UP', 'Swiggy and Zomato are not available on this hub yet. Ask your POS provider to turn them on.', 409);
+  }
+  private posGap(storeId: string, kind: 'store' | 'menu') {
+    const key = `${storeId}|${kind}`, t = this.hub.now(), last = this.posPushed.get(key);
+    if (last !== undefined && t - last < POS_PUSH_GAP_MS) {
+      throw new HubError('RATE_LIMITED', `Already sent a moment ago. Try again in ${Math.ceil((POS_PUSH_GAP_MS - (t - last)) / 1000)} seconds; the result shows in the activity list.`, 429);
+    }
   }
 
   // ---------------------------------------------------------------- calls to UrbanPiper
@@ -353,8 +430,14 @@ export class UrbanPiper {
         ...(sv.location ? { geo_latitude: sv.location.lat, geo_longitude: sv.location.lng } : {}),
         active: true, ordering_enabled: Boolean(l.enabled), min_pickup_time: sv.pickup.etaMinutes * 60, min_delivery_time: (z?.etaMinutes ?? 45) * 60,
         min_order_value: rupees(z?.minOrder ?? 0), included_platforms: this.platforms(l), timings,
+        // the restaurant's own listing on each platform, so UrbanPiper maps the outlet to it
+        ...(this.platformData(l).length ? { platform_data: this.platformData(l) } : {}),
       }],
     };
+  }
+
+  private platformData(l: LinkRow) {
+    return this.platforms(l).flatMap((p) => { const id = p === 'swiggy' ? l.swiggy_id : l.zomato_id; return id ? [{ name: p, platform_store_id: id }] : []; });
   }
 
   /** The menu now, with what Swiggy and Zomato will object to. Later POS changes follow automatically. */

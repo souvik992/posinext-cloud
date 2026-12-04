@@ -563,3 +563,67 @@ test('urbanpiper: an empty Swiggy/Zomato menu says whether the channels are off 
   assert.match(b.errors[0]!, /No menu items are chosen for Swiggy or Zomato/);
   assert.match(b.errors[0]!, /menu version 8/);
 });
+
+test('urbanpiper: the shop sets up Swiggy and Zomato from its own POS (its ids at the platforms, store, then menu)', async () => {
+  const up = fakeUrbanPiper();
+  const h = await startHub(undefined, undefined, up.fetch);
+  try {
+    const store = (await h.call('POST', '/v1/admin/stores', { admin: true, body: { slug: 'spice-garden', name: 'Spice Garden' } })).json;
+    const key = (await h.call('POST', '/v1/pos/pair', { body: { code: store.pairingCode, deviceName: 'Counter 1' } })).json.deviceKey as string;
+    const other = (await h.call('POST', '/v1/admin/stores', { admin: true, body: { slug: 'other-shop', name: 'Other' } })).json;
+    const otherKey = (await h.call('POST', '/v1/pos/pair', { body: { code: other.pairingCode, deviceName: 'Other' } })).json.deviceKey as string;
+    const details = { city: 'Kolkata', address: '5 Park Street', phone: '9830012345', platforms: ['swiggy', 'zomato'], swiggyId: '123456', zomatoId: '18765432' };
+
+    // no POS key: refused; no UrbanPiper account on the hub yet: the shop is told to ask its provider
+    assert.equal((await h.call('GET', '/v1/pos/urbanpiper')).status, 401);
+    const before = (await h.call('GET', '/v1/pos/urbanpiper', { key })).json;
+    assert.equal(before.available, false);
+    assert.equal(before.set, false);
+    const early = await h.call('PUT', '/v1/pos/urbanpiper', { key, body: details });
+    assert.equal(early.status, 409);
+    assert.match(early.json.error.message, /not available on this hub/);
+
+    assert.equal((await h.call('PUT', '/v1/admin/urbanpiper', { admin: true, body: ACCOUNT })).status, 200);
+    assert.equal((await h.call('GET', '/v1/pos/urbanpiper', { key })).json.available, true);
+
+    // each platform chosen needs the restaurant's id there
+    const missing = await h.call('PUT', '/v1/pos/urbanpiper', { key, body: { ...details, zomatoId: '' } });
+    assert.equal(missing.status, 400);
+    assert.equal(missing.json.error.details.fields.zomatoId !== undefined, true);
+    // the POS cannot choose the UrbanPiper store id (only the admin does): the store address is used
+    const saved = await h.call('PUT', '/v1/pos/urbanpiper', { key, body: { ...details, locationRef: 'OTHER-SHOP' } });
+    assert.equal(saved.status, 200, JSON.stringify(saved.json));
+    assert.equal(saved.json.set, true);
+    assert.equal(saved.json.zomatoId, '18765432');
+    assert.equal('locationRef' in saved.json, false, 'the POS view does not carry the UrbanPiper store id');
+    assert.equal((await h.call('GET', '/v1/admin/stores/spice-garden/urbanpiper', { admin: true })).json.locationRef, 'spice-garden');
+    assert.equal((await h.call('GET', '/v1/pos/urbanpiper', { key: otherKey })).json.set, false, 'another shop sees only its own');
+
+    // the store's menu must reach the hub first
+    const noMenu = await h.call('POST', '/v1/pos/urbanpiper/store', { key });
+    assert.equal(noMenu.status, 409);
+    assert.equal((await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU() })).status, 200);
+
+    const sent = await h.call('POST', '/v1/pos/urbanpiper/store', { key });
+    assert.equal(sent.json.ok, true, sent.json.message);
+    const body = up.calls.find((c) => c.path === '/external/api/v1/stores/')!.body.stores[0];
+    assert.equal(body.ref_id, 'spice-garden');
+    assert.deepEqual(body.platform_data, [{ name: 'swiggy', platform_store_id: '123456' }, { name: 'zomato', platform_store_id: '18765432' }]);
+    // once a minute
+    const again = await h.call('POST', '/v1/pos/urbanpiper/store', { key });
+    assert.equal(again.status, 429);
+    h.clock.t += 61_000;
+    assert.equal((await h.call('POST', '/v1/pos/urbanpiper/store', { key })).json.ok, true);
+
+    const menuSent = await h.call('POST', '/v1/pos/urbanpiper/menu', { key });
+    assert.equal(menuSent.json.ok, true, menuSent.json.message);
+    assert.ok(up.calls.some((c) => c.path === '/external/api/v1/inventory/locations/spice-garden/'));
+    const after = (await h.call('GET', '/v1/pos/urbanpiper', { key })).json;
+    assert.equal(after.menuSent, true);
+    assert.ok(after.log.length > 0 && after.log.length <= 10);
+
+    // the admin page leaves the ids alone when it saves without them
+    assert.equal((await h.call('PUT', '/v1/admin/stores/spice-garden/urbanpiper', { admin: true, body: { locationRef: 'spice-garden', city: 'Kolkata', platforms: ['zomato'] } })).status, 200);
+    assert.equal((await h.call('GET', '/v1/pos/urbanpiper', { key })).json.swiggyId, '123456');
+  } finally { await h.close(); cleanup(h.dir); }
+});

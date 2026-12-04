@@ -165,6 +165,10 @@ export function openHubDb(path: string): Db {
   for (const [col, type] of [['site_draft_json', 'TEXT'], ['site_published_at', 'INTEGER'], ['site_draft_at', 'INTEGER'], ['site_password_hash', 'TEXT'], ['menu_at', 'INTEGER'], ['deleted_at', 'INTEGER']]) {
     if (!storeCols.has(col!)) db.exec(`ALTER TABLE store ADD COLUMN ${col} ${type}`);
   }
+  // the restaurant's own ids at Swiggy and Zomato (sent to UrbanPiper with the store, so it can map the outlet); the
+  // shop types them on its POS (Settings › Online orders › Swiggy & Zomato) or the admin on the store page
+  const upCols = new Set((db.prepare('PRAGMA table_info(up_link)').all() as Array<{ name: string }>).map((c) => c.name));
+  for (const col of ['swiggy_id', 'zomato_id']) if (!upCols.has(col)) db.exec(`ALTER TABLE up_link ADD COLUMN ${col} TEXT`);
   // the store's POS type (a product code, src/products.ts). Stores made before: the product of their newest licence key;
   // stores without one stay unknown until the admin page sets it.
   if (!storeCols.has('pos_type')) {
