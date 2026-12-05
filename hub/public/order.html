@@ -174,6 +174,7 @@ function checkout() {
       if (BRAND && loc) { near = loc; try { await findOutlet(); if (notice) return renderMenu(); } catch (e) { return renderWhere(e.message); } }
       refreshQuote();
     };
+    $('#pin').onchange = () => refreshQuote(); // a store that delivers by PIN code prices the order by it
   }
   $('#sendOtp').onclick = async () => {
     $('#err').textContent = '';
@@ -197,8 +198,8 @@ async function refreshQuote() {
   quote = null; $('#place').disabled = true;
   if (mode === 'DELIVERY' && !loc) { $('#sum').innerHTML = '<span class="muted">Set the delivery location to see the delivery fee.</span>'; return; }
   try {
-    quote = await api('POST', `/v1/stores/${encodeURIComponent(SLUG)}/quote`, { fulfilment: mode, location: loc, lines: lines() });
-    $('#sum').innerHTML = `<div><span>Items</span><span>${rs(quote.itemsTotal)}</span></div>${quote.deliveryFee ? `<div><span>Delivery (${quote.distanceKm} km)</span><span>${rs(quote.deliveryFee)}</span></div>` : ''}${quote.packagingFee ? `<div><span>Packaging</span><span>${rs(quote.packagingFee)}</span></div>` : ''}<div class="total"><span>Total</span><span>${rs(quote.total)}</span></div><div class="muted">Ready in about ${quote.etaMinutes} minutes after the store accepts.</div>`;
+    quote = await api('POST', `/v1/stores/${encodeURIComponent(SLUG)}/quote`, { fulfilment: mode, location: loc, pincode: ($('#pin')?.value || '').trim() || null, lines: lines() });
+    $('#sum').innerHTML = `<div><span>Items</span><span>${rs(quote.itemsTotal)}</span></div>${quote.deliveryFee ? `<div><span>Delivery${quote.distanceKm != null ? ` (${quote.distanceKm} km)` : ''}</span><span>${rs(quote.deliveryFee)}</span></div>` : ''}${quote.packagingFee ? `<div><span>Packaging</span><span>${rs(quote.packagingFee)}</span></div>` : ''}<div class="total"><span>Total</span><span>${rs(quote.total)}</span></div><div class="muted">Ready in about ${quote.etaMinutes} minutes after the store accepts.</div>`;
     $('#place').disabled = !canPlace();
   } catch (e) { $('#sum').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }

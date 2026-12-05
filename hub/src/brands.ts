@@ -4,7 +4,7 @@ import { HubError } from './hub.ts';
 import type { Hub, StoreRow } from './hub.ts';
 import { readSite } from './site.ts';
 import { MOBILE_RE, normaliseMobile } from '../../contract/src/validate.ts';
-import { roadKm } from '../../contract/src/serviceability.ts';
+import { mayDeliverTo, roadKm } from '../../contract/src/serviceability.ts';
 
 /**
  * Brand websites (P6-05): one website (/order/<brand>) for several outlets. The customer gives their location first;
@@ -127,17 +127,22 @@ export class Brands {
   }
 
   /** Every outlet that can take this order now, nearest first. */
-  private async candidates(b: BrandRow, fulfilment: Fulfilment, near: Point) {
+  private async candidates(b: BrandRow, fulfilment: Fulfilment, near: Point, pincode: string | null = null) {
     const measure = this.hub.roadKm();
     const found = await Promise.all(this.outlets(b).map(async (s) => {
       const full = this.hub.menu(s);
       const m = full ? this.hub.forChannel(full, 'website') : null;
       if (!this.hub.availability(s, m, { channel: 'website', fulfilment }).open) return null;
       const sv = m!.serviceability;
-      if (!sv.location) return fulfilment === 'PICKUP' ? { s, km: null } : null;
+      if (!sv.location) {
+        // map / PIN code areas deliver without a store location (no distance to sort by)
+        if (fulfilment === 'PICKUP') return { s, km: null };
+        return mayDeliverTo(sv, near, null, pincode) === false || (sv.mode ?? 'km') === 'km' ? null : { s, km: null };
+      }
       const measured = measure ? await measure(sv.location, near).catch(() => null) : null;
       const km = roadKm(sv, near, measured);
-      if (fulfilment === 'DELIVERY' && !sv.zones.some((z) => km <= z.upToKm)) return null;
+      // PIN code areas with no PIN code yet: kept (the quote checks once the address is typed)
+      if (fulfilment === 'DELIVERY' && mayDeliverTo(sv, near, km, pincode) === false) return null;
       return { s, km };
     }));
     return found.filter((x): x is { s: StoreRow; km: number | null } => x !== null)
@@ -151,7 +156,8 @@ export class Brands {
     const fulfilment = x.fulfilment === 'DELIVERY' ? 'DELIVERY' : x.fulfilment === 'PICKUP' ? 'PICKUP' : null;
     if (!fulfilment) throw new HubError('VALIDATION', 'Choose pickup or delivery.', 400, { fields: { fulfilment: 'Choose pickup or delivery.' } });
     if (!isPoint(x.location)) throw new HubError('VALIDATION', 'Share your location (or type it) so we can find the outlet nearest to you.', 400, { fields: { location: 'Location needed.' } });
-    const best = (await this.candidates(b, fulfilment, x.location))[0];
+    const pincode = typeof x.pincode === 'string' && x.pincode.trim() ? x.pincode.trim() : null;
+    const best = (await this.candidates(b, fulfilment, x.location, pincode))[0];
     if (!best) {
       const message = fulfilment === 'DELIVERY' ? `Sorry, no ${b.name} outlet delivers to this address right now.` : `Sorry, no ${b.name} outlet is open for pickup right now.`;
       this.recordNoOutlet(b, fulfilment, x, message);
@@ -178,7 +184,8 @@ export class Brands {
     if (!s) throw new HubError('VALIDATION', 'Choose an outlet of this brand.', 400, { fields: { store: 'Not an outlet of this brand.' } });
     const again = this.hub.placedBefore(storeSlug, idemKey); // a retry of an order already placed: the same answer
     if (again) return again;
-    const c = await this.choose(slug, { ...order, location: order.fulfilment === 'DELIVERY' ? order.location : near ?? order.location });
+    const address = order.address && typeof order.address === 'object' ? (order.address as { pincode?: unknown }) : null;
+    const c = await this.choose(slug, { ...order, location: order.fulfilment === 'DELIVERY' ? order.location : near ?? order.location, pincode: order.fulfilment === 'DELIVERY' ? address?.pincode : undefined });
     if (c.store.slug !== storeSlug) {
       const outlet = this.hub.storePublic(c.store.slug, 'website');
       throw new HubError('OUTLET_CHANGED', `Your order will now come from ${outlet.name}. Please check your cart and order again.`, 409, { outlet, distanceKm: c.distanceKm });

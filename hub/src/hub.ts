@@ -12,7 +12,7 @@ import type { OrderFacts, OrderState } from '../../contract/src/order.ts';
 import { REJECT_REASONS } from '../../contract/src/types.ts';
 import type { CustomerEvent, ExternalOrder, Order, PosEvent, RejectReason, Rider } from '../../contract/src/types.ts';
 import { checkPlaceOrder, MOBILE_RE, normaliseMobile } from '../../contract/src/validate.ts';
-import { checkServiceability, isOpen, quote } from '../../contract/src/serviceability.ts';
+import { checkServiceability, deliveryMode, deliversAnywhere, isOpen, quote } from '../../contract/src/serviceability.ts';
 import { priceOrder } from '../../contract/src/menu.ts';
 import type { PublishedMenu } from '../../contract/src/menu.ts';
 import { checkSettings, fullChecks, orderingChannel, SETTING_DEFAULTS, SMS_CHECKS } from './settings.ts';
@@ -871,7 +871,7 @@ export class Hub {
     if (!isOpen(m.serviceability.hours, this.now())) return { open: false, reason: 'The store is closed now. See the opening hours.' };
     if (o.channel && !m.options.channels[o.channel]) return { open: false, reason: 'Online orders are not available here right now.' };
     if (o.fulfilment === 'PICKUP' && !m.options.fulfilment.pickup) return { open: false, reason: 'This store does not offer pickup right now.' };
-    if (o.fulfilment === 'DELIVERY' && (!m.options.fulfilment.delivery || !m.serviceability.location || m.serviceability.zones.length === 0)) return { open: false, reason: 'This store does not deliver right now.' };
+    if (o.fulfilment === 'DELIVERY' && (!m.options.fulfilment.delivery || !deliversAnywhere(m.serviceability))) return { open: false, reason: 'This store does not deliver right now.' };
     if (o.payment === 'COD' && !m.options.payments.cod) return { open: false, reason: 'Cash on delivery is not available. Choose online payment.' };
     if (o.payment === 'ONLINE' && (!m.options.payments.online || !this.opts.onlinePayments)) return { open: false, reason: 'Online payment is not available yet. Choose cash on delivery.' };
     return { open: true, reason: null };
@@ -896,7 +896,13 @@ export class Hub {
       slug: s.slug, name: s.name, open: a.open, reason: a.reason, site,
       menu: { version: m.version, categories: m.categories, items: m.items.filter((i) => i.available).map(({ rateBp: _r, cessBp: _c, priceIncludesTax: _p, channels: _ch, prices: _pr, soldOutOn: _so, ...i }) => i), modifierGroups: m.modifierGroups },
       fulfilment: m.options.fulfilment, payments: { cod: m.options.payments.cod, online: m.options.payments.online && Boolean(this.opts.onlinePayments) },
-      delivery: { location: sv.location ? { lat: sv.location.lat, lng: sv.location.lng } : null, zones: sv.zones, packagingFee: sv.packagingFee },
+      // mode: 'km' (zones by road distance), 'areas' (drawn on the map: the delivery point must be inside one) or
+      // 'pincodes' (the address's PIN code must be listed; send it with the quote)
+      delivery: {
+        location: sv.location ? { lat: sv.location.lat, lng: sv.location.lng } : null, zones: sv.zones, packagingFee: sv.packagingFee, mode: deliveryMode(sv),
+        areas: (sv.areas ?? []).map(({ name, points, deliveryFee, minOrder, freeDeliveryAbove, etaMinutes }) => ({ name, points, deliveryFee, minOrder, freeDeliveryAbove, etaMinutes })),
+        pincodeAreas: (sv.pincodeAreas ?? []).map(({ name, pincodes, deliveryFee, minOrder, freeDeliveryAbove, etaMinutes }) => ({ name, pincodes, deliveryFee, minOrder, freeDeliveryAbove, etaMinutes })),
+      },
       pickup: sv.pickup, hours: sv.hours, acceptMode: m.options.acceptMode,
       // the security checks for this channel: otp (cash on delivery needs a confirmed mobile), captcha
       checks: (({ otp, captcha, demoMode }) => ({ otp, captcha, demoMode }))(this.checksFor(orderingChannel(channel))),
@@ -904,14 +910,14 @@ export class Hub {
   }
 
   /** Prices a cart with fees (for the app before ordering, and when placing). */
-  async quote(slug: string, body: { fulfilment: 'PICKUP' | 'DELIVERY'; location?: { lat: number; lng: number } | null; lines: Array<{ itemId: string; qtyMilli: number; modifierIds?: string[]; note?: string | null }>; channel?: 'app' | 'website' }) {
+  async quote(slug: string, body: { fulfilment: 'PICKUP' | 'DELIVERY'; location?: { lat: number; lng: number } | null; pincode?: string | null; lines: Array<{ itemId: string; qtyMilli: number; modifierIds?: string[]; note?: string | null }>; channel?: 'app' | 'website' }) {
     const s = this.store({ slug });
     const m = this.menu(s);
     if (!m) throw new HubError('STORE_CLOSED', 'This store is not taking online orders yet.', 409);
     return this.priceWithFees(this.forChannel(m, body.channel === 'app' ? 'app' : 'website'), body);
   }
 
-  private async priceWithFees(m: PublishedMenu, body: { fulfilment: 'PICKUP' | 'DELIVERY'; location?: { lat: number; lng: number } | null; lines: Array<{ itemId: string; qtyMilli: number; modifierIds?: string[]; note?: string | null }> }) {
+  private async priceWithFees(m: PublishedMenu, body: { fulfilment: 'PICKUP' | 'DELIVERY'; location?: { lat: number; lng: number } | null; pincode?: string | null; lines: Array<{ itemId: string; qtyMilli: number; modifierIds?: string[]; note?: string | null }> }) {
     const items = priceOrder(m, body.lines);
     if (!items.ok) throw new HubError(items.reason, items.message, 409, { itemId: items.itemId });
     let measured: number | null = null;
@@ -919,10 +925,15 @@ export class Hub {
     if (body.fulfilment === 'DELIVERY' && body.location && m.serviceability.location && roadKm) {
       measured = await roadKm(m.serviceability.location, body.location).catch(() => null);
     }
-    const q = quote(m.serviceability, { fulfilment: body.fulfilment, to: body.location ?? undefined, itemsTotal: items.itemsTotal, measuredRoadKm: measured });
+    const pincode = typeof body.pincode === 'string' ? body.pincode.trim() : null;
+    const q = quote(m.serviceability, { fulfilment: body.fulfilment, to: body.location ?? undefined, itemsTotal: items.itemsTotal, measuredRoadKm: measured, pincode });
     if (!q.ok) {
       if (q.reason === 'BELOW_MINIMUM') throw new HubError('BELOW_MINIMUM', `Add items worth Rs ${(q.shortBy! / 100).toFixed(2)} more (minimum order Rs ${(q.minOrder! / 100).toFixed(2)}).`, 409, q);
-      if (q.reason === 'OUT_OF_AREA') throw new HubError('OUT_OF_AREA', `Sorry, this address is outside the delivery area (up to ${q.maxKm} km).`, 409, q);
+      if (q.reason === 'OUT_OF_AREA') {
+        const where = deliveryMode(m.serviceability) === 'pincodes' ? 'We do not deliver to this PIN code yet.' : q.maxKm ? `Sorry, this address is outside the delivery area (up to ${q.maxKm} km).` : 'Sorry, this address is outside the delivery area.';
+        throw new HubError('OUT_OF_AREA', where, 409, q);
+      }
+      if (q.reason === 'NO_PINCODE') throw new HubError('NO_PINCODE', 'Enter the delivery PIN code to see if we deliver there.', 409, q);
       throw new HubError('NO_DELIVERY', 'This store does not deliver right now.', 409, q);
     }
     const priced = priceOrder(m, body.lines, { delivery: q.deliveryFee, packaging: q.packagingFee });
@@ -997,7 +1008,7 @@ export class Hub {
     const verified = this.verifiedMobile(req.otpToken) === req.customer.mobile;
     if (req.payment === 'COD' && checks.otp[ch] && !verified) throw new HubError('OTP_REQUIRED', 'Verify your mobile number with the OTP to pay cash on delivery.', 400);
     if (checks.captcha[ch] && !verified) { const b = body as { captchaId?: unknown; captcha?: unknown }; this.captchas.check(b.captchaId, b.captcha); }
-    const priced = await this.priceWithFees(this.forChannel(m!, channel), { fulfilment: req.fulfilment, location: req.location, lines: req.lines });
+    const priced = await this.priceWithFees(this.forChannel(m!, channel), { fulfilment: req.fulfilment, location: req.location, pincode: req.address?.pincode ?? null, lines: req.lines });
     if (priced.total !== req.expectedTotal) throw new HubError('PRICE_CHANGED', `The total is now Rs ${(priced.total / 100).toFixed(2)}. Please check and order again.`, 409, { total: priced.total, menuVersion: priced.menuVersion });
 
     const now = this.now();
