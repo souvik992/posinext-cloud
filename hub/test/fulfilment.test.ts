@@ -96,3 +96,17 @@ test('fulfilment: a menu with a malformed notFor or fulfilmentPrices is refused'
     assert.equal((await store(h, bad)).put.status, 400);
   } finally { await h.close(); cleanup(h.dir); }
 });
+
+test('fulfilment: itemsOnly prices the basket for delivery before an address is known (no fees, no area check)', async () => {
+  const h = await startHub();
+  try {
+    await store(h);
+    const q = await h.call('POST', '/v1/stores/demo-burger/quote', { body: { fulfilment: 'DELIVERY', itemsOnly: true, lines: [{ itemId: 'burger', qtyMilli: 2000 }] } });
+    assert.equal(q.status, 200, JSON.stringify(q.json));
+    assert.deepEqual([q.json.itemsTotal, q.json.deliveryFee, q.json.distanceKm], [29800, 0, null]);
+    const noAddress = await h.call('POST', '/v1/stores/demo-burger/quote', { body: { fulfilment: 'DELIVERY', lines: [{ itemId: 'burger', qtyMilli: 1000 }] } });
+    assert.equal(noAddress.status, 409); // without itemsOnly the delivery area is still checked
+    const cola = await h.call('POST', '/v1/stores/demo-burger/quote', { body: { fulfilment: 'DELIVERY', itemsOnly: true, lines: [{ itemId: 'cola', qtyMilli: 1000 }] } });
+    assert.equal(cola.json.error.code, 'ITEM_UNAVAILABLE');
+  } finally { await h.close(); cleanup(h.dir); }
+});

@@ -938,8 +938,11 @@ export class Hub {
     };
   }
 
-  /** Prices a cart with fees (for the app before ordering, and when placing). */
-  async quote(slug: string, body: { fulfilment: 'PICKUP' | 'DELIVERY'; location?: { lat: number; lng: number } | null; pincode?: string | null; lines: Array<{ itemId: string; qtyMilli: number; modifierIds?: string[]; note?: string | null }>; channel?: 'app' | 'website' }) {
+  /**
+   * Prices a cart with fees (for the app before ordering, and when placing). `itemsOnly`: the dishes alone, for the way
+   * of ordering chosen, without fees or the delivery area (a basket before the guest has given an address).
+   */
+  async quote(slug: string, body: { fulfilment: 'PICKUP' | 'DELIVERY'; location?: { lat: number; lng: number } | null; pincode?: string | null; lines: Array<{ itemId: string; qtyMilli: number; modifierIds?: string[]; note?: string | null }>; channel?: 'app' | 'website'; itemsOnly?: boolean }) {
     const s = this.store({ slug });
     const m = this.menu(s);
     if (!m) throw new HubError('STORE_CLOSED', 'This store is not taking online orders yet.', 409);
@@ -957,6 +960,7 @@ export class Hub {
     const m = this.forFulfilment(channelMenu, channel, body.fulfilment);
     const items = priceOrder(m, body.lines);
     if (!items.ok) throw new HubError(items.reason, items.message, 409, { itemId: items.itemId });
+    if ((body as { itemsOnly?: unknown }).itemsOnly === true) return { ...items, distanceKm: null, etaMinutes: null, minOrder: null, menuVersion: m.version };
     let measured: number | null = null;
     const roadKm = this.roadKm();
     if (body.fulfilment === 'DELIVERY' && body.location && m.serviceability.location && roadKm) {
