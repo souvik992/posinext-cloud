@@ -75,7 +75,7 @@ export class Portal {
     const target = file ?? join(this.dir, 'index.html');
     const body = readFileSync(target);
     const analyticsAllowed = /^portal\.posinext\.com(?::\d+)?$/i.test(req.headers.host ?? '')
-      && (req.headers.cookie ?? '').split(';').some((cookie) => cookie.trim() === 'posinext_analytics=yes');
+      && !(req.headers.cookie ?? '').split(';').some((cookie) => cookie.trim() === 'posinext_analytics=no'); // on unless turned off
     res.writeHead(200, {
       'Content-Type': TYPES[extname(target).toLowerCase()] ?? 'application/octet-stream',
       'Content-Length': body.length,

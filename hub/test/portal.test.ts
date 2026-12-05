@@ -36,12 +36,15 @@ test('portal: pages and files on the portal address; the browser routes the rest
     assert.deepEqual([home.status, home.headers['content-type'], home.headers['cache-control'], home.headers['x-frame-options']], [200, 'text/html; charset=utf-8', 'no-cache', 'DENY']);
     assert.match(home.body, /posinext/);
     // only the portal's own code runs, never inside another site's frame
-    assert.match(String(home.headers['content-security-policy']), /default-src 'self'; script-src 'self';.*frame-ancestors 'none'/);
+    assert.match(String(home.headers['content-security-policy']), /default-src 'self'; script-src 'self'(?: https:\/\/www\.googletagmanager\.com)?;.*frame-ancestors 'none'/);
     const declined = await get(h.base, '/register', 'portal.posinext.com', 'posinext_analytics=no');
     assert.doesNotMatch(String(declined.headers['content-security-policy']), /googletagmanager/);
     const consented = await get(h.base, '/register', 'portal.posinext.com', 'posinext_analytics=yes');
     assert.match(String(consented.headers['content-security-policy']), /script-src 'self' https:\/\/www\.googletagmanager\.com;/);
     assert.equal(consented.headers.vary, 'Cookie');
+    // analytics is on by default: a visitor who has not turned it off still gets Google's tag
+    const undecided = await get(h.base, '/register', 'portal.posinext.com');
+    assert.match(String(undecided.headers['content-security-policy']), /script-src 'self' https:\/\/www\.googletagmanager\.com;/);
     assert.equal(home.headers['permissions-policy'], 'camera=(), microphone=(), geolocation=(), payment=()');
     assert.equal(home.headers['strict-transport-security'], undefined, 'plain http: no HSTS');
     const js = await get(h.base, '/assets/index-abc123.js', 'portal.posinext.com');
