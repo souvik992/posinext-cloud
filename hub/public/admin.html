@@ -1071,7 +1071,7 @@
   const UP_PATH = (slug) => `/v1/admin/stores/${encodeURIComponent(slug)}/urbanpiper`;
   const DIR = { out: '→ UrbanPiper', in: '← UrbanPiper' };
   const acctDraft = (v) => ({ env: v.env, baseUrl: v.env === 'production' ? v.baseUrl : '', username: v.username, apiKey: '', bizId: v.bizId });
-  const storeDraft = (v) => ({ locationRef: v.locationRef, city: v.city, address: v.address, phone: v.phone, platforms: [...v.platforms], enabled: v.enabled, packMode: v.packMode, packValue: v.packValue });
+  const storeDraft = (v) => ({ locationRef: v.locationRef, city: v.city, address: v.address, phone: v.phone, platforms: [...v.platforms], enabled: v.enabled, packMode: v.packMode, packValue: v.packValue, swiggyId: v.swiggyId || '', zomatoId: v.zomatoId || '' });
   /** A text field bound to st.draft[k]; errors from st.errors. */
   function upField(st, k, label, attrs = {}, hint) {
     return h('div', {}, h('label', { for: `up-${k}` }, label),
@@ -1177,6 +1177,8 @@
         upField(st, 'city', 'City', { placeholder: 'Bengaluru' }),
         upField(st, 'address', 'Address', { placeholder: 'Shop address as customers see it' }),
         upField(st, 'phone', 'Store phone', { inputmode: 'tel', placeholder: '080 4144 0067' }),
+        upField(st, 'swiggyId', 'Swiggy restaurant ID', { inputmode: 'numeric', placeholder: '123456' }, 'From the Swiggy partner app. The shop can also enter it on its POS.'),
+        upField(st, 'zomatoId', 'Zomato restaurant ID', { inputmode: 'numeric', placeholder: '18765432' }, 'The Res ID from the Zomato partner app.'),
         h('div', {}, h('label', { for: 'up-packMode' }, 'Packaging charge on Swiggy and Zomato'),
           h('select', { id: 'up-packMode', onchange: (e) => { set('packMode', e.target.value); renderStore(slug); } },
             h('option', { value: 'none', selected: d.packMode === 'none' }, 'None'),

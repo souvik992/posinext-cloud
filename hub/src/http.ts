@@ -598,6 +598,15 @@ export function createHubServer(hub: Hub, o: HttpOptions = {}): http.Server & { 
   add('PUT', '/v1/pos/inventory', (c) => hub.inventory.putStock(device(c), c.body), { maxBody: 2 * 1024 * 1024 }); // the outlet's stock list as it is now
   add('GET', '/v1/pos/images', (c) => ({ names: hub.imageNames(device(c)) }));
   add('PUT', '/v1/pos/images/:name', (c) => hub.putImage(device(c), c.params.name!, (c.body as { dataBase64?: unknown } | null)?.dataBase64), { maxBody: 2_100_000 });
+  // the shop's own Swiggy / Zomato set-up from its POS (only its own store; the UrbanPiper account stays with the admin)
+  add('GET', '/v1/pos/urbanpiper', (c) => up.posView(device(c)));
+  add('PUT', '/v1/pos/urbanpiper', (c) => up.posSave(device(c), c.body));
+  add('POST', '/v1/pos/urbanpiper/store', (c) => up.posPushStore(device(c)));
+  add('POST', '/v1/pos/urbanpiper/menu', (c) => up.posPushMenu(device(c), base(c)));
+  // the shop's own Ownly link from its POS (its own store only)
+  add('GET', '/v1/pos/ownly', (c) => ownly.posView(device(c)));
+  add('PUT', '/v1/pos/ownly', (c) => ownly.posSave(device(c), c.body));
+  add('POST', '/v1/pos/ownly/menu', (c) => ownly.posRepublish(device(c)));
   add('POST', '/v1/pos/orders/:id/platform-action', (c) => up.platformAction(device(c), c.params.id!, c.body, idem(c))); // Swiggy / Zomato requests
   for (const action of ['received', 'accept', 'reject', 'state'] as const) {
     add('POST', `/v1/pos/orders/:id/${action}`, (c) => hub.posAction(device(c), c.params.id!, action, (c.body ?? {}) as Record<string, unknown>, idem(c)));

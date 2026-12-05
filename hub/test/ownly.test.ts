@@ -128,3 +128,37 @@ test('Ownly store, catalogue, inventory and orders use authenticated hub routes'
   assert.equal(requests.at(-1)!.body.orderingEnabled, false);
   assert.equal((await req('POST', `${path}/order/`, { ...body, orderInfo: { ...body.orderInfo, orderId: 'external-3' } }, hook)).status, 400);
 });
+
+test('Ownly: the shop links its own Ownly restaurant from its POS (keys never shown back; its own store only)', async (t) => {
+  const hub = new Hub({ dbPath: ':memory:', now: () => Date.parse('2026-12-05T13:00:00+05:30') });
+  const off = new Ownly(hub, {}); // a hub without Ownly
+  const ownly = new Ownly(hub, { publicBase: 'https://hub.example', apiBase: 'https://ownly.example', fetch: async () => Response.json({ message: 'Received' }) });
+  const server = createHubServer(hub, { ownly, adminKey: 'ownly-test-admin' });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.close(); server.closeAllConnections(); hub.close(); });
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const req = async (method: string, path: string, key?: string, body?: unknown) => {
+    const r = await fetch(base + path, { method, headers: { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: r.status, json: await r.json() };
+  };
+  const mine = hub.pair(hub.createStore('spice', 'Spice').pairingCode, 'POS').deviceKey;
+  const theirs = hub.pair(hub.createStore('other', 'Other').pairingCode, 'POS').deviceKey;
+  const details = { restaurantId: 'ownly-spice', apiKey: 'outgoing-secret', inventoryAuth: 'Basic dGVzdDpwdw==', webhookKey: 'incoming-secret', enabled: true };
+
+  assert.throws(() => off.posSave(hub.device(mine), details), /not available on this hub/);
+  assert.equal((await req('GET', '/v1/pos/ownly')).status, 401);
+  assert.equal((await req('GET', '/v1/pos/ownly', mine)).json.linked, false);
+  assert.equal((await req('PUT', '/v1/pos/ownly', mine, { ...details, apiKey: '' })).status, 400, 'all keys are needed the first time');
+
+  const saved = await req('PUT', '/v1/pos/ownly', mine, details);
+  assert.equal(saved.status, 200);
+  assert.equal(saved.json.linked, true);
+  assert.equal(saved.json.webhooks.order, 'https://hub.example/v1/ownly/spice/api/v1/order/');
+  assert.doesNotMatch(JSON.stringify(saved.json), /secret|dGVzdDpwdw/);
+  // keys left empty keep the saved ones; the restaurant cannot move to another store
+  assert.equal((await req('PUT', '/v1/pos/ownly', mine, { restaurantId: 'ownly-spice', enabled: false })).json.enabled, false);
+  assert.equal((await req('PUT', '/v1/pos/ownly', theirs, details)).status, 409);
+  assert.equal((await req('GET', '/v1/pos/ownly', theirs)).json.linked, false);
+  // republish needs Ownly on in the POS and here
+  assert.equal((await req('POST', '/v1/pos/ownly/menu', mine)).status, 409);
+});
