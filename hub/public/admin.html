@@ -6,22 +6,79 @@
 <meta name="robots" content="noindex">
 <title>PosiNext Cloud admin</title>
 <style>
-  :root { --bg: #f6f2ec; --card: #fff; --text: #3a2a1f; --muted: #8a7b6e; --primary: #ea580c; --line: #eadfd3; --ok: #16a34a; --bad: #b91c1c; --warn: #b45309; --soft: #fffaf5; }
+  :root { --bg: #f4f5f7; --card: #fff; --text: #1f2430; --muted: #7a8090; --primary: #ea580c; --line: #e9ebef; --ok: #16a34a; --bad: #b91c1c; --warn: #b45309; --soft: #fafbfc;
+    --side: #14171f; --side-text: #c4c8d2; --side-w: 232px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06); --violet: #7c83f6; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
-  header { padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
-  header .in { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 19px; flex: 1; }
-  nav { display: flex; gap: 6px; flex-wrap: wrap; }
-  nav a { text-decoration: none; color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; font-size: 14px; }
-  nav a.on { background: var(--primary); color: #fff; border-color: var(--primary); }
-  main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 60px; }
-  h2 { font-size: 17px; margin: 18px 0 8px; } h3 { margin: 0 0 6px; font-size: 15px; }
+  body { margin: 0; font: 14.5px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  /* layout: dark sidebar on the left, a top bar and the page beside it */
+  .side { position: fixed; inset: 0 auto 0 0; width: var(--side-w); background: var(--side); color: var(--side-text); display: flex; flex-direction: column; padding: 18px 0 14px; z-index: 3; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 20px 22px; color: #fff; font-weight: 750; font-size: 18px; letter-spacing: -.02em; text-decoration: none; }
+  .brand i { width: 32px; height: 32px; border-radius: 9px; background: var(--primary); display: grid; place-items: center; font-style: normal; font-size: 16px; }
+  .brand small { display: block; font-size: 11px; font-weight: 500; color: var(--side-text); letter-spacing: 0; }
+  nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  nav a { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--side-text); padding: 10px 20px; font-size: 14px; border-left: 3px solid transparent; }
+  nav a svg { width: 18px; height: 18px; flex: none; opacity: .85; }
+  nav a:hover { color: #fff; background: rgba(255,255,255,.04); }
+  nav a.on { background: #fff; color: var(--side); font-weight: 650; border-left-color: var(--primary); }
+  nav a.on svg { color: var(--primary); opacity: 1; }
+  nav .foot { margin-top: auto; }
+  .top { position: sticky; top: 0; z-index: 2; margin-left: var(--side-w); height: 64px; padding: 0 28px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 16px; }
+  .top h1 { margin: 0; font-size: 18px; font-weight: 650; flex: 1; letter-spacing: -.01em; }
+  .top .who { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .top .who b { display: block; font-size: 14px; }
+  .top .avatar { width: 36px; height: 36px; border-radius: 50%; background: #fde7d8; color: var(--primary); display: grid; place-items: center; font-weight: 700; }
+  main { margin-left: var(--side-w); padding: 8px 28px 60px; max-width: calc(1240px + var(--side-w)); }
+  /* the top bar names the page and the update time: the pages' own first heading row is not repeated */
+  main > section > .row.between:first-child { display: none; }
+  .subnav { display: none; flex-direction: column; gap: 1px; margin: 2px 0 6px; }
+  nav.settings-open .subnav { display: flex; }
+  .subnav a { padding: 7px 20px 7px 50px; font-size: 13px; border-left: 3px solid transparent; }
+  .subnav a::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .45; margin-right: 2px; }
+  .subnav a.on { background: rgba(255,255,255,.07); color: #fff; font-weight: 600; border-left-color: var(--primary); }
+  .subnav a.on::before { background: var(--primary); opacity: 1; }
+  .subpage { display: none; } .subpage.on { display: block; } .subpage > .muted:first-child { margin: 18px 0 0; }
+  body.out .side, body.out .top { display: none; } body.out main { margin-left: 0; max-width: none; }
+  @media (max-width: 900px) {
+    .side { position: sticky; top: 0; width: auto; flex-direction: row; align-items: center; padding: 8px; overflow-x: auto; }
+    .brand { padding: 0 10px; } .brand small { display: none; }
+    nav { flex-direction: row; } nav a { padding: 8px 10px; border-left: 0; border-radius: 8px; white-space: nowrap; } nav .foot { margin-top: 0; }
+    nav.settings-open .subnav { flex-direction: row; margin: 0; } .subnav a { padding: 8px 10px; }
+    .top, main { margin-left: 0; } .top { position: static; padding: 0 16px; } main { padding: 8px 16px 60px; }
+  }
+  h2 { font-size: 18px; margin: 22px 0 10px; letter-spacing: -.01em; } h3 { margin: 0 0 6px; font-size: 15px; }
   a { color: var(--primary); }
   .muted { color: var(--muted); font-size: 13px; }
-  .banner { margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: #fee2e2; color: #7f1d1d; }
+  .banner { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: #fee2e2; color: #7f1d1d; }
   .banner.info { background: #fef3c7; color: #78350f; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 10px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 12px 0; box-shadow: var(--shadow); }
+  /* overview dashboard */
+  .dash { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; margin-top: 16px; }
+  .dash > div { display: grid; gap: 16px; min-width: 0; } .dash .card { margin: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
+  .kpi { display: flex; gap: 12px; padding: 18px; min-width: 0; } .kpi + .kpi { border-left: 1px solid var(--line); }
+  .kpi .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .kpi .ic svg { width: 19px; height: 19px; }
+  .kpi span { font-size: 12.5px; color: var(--muted); } .kpi strong { display: block; font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 1px 0 2px; }
+  .kpi em { font-style: normal; font-size: 12px; color: var(--muted); }
+  .trend { display: inline-block; font-size: 11px; font-weight: 650; padding: 1px 6px; border-radius: 99px; margin-left: 4px; }
+  .trend.up { color: #15803d; background: #dcfce7; } .trend.down { color: #b91c1c; background: #fee2e2; } .trend.flat { color: var(--muted); background: #f1f2f4; }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; } .card-head h3 { margin: 0; flex: 1; font-size: 16px; }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); } .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .chart { position: relative; } .chart svg { display: block; width: 100%; height: 260px; overflow: visible; }
+  .chart .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 12px; box-shadow: var(--shadow); white-space: nowrap; transform: translate(-50%, -110%); }
+  .chart .tip b { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .rank { display: grid; gap: 4px; } .rank > div { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  .rank .badge { width: 38px; height: 38px; border-radius: 10px; background: #fff1e8; color: var(--primary); display: grid; place-items: center; font-weight: 700; flex: none; }
+  .rank .nm { flex: 1; min-width: 0; } .rank .nm b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } .rank .nm span { font-size: 12px; color: var(--muted); }
+  .rank .val { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .donut { display: grid; justify-items: center; gap: 12px; } .donut svg { width: 180px; height: 180px; }
+  .donut .rows { width: 100%; display: grid; gap: 6px; font-size: 13px; } .donut .rows div { display: flex; align-items: center; gap: 8px; } .donut .rows i { width: 10px; height: 10px; border-radius: 3px; } .donut .rows b { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .big { font-size: 28px; font-weight: 700; letter-spacing: -.02em; } .big + .muted { margin-bottom: 8px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 7px; }
+  .pill.ok { color: #15803d; background: #dcfce7; } .pill.warn { color: #b45309; background: #fef3c7; } .pill.bad { color: #b91c1c; background: #fee2e2; } .pill.info { color: #4338ca; background: #e0e7ff; }
+  .card-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+  @media (max-width: 1180px) { .dash { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:nth-child(3) { border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--line); } }
+  @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } .kpi + .kpi { border-left: 0; border-top: 1px solid var(--line); } }
   button { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; background: #fff; color: var(--text); cursor: pointer; }
   button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
   button.danger { color: var(--bad); border-color: #f3c4c4; }
@@ -50,8 +107,9 @@
   .checks td:first-child, .checks th:first-child { text-align: left; min-width: 220px; }
   .checks input[type=checkbox] { width: 18px; height: 18px; margin: 0; cursor: pointer; }
   .checks .na { color: var(--muted); }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; }
+  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: var(--soft); }
+  tbody tr:last-child td { border-bottom: 0; }
   td.num, th.num { text-align: right; }
   .scroll { overflow-x: auto; }
   tr.order { cursor: pointer; } tr.order:hover td { background: var(--soft); }
@@ -119,19 +177,34 @@
 </style>
 </head>
 <body>
-<header><div class="in">
-  <h1>PosiNext Cloud admin</h1>
+<aside class="side">
+  <a class="brand" href="#overview"><i>P</i><span>PosiNext<small>Cloud admin</small></span></a>
   <nav id="nav" class="hidden">
-    <a href="#orders" data-tab="orders">Orders</a>
-    <a href="#stores" data-tab="stores">Stores</a>
-    <a href="#brands" data-tab="brands">Brands</a>
-    <a href="#accounts" data-tab="accounts">Accounts</a>
-    <a href="#support" data-tab="support">Support</a>
-    <a href="#website-analytics" data-tab="website-analytics">Website Analytics</a>
-    <a href="#settings" data-tab="settings">Hub settings</a>
-    <a href="#" id="signout">Sign out</a>
+    <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
+    <a href="#orders" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Orders</a>
+    <a href="#stores" data-tab="stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4.5 4h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/></svg>Stores</a>
+    <a href="#brands" data-tab="brands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Brands</a>
+    <a href="#accounts" data-tab="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Accounts</a>
+    <a href="#support" data-tab="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Support</a>
+    <a href="#website-analytics" data-tab="website-analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Website Analytics</a>
+    <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Hub settings</a>
+    <div class="subnav" id="settingsNav">
+      <a href="#settings/general" data-sub="general">General</a>
+      <a href="#settings/sms" data-sub="sms">SMS codes</a>
+      <a href="#settings/whatsapp" data-sub="whatsapp">WhatsApp</a>
+      <a href="#settings/email" data-sub="email">Email (SMTP)</a>
+      <a href="#settings/templates" data-sub="templates">Email templates</a>
+      <a href="#settings/checks" data-sub="checks">Security checks</a>
+      <a href="#settings/urbanpiper" data-sub="urbanpiper">Swiggy &amp; Zomato</a>
+    </div>
+    <a href="#" id="signout" class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sign out</a>
   </nav>
-</div></header>
+</aside>
+<header class="top">
+  <h1 id="pageTitle">Overview</h1>
+  <span class="muted" data-updated></span>
+  <div class="who"><span class="avatar">A</span><span><b>Admin</b><span class="muted">PosiNext Cloud</span></span></div>
+</header>
 <main>
   <div id="insecure" class="banner hidden">This page is open over plain http. The admin key can be read on the network: use the hub's https:// address.</div>
 
@@ -147,6 +220,37 @@
   </section>
 
   <div id="hubWarn"></div>
+
+  <!-- ===================================================== overview dashboard (from the orders and stores the page already reads) -->
+  <section id="overview" class="hidden" aria-label="Overview">
+    <div class="dash">
+      <div>
+        <div class="card kpis" id="ovKpis"></div>
+        <div class="card">
+          <div class="card-head"><h3>Orders and revenue</h3><div class="legend"><span><i style="background:var(--primary)"></i>Revenue</span><span><i style="background:var(--violet)"></i>Orders</span></div>
+            <div class="seg" id="ovRange"><button data-v="7">7 days</button><button data-v="14">14 days</button><button data-v="30">30 days</button></div></div>
+          <div class="chart" id="ovChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Last orders</h3><a href="#orders" class="muted">All orders →</a></div>
+          <div class="scroll" id="ovOrders"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><h3>Top stores</h3></div>
+          <p class="muted" style="margin:-8px 0 6px" id="ovTopSub"></p>
+          <div class="rank" id="ovTop"></div>
+          <div class="card-foot"><a href="#stores">See all</a></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Orders by channel</h3></div>
+          <div id="ovChannels"></div>
+        </div>
+      </div>
+    </div>
+    <p class="muted">From the latest 500 orders and order attempts. Revenue counts delivered and open orders, not cancelled or failed ones. India time.</p>
+  </section>
 
   <!-- ===================================================== orders -->
   <section id="orders" class="hidden">
@@ -233,7 +337,8 @@
 
   <!-- ===================================================== settings -->
   <section id="settings" class="hidden">
-    <h2>Hub settings</h2>
+    <div class="subpage" data-sub="general">
+    <p class="muted">Road distances, when a store counts as offline, connection links and request limits.</p>
     <div class="card">
       <form id="settingsForm">
         <label for="routingUrl">Road-routing server</label>
@@ -257,15 +362,20 @@
         <div class="actions"><button class="primary" type="submit">Save settings</button><span id="settingsSaved" class="muted"></span></div>
       </form>
     </div>
-    <h2>SMS codes (MSG91)</h2>
+    </div>
+    <div class="subpage" data-sub="sms">
     <div class="card" id="smsCard"></div>
-    <h2>WhatsApp (codes and bills)</h2>
+    </div>
+    <div class="subpage" data-sub="whatsapp">
     <div class="card" id="waCard"></div>
-    <h2>Email (SMTP)</h2>
+    </div>
+    <div class="subpage" data-sub="email">
     <div class="card" id="mailCard"></div>
-    <h2>Email templates</h2>
+    </div>
+    <div class="subpage" data-sub="templates">
     <div class="card" id="tplCard"></div>
-    <h2>Security checks</h2>
+    </div>
+    <div class="subpage" data-sub="checks">
     <div class="card">
       <form id="checksForm">
         <div class="hint" style="margin:0 0 10px">Tick a box to ask for that check on that channel. <b>Customer website</b> is the portal (sign-up and sign-in on its own address); the hub's own sign-in pages and the Windows apps are never asked. <b>Ordering app</b> and <b>Ordering website</b> are the food ordering channels. Changes apply at once.</div>
@@ -275,8 +385,10 @@
         <div class="actions"><button class="primary" type="submit">Save checks</button><span id="checksSaved" class="muted"></span></div>
       </form>
     </div>
-    <h2>Swiggy & Zomato (UrbanPiper account)</h2>
+    </div>
+    <div class="subpage" data-sub="urbanpiper">
     <div id="upAccount"></div>
+    </div>
   </section>
   <section id="website-analytics" class="hidden" aria-label="Website Analytics"></section>
 </main>
@@ -351,12 +463,20 @@
   // ------------------------------------------------------------ routing (#orders, #stores, #stores/<slug>, #settings)
   function route() {
     const [tab, slug] = location.hash.replace(/^#/, '').split('/');
-    return { tab: ['orders', 'stores', 'brands', 'accounts', 'support', 'settings', 'website-analytics'].includes(tab) ? tab : 'orders', slug: tab === 'stores' && slug ? decodeURIComponent(slug) : null,
-      accountId: tab === 'accounts' && slug ? decodeURIComponent(slug) : null, analytics: tab === 'website-analytics' ? slug || 'overview' : null };
+    return { tab: ['overview', 'orders', 'stores', 'brands', 'accounts', 'support', 'settings', 'website-analytics'].includes(tab) ? tab : 'overview', slug: tab === 'stores' && slug ? decodeURIComponent(slug) : null,
+      accountId: tab === 'accounts' && slug ? decodeURIComponent(slug) : null, sub: tab === 'settings' ? (SETTINGS_SUB[slug] ? slug : 'general') : null, analytics: tab === 'website-analytics' ? slug || 'overview' : null };
   }
+  const SETTINGS_SUB = { general: 'General', sms: 'SMS codes (MSG91)', whatsapp: 'WhatsApp (codes and bills)', email: 'Email (SMTP)', templates: 'Email templates', checks: 'Security checks', urbanpiper: 'Swiggy & Zomato (UrbanPiper account)' };
+  const PAGE_TITLE = { overview: 'Overview', orders: 'Online orders', stores: 'Stores', brands: 'Brands', accounts: 'Customer accounts', support: 'Support', settings: 'Hub settings', 'website-analytics': 'Website Analytics' };
   function show() {
     const signedIn = Boolean(key), r = route();
     $('login').classList.toggle('hidden', signedIn);
+    document.body.classList.toggle('out', !signedIn);
+    $('pageTitle').textContent = r.sub ? `Hub settings › ${SETTINGS_SUB[r.sub]}` : PAGE_TITLE[r.tab] || 'Overview';
+    $('nav').classList.toggle('settings-open', Boolean(r.sub));
+    for (const el of document.querySelectorAll('#settings .subpage')) el.classList.toggle('on', el.dataset.sub === r.sub);
+    for (const a of document.querySelectorAll('#settingsNav [data-sub]')) a.classList.toggle('on', a.dataset.sub === r.sub);
+    $('overview').classList.toggle('hidden', !signedIn || r.tab !== 'overview');
     $('nav').classList.toggle('hidden', !signedIn);
     $('hubWarn').classList.toggle('hidden', !signedIn);
     $('orders').classList.toggle('hidden', !signedIn || r.tab !== 'orders');
@@ -383,7 +503,8 @@
       health = await fetch('/health/deep').then((r) => r.json()).catch(() => null);
       renderWarnings(); fillStoreFilter();
       const r = route();
-      if (r.tab === 'orders') await renderOrders();
+      if (r.tab === 'overview') await renderOverview();
+      else if (r.tab === 'orders') await renderOrders();
       else if (r.slug) { if (!typing()) await renderStore(r.slug); }
       else if (r.tab === 'stores') renderStores();
       else if (r.accountId) { if (!ui.acctEdit && !(document.activeElement && document.activeElement.closest('#account'))) await renderAccountDetail(r.accountId); }
@@ -406,6 +527,143 @@
       ...(!hub.smsProvider ? [h('div', { class: 'banner info' }, 'No SMS provider is set up yet: customers cannot receive OTP codes by SMS.')] : []),
       ...(health && !health.ok ? health.problems.map((p) => h('div', { class: 'banner' }, p)) : []),
       ...(health && health.backup && health.backup.ok && !health.backup.offsite ? [h('div', { class: 'banner info' }, 'Backups stay on this server only. Set HUB_S3_BUCKET in /etc/posinext-cloud.env (and give the server an S3 role) to copy them off it every hour.')] : []));
+  }
+
+  // ------------------------------------------------------------ overview dashboard
+  // Drawn from what the page already reads: the latest 500 orders (GET /v1/admin/orders), the stores (overview) and the
+  // customer accounts. Revenue = order totals that were not cancelled or failed.
+  ui.ovRange = 14;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const s$ = (tag, attrs) => { const el = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v)); return el; };
+  const istDay = (t) => new Date(t).toLocaleDateString('en-CA', IST); // YYYY-MM-DD in India time
+  const counted = (o) => o.kind === 'order' && !['cancelled_store', 'cancelled_customer', 'failed'].includes(o.status);
+  const fix1 = (v) => (Math.round(v * 10) / 10).toLocaleString('en-IN');
+  const short = (paise) => { const r = paise / 100; return r >= 1e7 ? `₹${fix1(r / 1e7)} Cr` : r >= 1e5 ? `₹${fix1(r / 1e5)} L` : r >= 1e3 ? `₹${fix1(r / 1e3)}k` : `₹${Math.round(r)}`; };
+  const whole = (paise) => '₹' + Math.round(paise / 100).toLocaleString('en-IN');
+  const ICON = {
+    rupee: ['M6 3h12', 'M6 8h12', 'M6 13l8.5 8', 'M6 13h3a5 5 0 0 0 0-10'],
+    bag: ['M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z', 'M3 6h18', 'M16 10a4 4 0 0 1-8 0'],
+    store: ['M3 9 4.5 4h15L21 9', 'M3 9h18v2a3 3 0 0 1-18 0z', 'M5 13v8h14v-8'],
+    users: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
+  };
+  function trend(now, before) {
+    if (!before) return now ? h('span', { class: 'trend up' }, 'new') : h('span', { class: 'trend flat' }, '0%');
+    const p = Math.round(((now - before) / before) * 100);
+    return h('span', { class: `trend ${p > 0 ? 'up' : p < 0 ? 'down' : 'flat'}` }, `${p > 0 ? '+' : ''}${p}%`);
+  }
+  function kpi(icon, bg, fg, label, value, foot) {
+    const ic = svg(ICON[icon]);
+    return h('div', { class: 'kpi' }, h('div', { class: 'ic', style: `background:${bg};color:${fg}` }, ic), h('div', { style: 'min-width:0' }, h('span', {}, label), h('strong', {}, value), h('em', {}, foot)));
+  }
+
+  async function renderOverview() {
+    let orders, accounts = [];
+    try {
+      [{ orders }, { accounts }] = await Promise.all([api('GET', '/v1/admin/orders?status=all&limit=500'), api('GET', '/v1/admin/accounts').catch(() => ({ accounts: [] }))]);
+    } catch (e) { $('ovKpis').replaceChildren(h('div', { class: 'kpi err' }, e.message)); return; }
+    const n = ui.ovRange, dayMs = 86_400_000, now = Date.now();
+    const days = Array.from({ length: n }, (_, i) => istDay(now - (n - 1 - i) * dayMs));
+    const inRange = (t, from, to) => t >= now - from * dayMs && t < now - to * dayMs;
+    const cur = orders.filter((o) => counted(o) && inRange(o.placedAt, n, 0)), prev = orders.filter((o) => counted(o) && inRange(o.placedAt, 2 * n, n));
+    const sum = (list) => list.reduce((a, o) => a + (o.total || 0), 0);
+    const stores = overview.stores, online = stores.filter((s) => s.connected).length;
+    const newAcc = accounts.filter((a) => a.createdAt >= now - n * dayMs).length;
+    $('ovKpis').replaceChildren(
+      kpi('rupee', '#dcfce7', '#15803d', 'Total revenue', whole(sum(cur)), [`last ${n} days `, trend(sum(cur), sum(prev))]),
+      kpi('bag', '#fff1e8', 'var(--primary)', 'Total orders', cur.length.toLocaleString('en-IN'), [`last ${n} days `, trend(cur.length, prev.length)]),
+      kpi('store', '#e0e7ff', '#4338ca', 'Stores online', `${online} / ${stores.length}`, `${stores.reduce((a, s) => a + s.openOrders, 0)} open orders now`),
+      kpi('users', '#fef3c7', '#b45309', 'Customer accounts', accounts.length.toLocaleString('en-IN'), `${newAcc} new in ${n} days`));
+    for (const b of $('ovRange').children) b.classList.toggle('on', Number(b.dataset.v) === n);
+
+    // chart: revenue (area) and orders (line) per day
+    const byDay = new Map(days.map((d) => [d, { rev: 0, orders: 0 }]));
+    for (const o of cur) { const d = byDay.get(istDay(o.placedAt)); if (d) { d.rev += o.total || 0; d.orders += 1; } }
+    drawChart($('ovChart'), days.map((d) => ({ day: d, ...byDay.get(d) })));
+
+    // last orders
+    const last = orders.slice(0, 6);
+    const PILL = { delivered: 'ok', placed: 'info', accepted: 'warn', preparing: 'warn', in_transit: 'info', cancelled_store: 'bad', cancelled_customer: 'bad', failed: 'bad' };
+    $('ovOrders').replaceChildren(last.length ? h('table', {},
+      h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Store'), h('th', {}, 'Channel'), h('th', {}, 'Date'), h('th', {}, 'Status'), h('th', { class: 'num' }, 'Amount'))),
+      h('tbody', {}, last.map((o) => h('tr', {},
+        h('td', {}, o.number ? h('b', {}, o.number) : h('span', { class: 'muted' }, 'Not placed')), h('td', {}, o.store.name), h('td', {}, channelBadge(o.channel)),
+        h('td', {}, `${day(o.placedAt)}, ${clock(o.placedAt)}`), h('td', {}, h('span', { class: `pill ${PILL[o.status] || 'info'}` }, STATUS[o.status] || o.status)),
+        h('td', { class: 'num' }, o.total == null ? '-' : rupees(o.total)))))) : h('p', { class: 'muted', style: 'margin:0' }, 'No orders yet.'));
+
+    // top stores by revenue in the range
+    const per = new Map();
+    for (const o of cur) { const s = per.get(o.store.slug) || { name: o.store.name, slug: o.store.slug, rev: 0, n: 0 }; s.rev += o.total || 0; s.n += 1; per.set(o.store.slug, s); }
+    const top = [...per.values()].sort((a, b) => b.rev - a.rev).slice(0, 5);
+    $('ovTopSub').textContent = `${per.size} of ${stores.length} stores had orders in the last ${n} days`;
+    $('ovTop').replaceChildren(top.length ? top.map((s) => h('div', {},
+      h('span', { class: 'badge' }, s.name.trim().slice(0, 1).toUpperCase()),
+      h('span', { class: 'nm' }, h('b', {}, h('a', { href: `#stores/${encodeURIComponent(s.slug)}`, style: 'color:inherit;text-decoration:none' }, s.name)), h('span', {}, `${s.n} order${s.n === 1 ? '' : 's'}`)),
+      h('span', { class: 'val' }, short(s.rev)))) : h('p', { class: 'muted', style: 'margin:0' }, 'No orders in this period.'));
+
+    // donut: orders by channel
+    const CH = [['website', 'Website', '#ea580c'], ['app', 'App', '#f59e0b'], ['swiggy', 'Swiggy', '#fb923c'], ['zomato', 'Zomato', '#e23744'], ['ownly', 'Ownly', '#0f766e']];
+    const counts = CH.map(([k, label, col]) => ({ label, col, v: cur.filter((o) => o.channel === k).length }));
+    const other = cur.length - counts.reduce((a, c) => a + c.v, 0);
+    if (other > 0) counts.push({ label: 'Other', col: '#9ca3af', v: other });
+    drawDonut($('ovChannels'), counts.filter((c) => c.v > 0), cur.length);
+  }
+  $('ovRange').addEventListener('click', (e) => { const v = Number(e.target.dataset?.v); if (v) { ui.ovRange = v; renderOverview(); } });
+
+  function drawChart(box, pts) {
+    const W = 760, H = 260, L = 52, R = 40, T = 14, B = 28, iw = W - L - R, ih = H - T - B;
+    const maxRev = Math.max(...pts.map((p) => p.rev), 100_000), maxN = Math.max(...pts.map((p) => p.orders), 1);
+    const nice = (m) => { const e = 10 ** Math.floor(Math.log10(m)); return Math.ceil(m / e / 2) * 2 * e; };
+    const topRev = nice(maxRev / 100) * 100, topN = Math.max(4, nice(maxN));
+    const x = (i) => L + (pts.length === 1 ? iw / 2 : (i * iw) / (pts.length - 1));
+    const yR = (v) => T + ih - (v / topRev) * ih, yN = (v) => T + ih - (v / topN) * ih;
+    const el = s$('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Revenue and orders per day' });
+    const defs = s$('defs'), g = s$('linearGradient', { id: 'ovFill', x1: 0, y1: 0, x2: 0, y2: 1 });
+    g.append(s$('stop', { offset: '0%', 'stop-color': '#ea580c', 'stop-opacity': '.28' }), s$('stop', { offset: '100%', 'stop-color': '#ea580c', 'stop-opacity': '0' }));
+    defs.append(g); el.append(defs);
+    for (let i = 0; i <= 4; i++) {
+      const y = T + (ih * i) / 4;
+      el.append(s$('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: '#eef0f3' }));
+      const lbl = s$('text', { x: L - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#8a90a0' }); lbl.textContent = short(topRev * (1 - i / 4)); el.append(lbl);
+      const rl = s$('text', { x: W - R + 8, y: y + 4, 'font-size': 11, fill: '#8a90a0' }); rl.textContent = String(Math.round(topN * (1 - i / 4))); el.append(rl);
+    }
+    const step = Math.ceil(pts.length / 10);
+    pts.forEach((p, i) => { if (i % step && i !== pts.length - 1) return; const t = s$('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#8a90a0' }); t.textContent = new Date(p.day + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); el.append(t); });
+    // smooth curve through the points
+    const curve = (ys) => ys.map((y, i) => { if (!i) return `M${x(0)},${y}`; const cx = (x(i - 1) + x(i)) / 2; return `C${cx},${ys[i - 1]} ${cx},${y} ${x(i)},${y}`; }).join(' ');
+    const revY = pts.map((p) => yR(p.rev)), nY = pts.map((p) => yN(p.orders));
+    el.append(s$('path', { d: `${curve(revY)} L${x(pts.length - 1)},${T + ih} L${x(0)},${T + ih} Z`, fill: 'url(#ovFill)' }));
+    el.append(s$('path', { d: curve(revY), fill: 'none', stroke: '#ea580c', 'stroke-width': 2.5, 'vector-effect': 'non-scaling-stroke' }));
+    el.append(s$('path', { d: curve(nY), fill: 'none', stroke: '#7c83f6', 'stroke-width': 2.5, 'vector-effect': 'non-scaling-stroke' }));
+    const guide = s$('line', { y1: T, y2: T + ih, stroke: '#c7cbd4', 'stroke-dasharray': '4 4', visibility: 'hidden' });
+    const dR = s$('circle', { r: 4.5, fill: '#ea580c', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }), dN = s$('circle', { r: 4.5, fill: '#7c83f6', stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' });
+    el.append(guide, dR, dN);
+    const tip = h('div', { class: 'tip hidden' });
+    el.addEventListener('mousemove', (e) => {
+      const r = el.getBoundingClientRect(), vx = ((e.clientX - r.left) / r.width) * W;
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round(((vx - L) / iw) * (pts.length - 1)))), p = pts[i];
+      for (const [k, v] of [[guide, { x1: x(i), x2: x(i) }], [dR, { cx: x(i), cy: revY[i] }], [dN, { cx: x(i), cy: nY[i] }]]) { for (const [a, b] of Object.entries(v)) k.setAttribute(a, b); k.setAttribute('visibility', 'visible'); }
+      tip.replaceChildren(h('b', {}, new Date(p.day + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })), `${rupees(p.rev)} · ${p.orders} order${p.orders === 1 ? '' : 's'}`);
+      tip.classList.remove('hidden'); tip.style.left = `${(x(i) / W) * 100}%`; tip.style.top = `${(Math.min(revY[i], nY[i]) / H) * 100}%`;
+    });
+    el.addEventListener('mouseleave', () => { tip.classList.add('hidden'); for (const k of [guide, dR, dN]) k.setAttribute('visibility', 'hidden'); });
+    box.replaceChildren(el, tip);
+  }
+
+  function drawDonut(box, parts, total) {
+    if (!total) { box.replaceChildren(h('p', { class: 'muted', style: 'margin:0' }, 'No orders in this period.')); return; }
+    const el = s$('svg', { viewBox: '0 0 120 120', role: 'img', 'aria-label': 'Orders by channel' });
+    const R = 46, C = 2 * Math.PI * R;
+    el.append(s$('circle', { cx: 60, cy: 60, r: R, fill: 'none', stroke: '#f1f2f4', 'stroke-width': 18 }));
+    let at = 0;
+    for (const p of parts) {
+      const len = (p.v / total) * C;
+      el.append(s$('circle', { cx: 60, cy: 60, r: R, fill: 'none', stroke: p.col, 'stroke-width': 18, 'stroke-dasharray': `${Math.max(0, len - (parts.length > 1 ? 1.5 : 0))} ${C}`, 'stroke-dashoffset': -at, transform: 'rotate(-90 60 60)' }));
+      at += len;
+    }
+    const t1 = s$('text', { x: 60, y: 60, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#1f2430' }); t1.textContent = String(total);
+    const t2 = s$('text', { x: 60, y: 75, 'text-anchor': 'middle', 'font-size': 9, fill: '#8a90a0' }); t2.textContent = 'orders';
+    el.append(t1, t2);
+    box.replaceChildren(h('div', { class: 'donut' }, el, h('div', { class: 'rows' }, parts.map((p) => h('div', {}, h('i', { style: `background:${p.col}` }), p.label, h('b', {}, `${p.v} · ${Math.round((p.v / total) * 100)}%`))))));
   }
 
   // ------------------------------------------------------------ orders
@@ -1250,7 +1508,7 @@
             // SMS checks on the website need an SMS provider (ordering OTP was on before, so it stays changeable)
             disabled: ck.sms && ch === 'portal' && !smsReady && !c[ck.key][ch] })
         : h('span', { class: 'na', title: 'Does not apply to this channel' }, '—'))))));
-    $('checksSms').textContent = smsReady ? '' : 'No SMS provider is set up: the website boxes that send SMS codes stay off until MSG91 is set up (SMS codes, above). Ordering OTP codes are only written to the hub log.';
+    $('checksSms').textContent = smsReady ? '' : 'No SMS provider is set up: the website boxes that send SMS codes stay off until MSG91 is set up (Hub settings › SMS codes). Ordering OTP codes are only written to the hub log.';
   }
   $('checksForm').addEventListener('submit', async (ev) => {
     ev.preventDefault();
