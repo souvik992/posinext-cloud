@@ -143,6 +143,16 @@ The POS sends each menu item's photo once (`GET /v1/pos/images` lists what the h
 with `{ dataBase64 }`). The hub refuses a photo whose bytes do not match its name or are not JPG/PNG/WebP, and deletes
 photos that are no longer on the menu. Customers' pages load them from `/v1/stores/<slug>/images/<name>`.
 
+## Pickup and delivery per item (website, app)
+
+A POS may switch an item off for pickup or delivery on the website or app, and give it its own pickup / delivery price
+there (menu item `notFor: { website?, app?: ['PICKUP' | 'DELIVERY'] }`, `fulfilmentPrices: { website?, app?: { PICKUP?,
+DELIVERY? } }`). Quotes and orders refuse an item not offered for the chosen way (`ITEM_UNAVAILABLE`, "Cola is not
+available for delivery.") and price each item at its own pickup / delivery price, else the channel price. The store page
+(`GET /v1/stores/<slug>?channel=`) gives each item `pickup`, `delivery`, `pickupPrice` and `deliveryPrice`, so the
+website and app can hide or mark items and show the right price for the way the guest orders. Swiggy, Zomato and Ownly
+always deliver and ignore both fields.
+
 ## Online backups
 
 The same hub stores the POS's online backups (Settings > Backups > Online backup, `src/backups.ts`). A shop that only

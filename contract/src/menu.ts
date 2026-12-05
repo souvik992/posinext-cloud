@@ -5,6 +5,7 @@ import { computeInvoice } from '../../core/tax.ts';
 import { mulDivRound } from '../../core/money.ts';
 import type { TaxableLineInput } from '../../core/tax.ts';
 import type { OrderLine, SalesChannel } from './types.ts';
+import type { Fulfilment } from './order.ts';
 import type { ServiceabilityConfig } from './serviceability.ts';
 
 export interface MenuItem {
@@ -20,6 +21,25 @@ export interface MenuItem {
   soldOutOn?: SalesChannel[];
   /** A channel's own price for this item (paise) when the channel does not use the POS price. */
   prices?: Partial<Record<SalesChannel, number>>;
+  /** Website and app: ways of ordering this item is not offered for there (pickup / delivery). Missing: both. */
+  notFor?: Partial<Record<FulfilmentChannel, Fulfilment[]>>;
+  /** Website and app: its own pickup / delivery price there (paise); a missing one uses the channel price. */
+  fulfilmentPrices?: Partial<Record<FulfilmentChannel, Partial<Record<Fulfilment, number>>>>;
+}
+
+/** The channels whose guests choose pickup or delivery (the platforms always deliver). */
+export type FulfilmentChannel = 'website' | 'app';
+export const isFulfilmentChannel = (c: string): c is FulfilmentChannel => c === 'website' || c === 'app';
+
+/** Is the item offered for this way of ordering on this channel? */
+export const offeredFor = (i: Pick<MenuItem, 'notFor'>, channel: string, f: Fulfilment): boolean =>
+  !isFulfilmentChannel(channel) || !(Array.isArray(i.notFor?.[channel]) && i.notFor![channel]!.includes(f));
+
+/** The item's price for this way of ordering on this channel: its own price there, else the channel price. */
+export function fulfilmentPriceOf(i: Pick<MenuItem, 'price' | 'prices' | 'fulfilmentPrices'>, channel: string, f: Fulfilment): number {
+  const own = isFulfilmentChannel(channel) ? i.fulfilmentPrices?.[channel]?.[f] : undefined;
+  if (Number.isSafeInteger(own) && own! >= 0) return own!;
+  return i.prices?.[channel as SalesChannel] ?? i.price;
 }
 
 /** How a channel prices the menu: the POS price, or the POS price plus a percentage (to whole rupees) with per-item prices. */
