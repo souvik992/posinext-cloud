@@ -951,6 +951,10 @@ export function buildMenu(m: PublishedMenu, platforms: Platform[], packaging: Pa
   const groupIds = new Set(items.flatMap((i) => i.modifierGroupIds));
   const groups = m.modifierGroups.filter((g) => groupIds.has(g.id));
   const firstItem = (gid: string) => items.find((i) => i.modifierGroupIds.includes(gid))!;
+  // add-ons priced or switched off differently on Swiggy and Zomato: UrbanPiper takes one setting for both
+  const upOn = platforms.filter((p) => m.options.channels[p]);
+  const split = upOn.length > 1 ? [...new Map(groups.flatMap((g) => g.modifiers).map((x) => [x.id, x])).values()].filter((x) => new Set(upOn.map((p) => (x.offOn?.includes(p) ? 'off' : String(x.prices?.[p] ?? x.price)))).size > 1) : [];
+  if (split.length) warnings.push(`UrbanPiper takes one price and one on/off per add-on for Swiggy and Zomato together, so ${NAME[upOn[0]!]}'s is used: ${split.slice(0, 5).map((x) => x.name).join(', ')}.`);
   const rates = [...new Set(items.map((i) => i.rateBp).filter((r) => r > 0))].sort((a, b) => a - b);
   const body = {
     flush_items: true, flush_options: true,
@@ -968,7 +972,12 @@ export function buildMenu(m: PublishedMenu, platforms: Platform[], packaging: Pa
     }),
     option_groups: groups.map((g, i) => ({ ref_id: g.id, title: g.name, min_selectable: g.minSelect, max_selectable: g.maxSelect, active: true, sort_order: i + 1, item_ref_ids: items.filter((it) => it.modifierGroupIds.includes(g.id)).map((it) => it.id) })),
     options: [...new Map(groups.flatMap((g) => g.modifiers.map((x) => [x.id, { x, gids: groups.filter((gg) => gg.modifiers.some((y) => y.id === x.id)).map((gg) => gg.id), g }] as const))).values()]
-      .map(({ x, gids, g }, i) => ({ ref_id: x.id, title: x.name, price: rupees(exTax(x.price, firstItem(g.id))), available: true, sold_at_store: true, sort_order: i + 1, opt_grp_ref_ids: gids })),
+      .map(({ x, gids, g }, i) => {
+        // UrbanPiper has one price and one on/off per option for every platform: the first platform selling it decides
+        const selling = upOn.filter((p) => !x.offOn?.includes(p));
+        const price = selling.length ? (x.prices?.[selling[0]!] ?? x.price) : x.price;
+        return { ref_id: x.id, title: x.name, price: rupees(exTax(price, firstItem(g.id))), available: selling.length > 0, sold_at_store: true, sort_order: i + 1, opt_grp_ref_ids: gids };
+      }),
     // codes: UrbanPiper takes only CGST_P / SGST_P (IGST_P) for India, any other code is refused; with more than one GST
     // rate each rate is its own pair with those codes, told apart by its title ("CGST 2.5%") and its items
     taxes: rates.flatMap((r) => (['CGST', 'SGST'] as const).map((t) => ({

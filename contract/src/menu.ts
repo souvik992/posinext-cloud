@@ -101,7 +101,31 @@ export function channelPrice(itemId: string, posPrice: number, p: ChannelPricing
   const raised = mulDivRound(posPrice, 10000 + p.markupBp, 10000);
   return Math.max(0, raised + 50 - ((raised + 50) % 100)); // to the nearest rupee
 }
-export interface MenuModifierGroup { id: string; name: string; minSelect: number; maxSelect: number; modifiers: Array<{ id: string; name: string; price: number }> }
+/**
+ * An option (add-on). `prices`: a channel's own price where it is not `price`; `offOn`: channels it is switched off on
+ * (not offered there). Absent: the same on every channel.
+ */
+export interface MenuModifier { id: string; name: string; price: number; prices?: Partial<Record<SalesChannel, number>>; offOn?: SalesChannel[] }
+export interface MenuModifierGroup { id: string; name: string; minSelect: number; maxSelect: number; modifiers: MenuModifier[] }
+
+/**
+ * The option groups as one channel sells them: options switched off there left out, each at its price there. A group
+ * left with fewer options than it asks for asks for at most what is left; a group left with none is dropped.
+ */
+export function modifierGroupsFor(groups: readonly MenuModifierGroup[], channel: string): MenuModifierGroup[] {
+  const out: MenuModifierGroup[] = [];
+  for (const g of groups) {
+    const modifiers = g.modifiers
+      .filter((m) => !(Array.isArray(m.offOn) && m.offOn.includes(channel as SalesChannel)))
+      .map(({ prices, offOn: _o, ...m }) => {
+        const own = prices?.[channel as SalesChannel];
+        return { ...m, price: Number.isSafeInteger(own) && own! >= 0 ? own! : m.price };
+      });
+    if (!modifiers.length) continue;
+    out.push(modifiers.length === g.modifiers.length ? { ...g, modifiers } : { ...g, modifiers, minSelect: Math.min(g.minSelect, modifiers.length), maxSelect: Math.max(1, Math.min(g.maxSelect, modifiers.length)) });
+  }
+  return out;
+}
 export interface StoreOptions {
   acceptMode: 'manual' | 'auto'; acceptTimeoutMin: number;
   channels: { app: boolean; website: boolean; swiggy: boolean; zomato: boolean; ownly?: boolean };

@@ -13,7 +13,7 @@ import { REJECT_REASONS } from '../../contract/src/types.ts';
 import type { CustomerEvent, ExternalOrder, Order, PosEvent, RejectReason, Rider } from '../../contract/src/types.ts';
 import { checkPlaceOrder, MOBILE_RE, normaliseMobile } from '../../contract/src/validate.ts';
 import { checkServiceability, deliveryMode, deliversAnywhere, isOpen, quote } from '../../contract/src/serviceability.ts';
-import { fulfilmentPriceOf, isFulfilmentChannel, offeredFor, onTimeAt, priceOrder, timesText, validTimes } from '../../contract/src/menu.ts';
+import { fulfilmentPriceOf, modifierGroupsFor, isFulfilmentChannel, offeredFor, onTimeAt, priceOrder, timesText, validTimes } from '../../contract/src/menu.ts';
 import type { MenuItem, PublishedMenu } from '../../contract/src/menu.ts';
 import type { Fulfilment } from '../../contract/src/order.ts';
 import { checkSettings, fullChecks, orderingChannel, SETTING_DEFAULTS, SMS_CHECKS } from './settings.ts';
@@ -797,11 +797,15 @@ export class Hub {
    * menu timings then (a new order or the menu shown to guests); left out for orders the platforms already took.
    */
   forChannel(m: PublishedMenu, channel: Order['channel'], at?: number): PublishedMenu {
+    // add-ons: those switched off on this channel left out, each at its price here
+    const modifierGroups = modifierGroupsFor(m.modifierGroups, channel);
+    const groupIds = new Set(modifierGroups.map((g) => g.id));
     return {
       ...m,
+      modifierGroups,
       items: m.items
         .filter((i) => i.channels ? i.channels.includes(channel) : channel !== 'ownly')
-        .map(({ soldOutOn, ...i }) => ({ ...i, price: i.prices?.[channel] ?? i.price, available: i.available && !(Array.isArray(soldOutOn) && soldOutOn.includes(channel)) && (at === undefined || onTimeAt(i, at)) })),
+        .map(({ soldOutOn, ...i }) => ({ ...i, modifierGroupIds: i.modifierGroupIds.filter((g) => groupIds.has(g)), price: i.prices?.[channel] ?? i.price, available: i.available && !(Array.isArray(soldOutOn) && soldOutOn.includes(channel)) && (at === undefined || onTimeAt(i, at)) })),
     };
   }
   /**
