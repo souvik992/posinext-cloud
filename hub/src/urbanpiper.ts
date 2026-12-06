@@ -4,7 +4,7 @@ import { HubError } from './hub.ts';
 import type { Hub, StoreRow } from './hub.ts';
 import { TERMINAL } from '../../contract/src/order.ts';
 import type { OrderState } from '../../contract/src/order.ts';
-import { priceOrder } from '../../contract/src/menu.ts';
+import { onTimeAt, priceOrder } from '../../contract/src/menu.ts';
 import type { MenuItem, PublishedMenu } from '../../contract/src/menu.ts';
 import type { ExternalOrder, Order, OrderLine, PlatformAction, RejectReason, Rider } from '../../contract/src/types.ts';
 import type { DeviceRef } from './hub.ts';
@@ -445,7 +445,7 @@ export class UrbanPiper {
     const { s, l } = this.needLink(slug);
     const m = this.hub.menu(s);
     if (!m) throw new HubError('NOT_PUBLISHED', 'The shop\'s POS has not sent its menu to the hub yet.', 409);
-    const built = buildMenu(m, this.platforms(l), { mode: l.pack_mode, value: l.pack_value }, (img) => (/^https:\/\//.test(base) ? `${base.replace(/\/+$/, '')}/v1/stores/${encodeURIComponent(s.slug)}/images/${img}` : null));
+    const built = buildMenu(m, this.platforms(l), { mode: l.pack_mode, value: l.pack_value }, (img) => (/^https:\/\//.test(base) ? `${base.replace(/\/+$/, '')}/v1/stores/${encodeURIComponent(s.slug)}/images/${img}` : null), this.hub.now());
     if (built.errors.length) return { ok: false, message: built.errors.join(' '), warnings: built.warnings };
     const r = await this.now(s.id, 'Menu', 'POST', `/external/api/v1/inventory/locations/${encodeURIComponent(l.location_ref)}/`, built.body);
     if (r.ok) {
@@ -479,6 +479,24 @@ export class UrbanPiper {
     if (body) this.enqueue(storeId, 'status', 'PUT', `/external/api/v1/orders/${encodeURIComponent(up.up_id)}/status/`, body, `${name} ${o.external.orderId} (${o.number}): ${body.new_status}`, 0, o.id);
   }
 
+  private clockMinute = -1;
+  /**
+   * Once a minute: stores whose menu has timings get their items switched on / off as the windows open and close
+   * (breakfast on at 07:00, off at 11:00). Only what changed is sent (onMenu compares with what was sent last).
+   */
+  private onClock() {
+    const minute = Math.floor(this.hub.now() / 60_000);
+    if (minute === this.clockMinute) return;
+    this.clockMinute = minute;
+    if (!this.account()) return;
+    for (const { store_id } of many<{ store_id: string }>(this.hub.db, 'SELECT store_id FROM up_link WHERE enabled = 1 AND menu_sig IS NOT NULL')) {
+      try {
+        const m = this.hub.menu(this.hub.store({ id: store_id }));
+        if (m?.items.some((i) => Array.isArray(i.times) && i.times.length)) this.onMenu(store_id);
+      } catch (e) { this.log?.warn('urbanpiper', `menu timings: ${String(e)}`); }
+    }
+  }
+
   /** The POS published its menu: availability changes now, other changes as a new menu (once the menu was sent by hand). */
   private onMenu(storeId: string) {
     const l = this.link(storeId);
@@ -488,7 +506,7 @@ export class UrbanPiper {
     if (!m) return;
     const baseRow = one<{ value_json: string }>(this.hub.db, "SELECT value_json FROM setting WHERE key = 'urbanpiper.publicBase'");
     const base = baseRow ? JSON.parse(baseRow.value_json) as string : '';
-    const built = buildMenu(m, this.platforms(l), { mode: l.pack_mode, value: l.pack_value }, (img) => (/^https:\/\//.test(base) ? `${base.replace(/\/+$/, '')}/v1/stores/${encodeURIComponent(s.slug)}/images/${img}` : null));
+    const built = buildMenu(m, this.platforms(l), { mode: l.pack_mode, value: l.pack_value }, (img) => (/^https:\/\//.test(base) ? `${base.replace(/\/+$/, '')}/v1/stores/${encodeURIComponent(s.slug)}/images/${img}` : null), this.hub.now());
     if (built.errors.length) return;
     let before = JSON.parse(l.items_json ?? '{}') as Record<string, boolean>;
     let delays = [0];
@@ -658,6 +676,7 @@ export class UrbanPiper {
 
   /** Sends what is due. Safe to call often (the hub's timer calls it every few seconds). */
   pump(): Promise<void> {
+    this.onClock();
     if (!this.running) this.running = this.pumpOnce().finally(() => { this.running = null; });
     return this.running;
   }
@@ -910,7 +929,8 @@ export function refusalDetails(json: unknown, main: string): string {
   return out.join('; ');
 }
 
-export function buildMenu(m: PublishedMenu, platforms: Platform[], packaging: Packaging, imageUrl: (name: string) => string | null) {
+/** `at`: items outside their menu timings then are switched off (breakfast after 11:00), back on when they sell again. */
+export function buildMenu(m: PublishedMenu, platforms: Platform[], packaging: Packaging, imageUrl: (name: string) => string | null, at?: number) {
   const warnings: string[] = [], errors: string[] = [];
   const off = platforms.filter((p) => !m.options.channels[p]);
   if (off.length) warnings.push(`${off.map((p) => NAME[p]).join(' and ')} ${off.length > 1 ? 'are' : 'is'} switched off in the POS (Settings > Online orders > Sales channels), so no items are listed there.`);
@@ -992,7 +1012,7 @@ export function buildMenu(m: PublishedMenu, platforms: Platform[], packaging: Pa
   // on some platforms: menu on/off); `catalogued` is what the menu itself sets (the catalogue has one switch per item)
   const available: Record<string, boolean> = {}, catalogued: Record<string, boolean> = {};
   for (const it of items) for (const p of listed(it)) {
-    available[`${it.id}@${p}`] = it.available && !(it.soldOutOn ?? []).includes(p);
+    available[`${it.id}@${p}`] = it.available && !(it.soldOutOn ?? []).includes(p) && (at === undefined || onTimeAt(it, at));
     catalogued[`${it.id}@${p}`] = it.available;
   }
   const sig = sha(JSON.stringify({ ...body, items: body.items.map(({ available: _a, ...rest }) => rest) }));

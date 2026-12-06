@@ -314,7 +314,7 @@ export class Ownly {
     if (!menu?.options.channels.ownly || !link.enabled) return;
     if (link.pending_token && this.hub.now() - (link.pending_at ?? 0) < CALLBACK_MS) return;
     const prefix = `${this.publicBase}/v1/stores/${encodeURIComponent(store.slug)}/images`;
-    const { body, stock } = ownlyMenu(this.hub.forChannel(menu, 'ownly'), restId, prefix, this.defaultImage);
+    const { body, stock } = ownlyMenu(this.hub.forChannel(menu, 'ownly', this.hub.now()), restId, prefix, this.defaultImage);
     if (!body.categories.length) return;
     const sig = sha(JSON.stringify({ ...body, categories: body.categories.map((c) => ({ ...c, items: c.items.map(({ inStock: _stock, ...item }) => item) })) }));
     if (link.menu_hash !== sig) {

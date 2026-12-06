@@ -153,6 +153,15 @@ available for delivery.") and price each item at its own pickup / delivery price
 website and app can hide or mark items and show the right price for the way the guest orders. Swiggy, Zomato and Ownly
 always deliver and ignore both fields.
 
+## Menu timings (every channel)
+
+A POS may send an item's selling times (menu item `times`: lists of `{ days 0 = Sunday … 6, from, to }` windows in IST,
+`to` before `from` runs past midnight; every list must allow it, e.g. the dish's own and its category's). Outside them:
+the store page lists the item with `available: false` and `servedText` ("07:00–11:00"); quotes and new orders refuse it
+(`ITEM_UNAVAILABLE`, "Poha is served 07:00–11:00 only."); Swiggy / Zomato get the UrbanPiper item switch (checked once
+a minute, only changes are sent, no new menu); Ownly gets the item stock switch. Orders a platform already took are not
+refused for it (`forChannel` applies times only when given a time).
+
 ## Online backups
 
 The same hub stores the POS's online backups (Settings > Backups > Online backup, `src/backups.ts`). A shop that only

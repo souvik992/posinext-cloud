@@ -335,6 +335,32 @@ test('menu on/off: an item off on one channel is sold out there only (Swiggy / Z
   } finally { await h.close(); cleanup(h.dir); }
 });
 
+test('menu times: Swiggy / Zomato switch an item off when its time ends and on when it starts (checked each minute, no new menu)', async () => {
+  const up = fakeUrbanPiper();
+  const h = await startHub(undefined, { t: Date.parse('2026-10-16T10:50:00+05:30') }, up.fetch);
+  try {
+    const { key } = await setup(h);
+    const timed = ONLINE_MENU().items.map((i) => (i.id === 'cola' ? { ...i, times: [[{ days: [0, 1, 2, 3, 4, 5, 6], from: '07:00', to: '11:00' }]] } : i));
+    await h.call('PUT', '/v1/pos/menu', { key, body: ONLINE_MENU({ version: 3, items: timed }) });
+    await h.call('POST', '/v1/admin/stores/demo-burger/urbanpiper/menu', { admin: true });
+    h.clock.t += 6 * 60_000;
+    await h.up.pump();
+    up.calls.length = 0;
+    h.clock.t = Date.parse('2026-10-16T11:00:30+05:30'); // breakfast is over
+    await h.up.pump();
+    await h.up.pump();
+    assert.deepEqual(up.calls.map((c) => [c.path, c.body.action, c.body.item_ref_ids]), [['/hub/api/v1/items/', 'disable', ['cola']]]);
+    up.calls.length = 0;
+    h.clock.t += 60_000; // nothing changed: nothing sent
+    await h.up.pump();
+    assert.deepEqual(up.calls, []);
+    h.clock.t = Date.parse('2026-10-17T07:00:10+05:30'); // next morning
+    await h.up.pump();
+    await h.up.pump();
+    assert.deepEqual(up.calls.map((c) => [c.path, c.body.action, c.body.item_ref_ids]), [['/hub/api/v1/items/', 'enable', ['cola']]]);
+  } finally { await h.close(); cleanup(h.dir); }
+});
+
 test('urbanpiper: POS changes follow by themselves (sold out, menu changes, store paused); calls are retried when UrbanPiper is busy', async () => {
   const up = fakeUrbanPiper();
   const h = await startHub(undefined, undefined, up.fetch);

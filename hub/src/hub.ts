@@ -13,7 +13,7 @@ import { REJECT_REASONS } from '../../contract/src/types.ts';
 import type { CustomerEvent, ExternalOrder, Order, PosEvent, RejectReason, Rider } from '../../contract/src/types.ts';
 import { checkPlaceOrder, MOBILE_RE, normaliseMobile } from '../../contract/src/validate.ts';
 import { checkServiceability, deliveryMode, deliversAnywhere, isOpen, quote } from '../../contract/src/serviceability.ts';
-import { fulfilmentPriceOf, isFulfilmentChannel, offeredFor, priceOrder } from '../../contract/src/menu.ts';
+import { fulfilmentPriceOf, isFulfilmentChannel, offeredFor, onTimeAt, priceOrder, timesText, validTimes } from '../../contract/src/menu.ts';
 import type { MenuItem, PublishedMenu } from '../../contract/src/menu.ts';
 import type { Fulfilment } from '../../contract/src/order.ts';
 import { checkSettings, fullChecks, orderingChannel, SETTING_DEFAULTS, SMS_CHECKS } from './settings.ts';
@@ -41,7 +41,8 @@ import { PRODUCTS, type ProductCode } from './products.ts';
  */
 
 /** A published item's optional pickup / delivery fields (website, app) have the right shape. */
-function validWays(i: Pick<MenuItem, 'notFor' | 'fulfilmentPrices'>): boolean {
+function validWays(i: Pick<MenuItem, 'notFor' | 'fulfilmentPrices' | 'times'>): boolean {
+  if (i.times !== undefined && !validTimes(i.times)) return false;
   const ways = ['PICKUP', 'DELIVERY'];
   const obj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
   if (i.notFor !== undefined && (!obj(i.notFor) || !Object.values(i.notFor).every((v) => Array.isArray(v) && v.every((x) => ways.includes(x))))) return false;
@@ -791,12 +792,16 @@ export class Hub {
   }
   menu(s: StoreRow): PublishedMenu | null { return s.menu_json ? JSON.parse(s.menu_json) as PublishedMenu : null; }
   /** The menu as one channel sells it (menu sync): items listed for that channel only, sold out where the POS switched them off (menu on/off). */
-  forChannel(m: PublishedMenu, channel: Order['channel']): PublishedMenu {
+  /**
+   * A channel's menu: its items at its prices, sold out where switched off for it. `at`: also unavailable outside their
+   * menu timings then (a new order or the menu shown to guests); left out for orders the platforms already took.
+   */
+  forChannel(m: PublishedMenu, channel: Order['channel'], at?: number): PublishedMenu {
     return {
       ...m,
       items: m.items
         .filter((i) => i.channels ? i.channels.includes(channel) : channel !== 'ownly')
-        .map(({ soldOutOn, ...i }) => ({ ...i, price: i.prices?.[channel] ?? i.price, available: i.available && !(Array.isArray(soldOutOn) && soldOutOn.includes(channel)) })),
+        .map(({ soldOutOn, ...i }) => ({ ...i, price: i.prices?.[channel] ?? i.price, available: i.available && !(Array.isArray(soldOutOn) && soldOutOn.includes(channel)) && (at === undefined || onTimeAt(i, at)) })),
     };
   }
   /**
@@ -915,10 +920,13 @@ export class Hub {
       // each item says whether it is offered for pickup and for delivery here, and at what price (its own, else `price`)
       menu: {
         version: m.version, categories: m.categories, modifierGroups: m.modifierGroups,
+        // outside its menu timings an item is listed unavailable, with when it is served ("07:00–11:00")
         items: m.items.filter((i) => i.available).map((i) => {
-          const { rateBp: _r, cessBp: _c, priceIncludesTax: _p, channels: _ch, prices: _pr, soldOutOn: _so, notFor: _nf, fulfilmentPrices: _fp, ...rest } = i;
+          const { rateBp: _r, cessBp: _c, priceIncludesTax: _p, channels: _ch, prices: _pr, soldOutOn: _so, notFor: _nf, fulfilmentPrices: _fp, times: _t, ...rest } = i;
+          const served = timesText(i);
           return {
             ...rest,
+            available: onTimeAt(i, this.now()), ...(served ? { servedText: served } : {}),
             pickup: offeredFor(i, channel, 'PICKUP'), delivery: offeredFor(i, channel, 'DELIVERY'),
             pickupPrice: fulfilmentPriceOf(i, channel, 'PICKUP'), deliveryPrice: fulfilmentPriceOf(i, channel, 'DELIVERY'),
           };
@@ -947,7 +955,7 @@ export class Hub {
     const m = this.menu(s);
     if (!m) throw new HubError('STORE_CLOSED', 'This store is not taking online orders yet.', 409);
     const channel = body.channel === 'app' ? 'app' : 'website';
-    return this.priceWithFees(this.forChannel(m, channel), body, channel);
+    return this.priceWithFees(this.forChannel(m, channel, this.now()), body, channel);
   }
 
   private async priceWithFees(channelMenu: PublishedMenu, body: { fulfilment: 'PICKUP' | 'DELIVERY'; location?: { lat: number; lng: number } | null; pincode?: string | null; lines: Array<{ itemId: string; qtyMilli: number; modifierIds?: string[]; note?: string | null }> }, channel: Order['channel']) {
@@ -955,6 +963,7 @@ export class Hub {
     const byId = new Map(channelMenu.items.map((i) => [i.id, i]));
     for (const l of body.lines) {
       const i = byId.get(l.itemId);
+      if (i && !onTimeAt(i, this.now())) throw new HubError('ITEM_UNAVAILABLE', `${i.name} is served ${timesText(i)} only.`, 409, { itemId: i.id, reason: 'menu_times' });
       if (i && i.available && !offeredFor(i, channel, body.fulfilment)) throw new HubError('ITEM_UNAVAILABLE', `${i.name} is not available for ${body.fulfilment === 'PICKUP' ? 'pickup' : 'delivery'}.`, 409, { itemId: i.id, fulfilment: body.fulfilment });
     }
     const m = this.forFulfilment(channelMenu, channel, body.fulfilment);
@@ -1049,7 +1058,7 @@ export class Hub {
     const verified = this.verifiedMobile(req.otpToken) === req.customer.mobile;
     if (req.payment === 'COD' && checks.otp[ch] && !verified) throw new HubError('OTP_REQUIRED', 'Verify your mobile number with the OTP to pay cash on delivery.', 400);
     if (checks.captcha[ch] && !verified) { const b = body as { captchaId?: unknown; captcha?: unknown }; this.captchas.check(b.captchaId, b.captcha); }
-    const priced = await this.priceWithFees(this.forChannel(m!, channel), { fulfilment: req.fulfilment, location: req.location, pincode: req.address?.pincode ?? null, lines: req.lines }, channel);
+    const priced = await this.priceWithFees(this.forChannel(m!, channel, this.now()), { fulfilment: req.fulfilment, location: req.location, pincode: req.address?.pincode ?? null, lines: req.lines }, channel);
     if (priced.total !== req.expectedTotal) throw new HubError('PRICE_CHANGED', `The total is now Rs ${(priced.total / 100).toFixed(2)}. Please check and order again.`, 409, { total: priced.total, menuVersion: priced.menuVersion });
 
     const now = this.now();

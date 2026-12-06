@@ -25,6 +25,53 @@ export interface MenuItem {
   notFor?: Partial<Record<FulfilmentChannel, Fulfilment[]>>;
   /** Website and app: its own pickup / delivery price there (paise); a missing one uses the channel price. */
   fulfilmentPrices?: Partial<Record<FulfilmentChannel, Partial<Record<Fulfilment, number>>>>;
+  /**
+   * Menu timings: when the item sells (IST, like the opening hours). Each list is a set of windows (the item's own, its
+   * category's …) and every list must allow it: breakfast 07:00–11:00 inside an all-day category. Missing: all day.
+   */
+  times?: MenuTimes[];
+}
+
+/** One time window: on these weekdays (0 = Sunday), from `from` until `to` ("HH:MM"); `to` before `from` runs past
+ * midnight and belongs to the day it starts on. */
+export interface MenuTimeWindow { days: number[]; from: string; to: string }
+export type MenuTimes = MenuTimeWindow[];
+
+const IST_MS = 330 * 60_000;
+const minuteOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Are these timings well formed (as the POS sends them)? */
+export function validTimes(t: unknown): t is MenuTimes[] {
+  if (!Array.isArray(t) || t.length > 6) return false;
+  return t.every((ws) => Array.isArray(ws) && ws.length >= 1 && ws.length <= 6 && ws.every((w) =>
+    typeof w === 'object' && w !== null && Array.isArray(w.days) && w.days.length >= 1 && w.days.every((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6)
+    && typeof w.from === 'string' && typeof w.to === 'string' && HHMM.test(w.from) && HHMM.test(w.to) && w.from !== w.to));
+}
+
+/** Does the item sell at `at` (ms)? Every list of windows must allow it; no times: always. */
+export function onTimeAt(i: Pick<MenuItem, 'times'>, at: number): boolean {
+  if (!Array.isArray(i.times) || i.times.length === 0) return true;
+  const d = new Date(at + IST_MS);
+  const day = d.getUTCDay(), minute = d.getUTCHours() * 60 + d.getUTCMinutes(), yesterday = (day + 6) % 7;
+  return i.times.every((ws) => ws.some((w) => {
+    const from = minuteOf(w.from), to = minuteOf(w.to);
+    if (from < to) return w.days.includes(day) && minute >= from && minute < to;
+    return (w.days.includes(day) && minute >= from) || (w.days.includes(yesterday) && minute < to);
+  }));
+}
+
+const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function daysText(days: number[]): string {
+  const d = [...new Set(days)].sort((a, b) => a - b);
+  if (d.length === 7) return '';
+  const run = d.length >= 3 && d.every((v, n) => n === 0 || v === d[n - 1]! + 1);
+  return `${run ? `${DAY[d[0]!]}–${DAY[d[d.length - 1]!]}` : d.map((v) => DAY[v]).join(', ')} `;
+}
+/** When the item sells, for guests: "07:00–11:00", "Sat, Sun 08:00–12:00 · 18:00–23:00". Empty: all day. */
+export function timesText(i: Pick<MenuItem, 'times'>): string {
+  if (!Array.isArray(i.times)) return '';
+  return i.times.map((ws) => ws.map((w) => `${daysText(w.days)}${w.from}–${w.to}`).join('; ')).join(' · ');
 }
 
 /** The channels whose guests choose pickup or delivery (the platforms always deliver). */
