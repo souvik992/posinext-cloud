@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanup, startHub, TEST_CLOUD_KEY } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub, TEST_CLOUD_KEY } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 import type { DemoHost, DemoSeed } from '../src/demos.ts';
 import { verifyKey } from '../../packages/licensing/src/index.ts';
@@ -71,7 +71,7 @@ async function signedIn(h: TestHub, email = 'asha@spicegarden.in') {
     const t = await r.text();
     return { status: r.status, json: t ? JSON.parse(t) : null };
   };
-  await call('POST', '/v1/account/signup', { businessName: 'Spice Garden', name: 'Asha Rao', email, phone: '9876543210', password: 'tandoor-2026' });
+  await call('POST', '/v1/account/signup', { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email, phone: '9876543210', password: 'tandoor-2026' });
   const code = /\b(\d{6})\b/.exec(h.mail.at(-1)!.text)![1];
   await call('POST', '/v1/account/verify', { email, code });
   return call;

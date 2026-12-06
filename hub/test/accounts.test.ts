@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, startHub } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 import { Hub } from '../src/hub.ts';
 import { createHubServer } from '../src/http.ts';
@@ -25,7 +25,7 @@ function browser(h: TestHub) {
   return { call, get cookie() { return cookie; }, set cookie(v: string) { cookie = v; } };
 }
 
-const SIGNUP = { businessName: 'Spice Garden', name: 'Asha Rao', email: 'Asha@SpiceGarden.in', phone: '98765 43210', password: 'tandoor-2026' };
+const SIGNUP = { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email: 'Asha@SpiceGarden.in', phone: '98765 43210', password: 'tandoor-2026' };
 const lastCode = (h: TestHub) => /\b(\d{6})\b/.exec(h.mail.at(-1)!.text)![1]!;
 
 async function signedUp(h: TestHub, b = browser(h), o: Partial<typeof SIGNUP> = {}) {
@@ -40,7 +40,7 @@ test('accounts: sign up → emailed code → verified and signed in; the portal 
   const h = await startHub();
   try {
     const b = browser(h);
-    const r = await b.call('POST', '/v1/account/signup', SIGNUP);
+    const r = await b.call('POST', '/v1/account/signup', { ...SIGNUP, address: { ...SIGNUP_ADDRESS, streetAddress: '  12 Lake Road  ' } });
     assert.deepEqual(r.json, { email: 'asha@spicegarden.in', verify: true });
     assert.equal(h.mail.length, 1);
     assert.equal(h.mail[0]!.to, 'asha@spicegarden.in');
@@ -53,6 +53,7 @@ test('accounts: sign up → emailed code → verified and signed in; the portal 
     assert.equal(me.status, 200);
     assert.deepEqual([me.json.user.email, me.json.user.name, me.json.user.role], ['asha@spicegarden.in', 'Asha Rao', 'owner']);
     assert.deepEqual([me.json.account.name, me.json.account.phone, me.json.account.status], ['Spice Garden', '+919876543210', 'new']);
+    assert.deepEqual(me.json.account.address, SIGNUP_ADDRESS);
     // a used code cannot be used again
     const again = await browser(h).call('POST', '/v1/account/verify', { email: SIGNUP.email, code: lastCode(h) });
     assert.equal(again.status, 400);
@@ -67,6 +68,9 @@ test('accounts: sign up → emailed code → verified and signed in; the portal 
     const adm = await h.call('GET', '/v1/admin/accounts', { admin: true });
     assert.equal(adm.json.accounts.length, 1);
     assert.deepEqual(adm.json.accounts[0].owner, { email: 'asha@spicegarden.in', name: 'Asha Rao', verified: true });
+    const detail = await h.call('GET', `/v1/admin/accounts/${me.json.account.id}`, { admin: true });
+    assert.equal(detail.status, 200);
+    assert.deepEqual(detail.json.account.address, SIGNUP_ADDRESS);
     assert.equal((await h.call('GET', '/v1/admin/accounts')).status, 403);
   } finally { await h.close(); cleanup(h.dir); }
 });
@@ -227,6 +231,26 @@ test('accounts: sign-up is rate limited per IP, checked field by field, and clos
     assert.equal(closed.accounts.open, false);
     await assert.rejects(closed.accounts.signup(SIGNUP), (e: Error & { code?: string }) => e.code === 'SIGNUP_CLOSED');
   } finally { closed.close(); }
+});
+
+test('accounts: sign-up requires all address fields', async () => {
+  const h = await startHub();
+  try {
+    const b = browser(h);
+    for (const address of [undefined, '12 Lake Road']) {
+      const r = await b.call('POST', '/v1/account/signup', { ...SIGNUP, address });
+      assert.equal(r.status, 400);
+      assert.deepEqual(Object.keys(r.json.error.details.fields), Object.keys(SIGNUP_ADDRESS));
+    }
+    const invalid = await b.call('POST', '/v1/account/signup', {
+      ...SIGNUP, address: { ...SIGNUP_ADDRESS, city: '   ', state: 99, postalCode: '1'.repeat(21) },
+    });
+    assert.equal(invalid.status, 400);
+    assert.deepEqual(invalid.json.error.details.fields, {
+      city: 'This field is required.', state: 'This field is required.', postalCode: 'At most 20 characters.',
+    });
+    assert.equal(h.mail.length, 0);
+  } finally { await h.close(); cleanup(h.dir); }
 });
 
 test('accounts: HUB_SKIP_EMAIL_VERIFY: sign-up without email is open and signs in at once; older unconfirmed accounts sign in with their password', async () => {

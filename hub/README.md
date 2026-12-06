@@ -248,7 +248,7 @@ button and incoming-message formats are not in its documentation: they are read 
 
 | Endpoint | |
 |---|---|
-| `POST /v1/account/signup` | `{businessName, name, email, phone, password}` → `{email, verify: true}`; 409 `EMAIL_TAKEN` |
+| `POST /v1/account/signup` | `{businessName, name, email, phone, password, address}` → `{email, verify: true}`; 409 `EMAIL_TAKEN`. Address requires `streetAddress`, `city`, `state`, `postalCode`, and `country`. |
 | `POST /v1/account/verify` | `{email, code}` → sets the cookie |
 | `POST /v1/account/resend` · `/forgot` | `{email}` → `{ok}` (the same answer for unknown emails) |
 | `POST /v1/account/reset` | `{email, code, password}` → sets the cookie, ends other sign-ins |

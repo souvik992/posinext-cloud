@@ -7,14 +7,14 @@ import { Hub } from '../src/hub.ts';
 import { Portal } from '../src/portal.ts';
 import { fullChecks, checkSettings } from '../src/settings.ts';
 import { msg91, msg91Number } from '../src/sms.ts';
-import { cleanup, menu, onHost, posStream, startHub } from './helpers.ts';
+import { cleanup, menu, onHost, posStream, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 
 // Security checks (src/settings.ts): captcha, OTP, email and mobile verification, each per channel (portal, food
 // ordering app, food ordering website), set on the admin page.
 
 const PORTAL = 'portal.posinext.com';
-const SIGNUP = { businessName: 'Spice Garden', name: 'Asha Rao', email: 'asha@spicegarden.in', phone: '98765 43210', password: 'tandoor-2026' };
+const SIGNUP = { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email: 'asha@spicegarden.in', phone: '98765 43210', password: 'tandoor-2026' };
 const withPortal = (extra = {}) => startHub(undefined, undefined, undefined, { portal: new Portal({ dir: tmpdir(), hosts: [PORTAL] }), ...extra });
 const setChecks = async (h: TestHub, checks: unknown) => h.call('PUT', '/v1/admin/settings', { admin: true, body: { checks } });
 

@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanup, startHub } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 
 // P8-08: support tickets, announcements, the knowledge base and service status for the customer portal.
 async function customer(h: TestHub, email: string, phone: string, business = 'Spice Garden') {
-  await h.call('POST', '/v1/account/signup', { body: { businessName: business, name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
+  await h.call('POST', '/v1/account/signup', { body: { businessName: business, address: SIGNUP_ADDRESS, name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
   const code = /\b(\d{6})\b/.exec(h.mail.at(-1)!.text)![1];
   const res = await fetch(`${h.base}/v1/account/verify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, code }) });
   const cookie = String(res.headers.get('set-cookie')).split(';')[0]!;

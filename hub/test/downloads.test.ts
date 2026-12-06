@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { Downloads } from '../src/downloads.ts';
 import { DesktopUpdates, UPDATE_PATH } from '../src/desktop-updates.ts';
-import { cleanup, startHub } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 
 // P8-04: the portal's Windows downloads, from the newest GitHub Release of each product.
@@ -40,7 +40,7 @@ function fakeGitHub() {
 
 async function signedIn(h: TestHub) {
   const email = 'asha@spicegarden.in';
-  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', name: 'Asha Rao', email, phone: '9876543210', password: 'tandoor-2026' } });
+  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email, phone: '9876543210', password: 'tandoor-2026' } });
   const code = /\b(\d{6})\b/.exec(h.mail.at(-1)!.text)![1];
   const res = await fetch(`${h.base}/v1/account/verify`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, code }) });
   return String(res.headers.get('set-cookie')).split(';')[0]!;

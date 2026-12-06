@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanup, startHub, TEST_CLOUD_KEY } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub, TEST_CLOUD_KEY } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 import { verifyKey } from '../../packages/licensing/src/index.ts';
 
@@ -10,7 +10,7 @@ const HW2 = '0000-1111-2222-3333-4444';
 const trusted = [{ id: 'cloud', publicKey: TEST_CLOUD_KEY.publicKey, maxDays: 400 }];
 
 async function account(h: TestHub, email = 'asha@spicegarden.in', phone = '9876543210') {
-  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
+  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
   const code = /\b(\d{6})\b/.exec(h.mail.at(-1)!.text)![1];
   await h.call('POST', '/v1/account/verify', { body: { email, code } });
   return { email, password: 'tandoor-2026' };
@@ -121,7 +121,7 @@ test('activation: wrong password, unverified email, no licence yet, bad hardware
     const a = await account(h);
     const wrong = await activate(h, { email: a.email, password: 'nope-nope', mode: 'trial' });
     assert.deepEqual([wrong.status, wrong.json.error.code], [401, 'BAD_LOGIN']);
-    await h.call('POST', '/v1/account/signup', { body: { businessName: 'X', name: 'X', email: 'new@example.com', phone: '9111111111', password: 'tandoor-2026' } });
+    await h.call('POST', '/v1/account/signup', { body: { businessName: 'X', address: SIGNUP_ADDRESS, name: 'X', email: 'new@example.com', phone: '9111111111', password: 'tandoor-2026' } });
     const unverified = await activate(h, { email: 'new@example.com', password: 'tandoor-2026', mode: 'trial' });
     assert.deepEqual([unverified.status, unverified.json.error.code], [403, 'EMAIL_NOT_VERIFIED']);
     const none = await activate(h, { ...a, mode: 'signin' });

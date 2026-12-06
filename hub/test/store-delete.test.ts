@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { many, one } from '../src/db.ts';
-import { cleanup, startHub } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 
 // The admin page: deleting a store; an account's outlets with their licence keys (add, change, revoke).
 
 const HW = 'AB12-CD34-EF56-7890-1A2B';
 async function account(h: TestHub, email = 'asha@spicegarden.in', phone = '9876543210') {
-  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
+  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
   const code = /\b(\d{6})\b/.exec(h.mail.at(-1)!.text)![1];
   await h.call('POST', '/v1/account/verify', { body: { email, code } });
   return { email, password: 'tandoor-2026' };

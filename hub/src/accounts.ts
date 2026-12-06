@@ -27,13 +27,16 @@ const SENDS_PER_HOUR = 5;
 const LOGIN_FAILS = 10, LOGIN_WINDOW_MS = 15 * 60_000;
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 32 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ADDRESS_FIELD_LIMITS = { streetAddress: 200, city: 100, state: 100, postalCode: 20, country: 100 };
+type AddressField = keyof typeof ADDRESS_FIELD_LIMITS;
+export type PostalAddress = Record<AddressField, string>;
 
 export type CodePurpose = 'verify' | 'reset';
 export type SmsPurpose = 'phone' | 'signin';
 const PENDING_MS = 30 * 60_000;
 export type AccountRole = 'owner' | 'admin' | 'billing';
 export interface UserRow { id: string; account_id: string; email: string; name: string; password_hash: string; role: AccountRole; verified_at: number | null; created_at: number }
-interface AccountRow { id: string; name: string; phone: string; gstin: string | null; status: string; created_at: number; products_json: string }
+interface AccountRow { id: string; name: string; phone: string; address_json: string | null; gstin: string | null; status: string; created_at: number; products_json: string }
 
 export interface AccountsOptions {
   mailer: Mailer;
@@ -91,6 +94,22 @@ function checkText(v: unknown, field: string, label: string, max: number): strin
   if (s.length > max) throw new HubError('VALIDATION', `Keep ${label} under ${max} characters.`, 400, { fields: { [field]: `At most ${max} characters.` } });
   return s;
 }
+
+function checkAddress(input: unknown): PostalAddress {
+  const values = (typeof input === 'object' && input !== null ? input : {}) as Partial<Record<AddressField, unknown>>;
+  const errors: Partial<PostalAddress> = {};
+  const fields = Object.keys(ADDRESS_FIELD_LIMITS) as AddressField[];
+  const address = Object.fromEntries(fields.map((field) => {
+    const value = values[field];
+    const text = typeof value === 'string' ? value.trim() : '';
+    const max = ADDRESS_FIELD_LIMITS[field];
+    if (!text) errors[field] = 'This field is required.';
+    else if (text.length > max) errors[field] = `At most ${max} characters.`;
+    return [field, text];
+  })) as PostalAddress;
+  if (Object.keys(errors).length) throw new HubError('VALIDATION', 'Check the address fields.', 400, { fields: errors });
+  return address;
+}
 /** Indian 10-digit mobiles become +91…; other numbers must start with + and the country code. */
 export function normalisePhone(v: unknown): string {
   const raw = String(v ?? '').replace(/[\s()-]/g, '');
@@ -103,7 +122,7 @@ export function normalisePhone(v: unknown): string {
 
 export interface Me {
   user: { id: string; name: string; email: string; role: AccountRole };
-  account: { id: string; name: string; phone: string; gstin: string | null; status: string; createdAt: number; products: ProductCode[] };
+  account: { id: string; name: string; phone: string; address: PostalAddress | null; gstin: string | null; status: string; createdAt: number; products: ProductCode[] };
   stores: Array<{ slug: string; name: string }>;
 }
 
@@ -132,6 +151,7 @@ export class Accounts {
     this.needOpen();
     const b = (input ?? {}) as Record<string, unknown>;
     const businessName = checkText(b.businessName, 'businessName', 'the business name', 80);
+    const address = checkAddress(b.address);
     const name = checkText(b.name, 'name', 'your name', 80);
     const email = checkEmail(b.email);
     const phone = normalisePhone(b.phone);
@@ -142,7 +162,7 @@ export class Accounts {
     tx(this.db, () => {
       if (one(this.db, 'SELECT 1 FROM account_user WHERE email = ?', email)) throw new HubError('EMAIL_TAKEN', 'An account with this email already exists. Sign in, or reset your password.', 409, { fields: { email: 'Already registered.' } });
       const accountId = randomUUID(), at = this.now();
-      exec(this.db, "INSERT INTO account (id, name, phone, status, created_at, products_json) VALUES (?,?,?,'new',?,?)", accountId, businessName, phone, at, JSON.stringify(products));
+      exec(this.db, "INSERT INTO account (id, name, phone, address_json, status, created_at, products_json) VALUES (?,?,?,?,'new',?,?)", accountId, businessName, phone, JSON.stringify(address), at, JSON.stringify(products));
       exec(this.db, "INSERT INTO account_user (id, account_id, email, name, password_hash, role, created_at, verified_at) VALUES (?,?,?,?,?,'owner',?,?)",
         userId, accountId, email, name, passwordHash, at, this.skipEmail ? at : null);
     });
@@ -401,7 +421,7 @@ export class Accounts {
     const stores = many<{ slug: string; name: string }>(this.db, 'SELECT s.slug, s.name FROM account_store x JOIN store s ON s.id = x.store_id WHERE x.account_id = ? ORDER BY s.name', a.id);
     return {
       user: { id: u.id, name: u.name, email: u.email, role: u.role },
-      account: { id: a.id, name: a.name, phone: a.phone, gstin: a.gstin, status: a.status, createdAt: a.created_at, products: JSON.parse(a.products_json) as ProductCode[] },
+      account: { id: a.id, name: a.name, phone: a.phone, address: a.address_json ? JSON.parse(a.address_json) as PostalAddress : null, gstin: a.gstin, status: a.status, createdAt: a.created_at, products: JSON.parse(a.products_json) as ProductCode[] },
       stores,
     };
   }

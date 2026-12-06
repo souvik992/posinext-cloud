@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { exec, many, one } from '../src/db.ts';
-import { cleanup, startHub } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 
 // The admin page: deleting a customer account, and the UrbanPiper activity log a page at a time.
 
 const HW = 'AB12-CD34-EF56-7890-1A2B';
 async function account(h: TestHub, email = 'asha@spicegarden.in', phone = '9876543210') {
-  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
+  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
   const code = /\b(\d{6})\b/.exec(h.mail.at(-1)!.text)![1];
   await h.call('POST', '/v1/account/verify', { body: { email, code } });
   return { email, password: 'tandoor-2026' };
@@ -36,7 +36,7 @@ test('delete account: people and sign-ins go; outlets are unlinked; keys are kep
     assert.equal((await h.call('GET', '/v1/admin/accounts', { admin: true })).json.accounts.length, 0, 'not listed any more');
     assert.equal(one(h.hub.db, 'SELECT 1 FROM account_user WHERE account_id = ?', id), undefined);
     assert.equal(one(h.hub.db, 'SELECT 1 FROM account_session WHERE user_id = ?', user.id), undefined);
-    assert.deepEqual({ ...one<{ name: string; phone: string; status: string }>(h.hub.db, 'SELECT name, phone, status FROM account WHERE id = ?', id) }, { name: 'Deleted account', phone: '', status: 'deleted' });
+    assert.deepEqual({ ...one(h.hub.db, 'SELECT name, phone, address_json, status FROM account WHERE id = ?', id) }, { name: 'Deleted account', phone: '', address_json: null, status: 'deleted' });
     assert.equal(many(h.hub.db, 'SELECT 1 FROM licence_grant WHERE account_id = ? AND revoked_at IS NULL', id).length, 1, 'the key still works');
     assert.equal((await h.call('POST', '/v1/account/login', { body: a })).json.error.code, 'BAD_LOGIN');
     assert.equal((await h.call('POST', `/v1/admin/accounts/${id}/delete`, { admin: true, body: {} })).status, 404, 'once only');

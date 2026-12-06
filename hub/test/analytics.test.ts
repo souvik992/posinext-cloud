@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanup, startHub } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 
 // Sales analytics for the portal (src/analytics.ts): an account sees its own outlets only, by brand, outlet and
 // terminal; old POS builds (bill totals only) still count; everything can be rebuilt from the stored sync events.
 
 const STREAM = '0123456789abcdef0123456789abcdef';
-const OWNER = { businessName: 'Spice Garden', name: 'Asha Rao', email: 'asha@spicegarden.in', phone: '98765 43210', password: 'tandoor-2026' };
+const OWNER = { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email: 'asha@spicegarden.in', phone: '98765 43210', password: 'tandoor-2026' };
 
 async function portal(h: TestHub, who = OWNER) {
   let cookie = '';

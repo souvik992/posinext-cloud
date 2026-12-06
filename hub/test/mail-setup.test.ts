@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import { mkdtempSync } from 'node:fs';
 import { Hub } from '../src/hub.ts';
 import { checkTemplates, fullTemplates, MAIL_TEMPLATES, renderMail } from '../src/mail-templates.ts';
-import { cleanup, startHub } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 import { decodeBody, decodeHtml, decodeSubject, fakeSmtp } from './fake-smtp.ts';
 
 // Email set up from the admin page (Hub settings > Email (SMTP)) and the editable customer emails (Email templates).
 
-const SIGNUP = { businessName: 'Spice Garden', name: 'Asha Rao', email: 'asha@spicegarden.in', phone: '98765 43210', password: 'tandoor-2026' };
+const SIGNUP = { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email: 'asha@spicegarden.in', phone: '98765 43210', password: 'tandoor-2026' };
 
 test('templates: checked (must keep the code, only known {{names}}), filled in, defaults where not saved', () => {
   const bad = checkTemplates({ verify: { subject: 'Your code', body: 'Hello {{name}}' }, nope: { subject: 'x', body: 'y' } });
