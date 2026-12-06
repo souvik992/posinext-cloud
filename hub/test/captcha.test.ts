@@ -4,9 +4,9 @@ import { inflateSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { Captchas, CAPTCHA_LENGTH, normaliseAnswer } from '../src/captcha.ts';
 import { Portal } from '../src/portal.ts';
-import { cleanup, onHost, startHub } from './helpers.ts';
+import { cleanup, onHost, SIGNUP_ADDRESS, startHub } from './helpers.ts';
 
-const SIGNUP = { businessName: 'Spice Garden', name: 'Asha Rao', email: 'asha@spicegarden.in', phone: '98765 43210', password: 'tandoor-2026' };
+const SIGNUP = { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email: 'asha@spicegarden.in', phone: '98765 43210', password: 'tandoor-2026' };
 
 test('captcha: a PNG picture; the answer is checked once, without case or spaces, and expires after 10 minutes', () => {
   const clock = { t: 1_000_000 };

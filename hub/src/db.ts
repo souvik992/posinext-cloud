@@ -108,7 +108,7 @@ CREATE INDEX IF NOT EXISTS brand_store_brand ON brand_store(brand_id);
 -- password_hash is scrypt; verified_at set once the emailed code is entered). account_session: portal sign-ins, only
 -- the token's SHA-256 kept. email_code: the latest code per person and purpose (verify, reset): hash, 10 min, 5 tries;
 -- sends/window_start limit codes to 5 an hour. account_store: the outlets (stores) an account owns.
-CREATE TABLE IF NOT EXISTS account (id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, gstin TEXT, status TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS account (id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, gstin TEXT, status TEXT NOT NULL, created_at INTEGER NOT NULL, address_json TEXT);
 CREATE TABLE IF NOT EXISTS account_user (
   id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES account(id), email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, password_hash TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('owner','admin','billing')), verified_at INTEGER, created_at INTEGER NOT NULL
@@ -180,6 +180,7 @@ export function openHubDb(path: string): Db {
   if (!accountCols.has('products_json')) db.exec(`ALTER TABLE account ADD COLUMN products_json TEXT NOT NULL DEFAULT '["fine_dine"]'`);
   // mobile verification: when the account's mobile number was confirmed by an SMS code (null: not yet)
   if (!accountCols.has('phone_verified_at')) db.exec('ALTER TABLE account ADD COLUMN phone_verified_at INTEGER');
+  if (!accountCols.has('address_json')) db.exec('ALTER TABLE account ADD COLUMN address_json TEXT');
   // P8-02 (ADR-0007): which product a key is for (keys made before are DinePOS)
   const grantCols = new Set((db.prepare('PRAGMA table_info(licence_grant)').all() as Array<{ name: string }>).map((c) => c.name));
   if (!grantCols.has('product')) db.exec("ALTER TABLE licence_grant ADD COLUMN product TEXT NOT NULL DEFAULT 'fine_dine'");

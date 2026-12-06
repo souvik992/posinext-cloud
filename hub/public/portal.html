@@ -47,6 +47,8 @@
   button:disabled { opacity: .55; cursor: not-allowed; }
   .alt { margin-top: 16px; text-align: center; font-size: 14px; color: var(--muted-foreground); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .signup-address { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+  .signup-address legend { padding: 0; font-weight: 700; }
   @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
   .tile b { display: block; font-family: var(--display); font-weight: 600; font-size: 22px; margin-top: 2px; }
@@ -73,6 +75,16 @@
     <p class="muted">Start your free trial of DinePOS. No card needed.</p>
     <form id="f-signup" novalidate>
       <label for="su-business">Restaurant or business name</label><input id="su-business" name="businessName" autocomplete="organization" maxlength="80" required><div class="field-err" data-for="businessName"></div>
+      <fieldset class="signup-address">
+        <legend>Address</legend>
+        <label for="su-street">Street address</label><input id="su-street" name="streetAddress" autocomplete="address-line1" placeholder="House or building number and street" maxlength="200" required><div class="field-err" data-for="streetAddress"></div>
+        <div class="two">
+          <div><label for="su-city">City / town</label><input id="su-city" name="city" autocomplete="address-level2" maxlength="100" required><div class="field-err" data-for="city"></div></div>
+          <div><label for="su-state">State / region</label><input id="su-state" name="state" autocomplete="address-level1" maxlength="100" required><div class="field-err" data-for="state"></div></div>
+          <div><label for="su-postal">PIN / postal code</label><input id="su-postal" name="postalCode" autocomplete="postal-code" maxlength="20" required><div class="field-err" data-for="postalCode"></div></div>
+          <div><label for="su-country">Country</label><input id="su-country" name="country" autocomplete="country-name" maxlength="100" required><div class="field-err" data-for="country"></div></div>
+        </div>
+      </fieldset>
       <label for="su-name">Your name</label><input id="su-name" name="name" autocomplete="name" maxlength="80" required><div class="field-err" data-for="name"></div>
       <div class="two">
         <div><label for="su-email">Email</label><input id="su-email" name="email" type="email" autocomplete="email" required><div class="field-err" data-for="email"></div></div>
@@ -199,8 +211,9 @@
   handle($('f-signup'), async () => {
     const f = $('f-signup');
     const body = Object.fromEntries(['businessName', 'name', 'email', 'phone', 'password'].map((k) => [k, f.elements[k].value]));
+    body.address = Object.fromEntries(['streetAddress', 'city', 'state', 'postalCode', 'country'].map((k) => [k, f.elements[k].value]));
     const r = await api('POST', '/v1/account/signup', body);
-    verify(r.email);
+    if (r.verify) verify(r.email); else await openApp();
   });
   handle($('f-verify'), async () => { await api('POST', '/v1/account/verify', { email: pendingEmail, code: $('vf-code').value }); await openApp(); });
   $('vf-resend').addEventListener('click', async () => {

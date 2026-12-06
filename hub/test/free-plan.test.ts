@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cleanup, startHub, TEST_CLOUD_KEY } from './helpers.ts';
+import { cleanup, SIGNUP_ADDRESS, startHub, TEST_CLOUD_KEY } from './helpers.ts';
 import type { TestHub } from './helpers.ts';
 import { verifyKey } from '../../packages/licensing/src/index.ts';
 import { openHubDb } from '../src/db.ts';
@@ -18,7 +18,7 @@ const DAY = 86_400_000;
 const trusted = [{ id: 'cloud', publicKey: TEST_CLOUD_KEY.publicKey, maxDays: 400 }];
 
 async function account(h: TestHub, email = 'asha@spicegarden.in', phone = '9876543210') {
-  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
+  await h.call('POST', '/v1/account/signup', { body: { businessName: 'Spice Garden', address: SIGNUP_ADDRESS, name: 'Asha Rao', email, phone, password: 'tandoor-2026' } });
   const code = /\b(\d{6})\b/.exec(h.mail.at(-1)!.text)![1];
   await h.call('POST', '/v1/account/verify', { body: { email, code } });
   return { email, password: 'tandoor-2026' };

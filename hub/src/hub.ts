@@ -24,7 +24,7 @@ import type { SendSms } from './sms.ts';
 import { WhatsAppHub } from './whatsapp-bills.ts';
 import { checkSite, readSite } from './site.ts';
 import { osrmRoadKm } from './routing.ts';
-import { Accounts } from './accounts.ts';
+import { Accounts, type PostalAddress } from './accounts.ts';
 import { Licences, loadSigningKey } from './licences.ts';
 import type { KeyObject } from 'node:crypto';
 import { logMailer, securityForPort, smtpMailer } from './mailer.ts';
@@ -532,7 +532,7 @@ export class Hub {
       }
       const people = Number(this.db.prepare('DELETE FROM account_user WHERE account_id = ?').run(accountId).changes);
       const outlets = Number(this.db.prepare('DELETE FROM account_store WHERE account_id = ?').run(accountId).changes);
-      exec(this.db, "UPDATE account SET name = 'Deleted account', phone = '', gstin = NULL, phone_verified_at = NULL, status = 'deleted' WHERE id = ?", accountId);
+      exec(this.db, "UPDATE account SET name = 'Deleted account', phone = '', address_json = NULL, gstin = NULL, phone_verified_at = NULL, status = 'deleted' WHERE id = ?", accountId);
       this.opts.log?.info('account deleted by the admin', { account: accountId, people, outlets, revokedKeys });
       return { deleted: true, people, outlets, revokedKeys };
     });
@@ -573,8 +573,8 @@ export class Hub {
 
   /** One customer account for the admin page: its people and its outlets, each with the licence keys signed for it. */
   adminAccount(accountId: string) {
-    const a = one<{ id: string; name: string; phone: string; gstin: string | null; status: string; created_at: number; products_json: string; phone_verified_at: number | null }>(this.db,
-      "SELECT id, name, phone, gstin, status, created_at, products_json, phone_verified_at FROM account WHERE id = ? AND status != 'deleted'", accountId);
+    const a = one<{ id: string; name: string; phone: string; address_json: string | null; gstin: string | null; status: string; created_at: number; products_json: string; phone_verified_at: number | null }>(this.db,
+      "SELECT id, name, phone, address_json, gstin, status, created_at, products_json, phone_verified_at FROM account WHERE id = ? AND status != 'deleted'", accountId);
     if (!a) throw new HubError('NOT_FOUND', 'No such account.', 404);
     // passwords are scrypt hashes: never sent (nor could they be shown); the admin can set a new one instead
     const people = many<{ id: string; name: string; email: string; role: string; verified_at: number | null; created_at: number; last_used_at: number | null; sessions: number }>(this.db,
@@ -587,7 +587,7 @@ export class Hub {
     const stores = many<StoreRow>(this.db, 'SELECT s.* FROM account_store x JOIN store s ON s.id = x.store_id WHERE x.account_id = ? AND s.deleted_at IS NULL ORDER BY s.name', a.id)
       .map((s) => ({ slug: s.slug, name: s.name, posType: s.pos_type, createdAt: s.created_at, lastSeenAt: s.last_seen_at, connected: this.connected(s.id), grants: this.licences.forStore(s.id).map(({ key: _key, ...g }) => g) }));
     return {
-      account: { id: a.id, name: a.name, phone: a.phone, phoneVerifiedAt: a.phone_verified_at, gstin: a.gstin, status: a.status, createdAt: a.created_at, products: JSON.parse(a.products_json) as ProductCode[], keys: { total: keys.total, active: keys.active } },
+      account: { id: a.id, name: a.name, phone: a.phone, address: a.address_json ? JSON.parse(a.address_json) as PostalAddress : null, phoneVerifiedAt: a.phone_verified_at, gstin: a.gstin, status: a.status, createdAt: a.created_at, products: JSON.parse(a.products_json) as ProductCode[], keys: { total: keys.total, active: keys.active } },
       people, stores, signingReady: this.licences.ready,
     };
   }

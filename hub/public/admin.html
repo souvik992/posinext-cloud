@@ -116,6 +116,7 @@
   tr.detail td { background: var(--soft); white-space: normal; }
   .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .kv:last-child { border-bottom: 0; } .kv > span:last-child { text-align: right; }
+  .account-address .kv > span:last-child { overflow-wrap: anywhere; }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; } .filters > div { min-width: 180px; }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
   .seg button { border: 0; border-radius: 0; } .seg button.on { background: var(--primary); color: #fff; }
@@ -1063,6 +1064,11 @@
         kv('Mobile', [a.phone || '-', ' ', a.phoneVerifiedAt ? chip('ok', `verified ${day(a.phoneVerifiedAt)}`) : chip('plain', 'not verified')]),
         kv('GSTIN', a.gstin || '-'), kv('Products', a.products.map((p) => posTypeName(p) || p).join(', ') || '-'),
         kv('Signed up', when(a.createdAt)), kv('Linked stores', String(v.stores.length)), kv('Licence keys', `${a.keys.active} active of ${a.keys.total}`), kv('Account id', a.id)),
+      h('div', { class: 'card account-address' }, h('h3', {}, 'Address'),
+        a.address ? [
+          kv('Street address', a.address.streetAddress), kv('City / town', a.address.city), kv('State / region', a.address.state),
+          kv('PIN / postal code', a.address.postalCode), kv('Country', a.address.country),
+        ] : h('p', { class: 'muted' }, 'No address on file.')),
       h('h2', {}, `People (${v.people.length})`),
       ...(v.people.length ? v.people.map((p) => personCard(a, p, id)) : [h('div', { class: 'card muted' }, 'No one.')]),
       h('div', { class: 'row between' }, h('h2', {}, `Linked stores (${v.stores.length})`), v.stores.length ? mine : null),

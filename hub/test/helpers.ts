@@ -13,6 +13,7 @@ import { generateKeyPairSync } from 'node:crypto';
 
 /** P7-02: the test cloud's licence signing key pair (the hub signs with the private half). */
 export const TEST_CLOUD_KEY = generateKeyPairSync('ed25519');
+export const SIGNUP_ADDRESS = { streetAddress: '12 Lake Road', city: 'Kolkata', state: 'West Bengal', postalCode: '700029', country: 'India' };
 import type { PublishedMenu } from '../../contract/src/menu.ts';
 import { DEFAULT_SERVICEABILITY } from '../../contract/src/serviceability.ts';
 import type { Hours } from '../../contract/src/serviceability.ts';
